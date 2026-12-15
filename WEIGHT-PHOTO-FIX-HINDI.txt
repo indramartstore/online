@@ -1,0 +1,19 @@
+INDRA MART - WEIGHT AND SHARED PHOTO FIX
+
+Is update mein:
+1. Sirf Coconut per piece (PC) rahega.
+2. Potato, Onion, Tomato: minimum 1 KG.
+3. Lemon, Ginger, Garlic: minimum 250 GM.
+4. Baaki sabhi fruits aur vegetables: minimum 500 GM.
+5. Jahan product ki apni image URL nahi hai, wahan Fruits category ke sabhi products ko shared fruit photo aur Vegetables category ke sabhi products ko shared vegetables photo milegi.
+6. Storefront app ab purane/galat selling_type='piece' ko produce ke liye override karega.
+7. Existing UPI IDs, cart, checkout, charges, WhatsApp flow aur policies ko nahi badla gaya.
+
+INSTALL:
+- ZIP extract karein.
+- Iske online-main folder ke andar ki saari files GitHub online repository mein upload karke replace karein.
+- images folder ko bhi upload karein.
+- Commit changes karein.
+- Browser mein site ko close karke dobara kholen; service worker cache version update kiya gaya hai.
+
+Supabase data/Admin panel mein bhi wahi unit save karne ke liye WEIGHT_UNIT_CORRECTION.sql ko Supabase SQL Editor mein Run karein.

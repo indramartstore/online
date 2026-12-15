@@ -298,6 +298,15 @@ async function loadProducts() {
   }
 
   // This storefront is intentionally limited to fresh Fruits and Vegetables only.
+  // Enforce the owner's produce unit rules in the storefront even if older
+  // Supabase rows still contain a blank or incorrect selling_type.
+  products = products.map(p => {
+    const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
+    return defaults
+      ? { ...p, ...defaults, image: p.image || defaults.fallbackImage }
+      : p;
+  });
+
   const produceCategories = new Set(["fruits", "tropical & regional fruits", "vegetables", "flower vegetables & beans"]);
   products = products.filter(p => produceCategories.has(String(p.originalCategory || p.category || "").trim().toLowerCase()));
   buildCategoryTiles();
@@ -488,6 +497,48 @@ function buildCategoryTiles() {
     renderProducts();
     if (key) document.querySelector(".products-section")?.scrollIntoView({behavior:"smooth"});
   }));
+}
+
+/* OWNER'S FRUIT & VEGETABLE UNIT RULES */
+function produceUnitDefaults(nameEn, nameHi, category) {
+  const categoryText = String(category || "").toLowerCase();
+  const isProduce = /fruit|vegetable|फल|सब्ज/.test(categoryText);
+  if (!isProduce) return null;
+
+  const isFruitCategory = /fruit|फल/.test(categoryText) && !/vegetable|सब्ज/.test(categoryText);
+  const fallbackImage = isFruitCategory
+    ? "./images/fruits-shared.jpg"
+    : "./images/vegetables-shared.jpg";
+
+  const name = `${nameEn || ""} ${nameHi || ""}`.toLowerCase();
+  const isCoconut = /(^|[^a-z])coconut([^a-z]|$)|नारियल|નાળિયેર/.test(name);
+
+  // Coconut alone is sold per piece.
+  if (isCoconut) {
+    return {
+      sellingType: "piece",
+      baseUnitGrams: 1,
+      unit: "PC",
+      packSize: "",
+      fallbackImage
+    };
+  }
+
+  const isPotatoOnionTomato =
+    /potato|aloo|आलू|બટાકા|onion|pyaz|प्याज|ડુંગળી|tomato|tamatar|टमाटर|ટામેટા/.test(name);
+  const is250g =
+    /ginger|adrak|अदरक|આદુ|lemon|nimbu|nimboo|limbu|नींबू|લીંબુ|garlic|lahsun|लहसुन|લસણ/.test(name);
+
+  const baseUnitGrams = isPotatoOnionTomato ? 1000 : is250g ? 250 : 500;
+  return {
+    sellingType: "weight",
+    baseUnitGrams,
+    unit: baseUnitGrams >= 1000 ? "KG" : "GM",
+    // Keep loose produce on the weight selector; don't let an old "PC"
+    // pack_size hide the selected gram/kg unit in the product card.
+    packSize: "",
+    fallbackImage
+  };
 }
 
 /* WEIGHT AND PRICE */
