@@ -1,0 +1,21 @@
+INDRA MART - BILINGUAL FRUIT & VEGETABLE SEARCH
+
+Customers can search produce using:
+- English product names
+- Hindi product names
+- Common Roman Hindi spellings (e.g. aloo, pyaz, tamatar, lauki, bhindi, seb, kela)
+- Common Gujarati names/spellings for supported items
+
+Examples:
+Aloo / आलू / Potato
+Pyaz / प्याज / Onion
+Tamatar / टमाटर / Tomato
+Lauki / लौकी / Bottle Gourd
+Bhindi / भिंडी / Okra
+Seb / सेब / Apple
+Kela / केला / Banana
+Aam / आम / Mango
+Nimbu / नींबू / Lemon
+
+The search aliases help locate existing products only. They do not create products that are not present or active in the catalogue.
+Other website functions, prices, weight rules, discount rules, cart, UPI and WhatsApp ordering are unchanged.

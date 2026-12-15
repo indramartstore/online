@@ -1,7 +1,7 @@
 INDRA MART — 15 DECEMBER 2026
 1. Storefront branding set to Indra MART only.
 2. Delivery estimate changed to 20–30 minutes.
-3. Storefront and Admin show only Fruits and Vegetables catalogue categories.
+3. Storefront supports all active grocery catalogue categories.
 4. Added minimum pack selection rules:
    - Potato, Onion, Tomato: minimum 1 KG; 1 KG / 5 KG / 10 KG choices.
    - Ginger, Lemon, Garlic: minimum 250 GM.

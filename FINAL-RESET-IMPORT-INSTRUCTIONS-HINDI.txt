@@ -2,8 +2,8 @@ INDRA MART — FRESH WEBSITE START (09-12-2026)
 
 WEBSITE
 1. ZIP extract karein.
-2. stores-main folder ke andar ki sabhi website files GitHub Pages repository ke ROOT mein upload/replace karein.
-3. Official URL unchanged: https://indraprovisionstores.github.io/stores/
+2. online-main folder ke andar ki sabhi website files GitHub Pages repository ke ROOT mein upload/replace karein.
+3. Official URL unchanged: https://indramartstore.github.io/online/
 4. Commit/publish ke baad website ko hard refresh karein. PWA cache ke liye service worker cache version update kiya gaya hai.
 
 SUPABASE PRODUCT RESET — OPTIONAL, SEPARATE STEP

@@ -123,7 +123,7 @@ footer{background:#202027;border-top:1px solid #383842}
 
 
 /* =========================================================
-   INDRA PROVISION STORE — refreshed storefront design
+   Indra MART — refreshed storefront design
    Visual-only refresh: existing product/cart/order logic stays intact.
    ========================================================= */
 :root{
@@ -401,7 +401,7 @@ footer{
 }
 
 
-/* ===== Indra Provision Store: unified fresh-market storefront refresh ===== */
+/* ===== Indra MART: unified fresh-market storefront refresh ===== */
 :root{--ips-green:#0c8a4b;--ips-deep:#075b35;--ips-lime:#e9f7e9;--ips-orange:#f47721;--ips-ink:#1e2d24;--ips-muted:#738078;--ips-line:#e7eee8}
 html,body{background:#f7faf7;color:var(--ips-ink)}
 body{font-family:Inter,"Hind Siliguri",sans-serif}
@@ -482,7 +482,7 @@ footer{background:#0b5734;color:#f1fff4;padding:34px 4% 18px}
 }
 @media(max-width:380px){.hero-art{display:none}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* ===== Blinkit-inspired quick-commerce storefront for Indra Provision Store ===== */
+/* ===== Blinkit-inspired quick-commerce storefront for Indra MART ===== */
 :root{--quick-green:#0c831f;--quick-dark:#173b24;--quick-lime:#eaf6e9;--quick-yellow:#f7f7cb;--quick-line:#e9eee8;--quick-ink:#202a22}
 html,body{background:#fff;color:var(--quick-ink)}
 .topline{display:flex;justify-content:space-between;gap:12px;padding:8px max(4vw,14px);background:#f7f8e8;color:#3c4d36;text-align:left;font-size:11px}
@@ -829,3 +829,57 @@ footer{background:#172b1d!important;color:#fff!important}
 @media(max-width:360px){.category-display-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .bulk-offer{margin:7px 0!important;padding:7px 9px;border-radius:8px;background:#fff4df;color:#9a4b00;font-size:12px;font-weight:800;line-height:1.4}
+
+
+/* Indra MART header, account shortcut, cart total and trust footer */
+.header-left{display:flex;align-items:center;gap:18px;min-width:300px}
+.delivery-location{display:flex;align-items:center;gap:7px;padding:6px 10px;border-left:1px solid #e5ebe4;color:#24382a;min-width:130px}
+.delivery-location>span:last-child{display:flex;flex-direction:column;gap:1px}
+.delivery-location small{font-size:10px;color:#778278;line-height:1.1}
+.delivery-location b{font-size:12px;line-height:1.2}
+.delivery-location em{font-style:normal;font-size:10px;color:#0c831f;font-weight:800}
+.location-pin{font-size:18px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.account-head{white-space:nowrap}
+.cart-head{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.cart-head strong{font-size:11px;background:#e8f5e9;color:#0c831f;padding:5px 7px;border-radius:7px}
+.trust-info{width:min(1240px,92%);margin:40px auto 28px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.trust-about,.trust-faq{background:#fff;border:1px solid #e7ece7;border-radius:16px;padding:22px}
+.trust-info h2{font-size:20px;margin:0 0 12px;color:#20372a}
+.trust-info p{font-size:13px;line-height:1.6;color:#68766c}
+.trust-faq details{border-top:1px solid #edf1ec;padding:11px 0;font-size:13px}
+.trust-faq summary{font-weight:750;cursor:pointer}
+.trust-faq details p{margin:8px 0 0}
+footer{padding:32px max(4vw,18px) 18px!important}
+.footer-main{width:min(1240px,100%);margin:0 auto 25px;display:grid;grid-template-columns:1.2fr repeat(3,1fr) 1.2fr;gap:22px}
+.footer-column{display:flex;flex-direction:column;gap:10px;font-size:13px}
+.footer-column h3{font-size:14px;margin:0 0 4px;color:#fff}
+.footer-column a,.footer-column span{color:#e4eee5;text-decoration:none;line-height:1.45}
+.footer-column a:hover{text-decoration:underline}
+.footer-brand{display:flex;align-items:flex-start;gap:12px}
+.footer-brand small{display:block;max-width:180px;line-height:1.5}
+.footer-bottom{text-align:center!important;line-height:1.7}
+@media(max-width:900px){
+ .header-left{min-width:0;gap:9px;flex:1}
+ .delivery-location{padding:5px 7px;min-width:0}
+ .footer-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .topline{padding:6px 10px!important;text-align:center}
+ .header{display:flex;align-items:center}
+ .header-left{width:100%;flex:1 0 100%;justify-content:space-between}
+ .brand{flex:1;min-width:0}
+ .delivery-location{border-left:0;background:#f5f8f4;border-radius:9px}
+ .delivery-location b{font-size:10px}
+ .delivery-location small,.delivery-location em{font-size:9px}
+ .search{order:2;flex:1 0 100%}
+ .header-actions{order:3;width:100%;justify-content:flex-end}
+ .account-head{margin-right:auto}
+ .cart-head{gap:5px}
+ .cart-head strong{font-size:10px;padding:4px 5px}
+ .trust-info{grid-template-columns:1fr;width:calc(100% - 24px);gap:12px;margin:26px auto}
+ .trust-about,.trust-faq{padding:17px}
+ .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+ .footer-brand{grid-column:1/-1}
+ .footer-bottom{font-size:11px}
+}

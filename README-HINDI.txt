@@ -1,7 +1,7 @@
 INDRA MART — GITHUB UPLOAD PACKAGE
 
-1) ZIP extract karein. `stores-main` folder ke ANDAR ki sabhi website files existing GitHub Pages repository ke ROOT mein upload/replace karein.
-2) Commit/publish karein. Official URL unchanged: https://indraprovisionstores.github.io/stores/
+1) ZIP extract karein. `online-main` folder ke ANDAR ki sabhi website files Indra MART GitHub Pages repository ke ROOT mein upload/replace karein.
+2) Commit/publish karein. Official URL unchanged: https://indramartstore.github.io/online/
 3) Product database reset alag step hai. Current backup ke baad zarurat ho to `SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql` Supabase SQL Editor mein run karein. Isse sirf public.products rows delete hoti hain; orders, customer profiles, store controls, fees, UPI/COD aur policies modify nahi hote. FK error aaye to ruk jaayein.
 
 PRICE RULE

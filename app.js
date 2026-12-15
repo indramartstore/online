@@ -297,27 +297,18 @@ async function loadProducts() {
     }
   }
 
-  // This storefront is intentionally limited to fresh Fruits and Vegetables only.
-  // Enforce the owner's produce unit rules in the storefront even if older
-  // Supabase rows still contain a blank or incorrect selling_type.
+  // Apply the owner's special weight and image defaults to fruit/vegetable items.
+  // Keep every active catalog category available, like a full online grocery store.
   products = products.map(p => {
     const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
     return defaults
       ? { ...p, ...defaults, image: p.image || defaults.fallbackImage }
       : p;
   });
-
-  // Accept both separate Fruits/Vegetables labels and combined source labels
-  // such as "Vegetables & Fruits"; do not accidentally hide Apple and other fruits.
-  products = products.filter(p =>
-    /fruit|vegetable|फल|सब्ज/.test(
-      String(p.originalCategory || p.category || "").trim().toLowerCase()
-    )
-  );
   buildCategoryTiles();
   renderProducts();
   renderCart();
-  console.log("Indra MART fresh produce products ready:", products.length);
+  console.log("Indra MART online grocery products ready:", products.length);
 }
 
 /* LANGUAGE */
@@ -407,7 +398,7 @@ function categoryGroupFor(key) {
 function categoryImage(group) {
   const p = products.find(item => group.source.includes(item.originalCategory || item.category) && item.image);
   const categoryPhotos = {
-    "Fresh Produce":"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80",
+    "Fruits & Vegetables":"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80",
     "Grocery & Staples":"https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=80",
     "Dairy & Bakery":"https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=500&q=80",
     "Snacks & Beverages":"https://images.unsplash.com/photo-1621939514649-280e2aa2f3a0?auto=format&fit=crop&w=500&q=80",
@@ -428,8 +419,7 @@ function categoryLabel(cat) {
 /* Every database category gets its own tile. Similar categories are not merged. */
 let displayCategorySections = [];
 const categorySectionOrder = [
-  {title:"Fruits", hi:"फल", test:/^Fruits$|^Tropical & Regional Fruits$/i},
-  {title:"Vegetables", hi:"सब्ज़ियाँ", test:/^Vegetables$|^Flower Vegetables & Beans$/i},
+  {title:"Fruits & Vegetables", hi:"फल और सब्ज़ियाँ", test:/^(Fruits|Tropical & Regional Fruits|Vegetables|Flower Vegetables & Beans)$/i},
   {title:"Grocery & Staples", hi:"किराना और राशन", test:/atta|rice|dal|pulse|rajma|chhole|besan|sooji|maida|sugar|salt|jaggery|masala|spice|oil|ghee/i},
   {title:"Dairy & Bakery", hi:"डेयरी और बेकरी", test:/dairy|bread|bakery|biscuit/i},
   {title:"Snacks & Beverages", hi:"स्नैक्स और पेय", test:/chips|namkeen|snack|drink|juice|tea|coffee|sweet|chocolate|ice cream|paan|sauce|spread|instant|popcorn|papad|nachos/i},
@@ -449,11 +439,40 @@ const categoryEmoji = [
 function categoryIcon(name){const hit=categoryEmoji.find(([re])=>re.test(name));return hit?hit[1]:"🛒";}
 function rebuildDisplayCategorySections(){
   const names=[...new Set(products.map(p=>String(p.originalCategory||p.category||"Other").trim()).filter(Boolean))];
-  const ordered=names.sort((a,b)=>{
-    const rank=x=>{const i=categorySectionOrder.findIndex(g=>g.test.test(x));return i<0?99:i;};
-    return rank(a)-rank(b)||a.localeCompare(b);
+  const ordered=names.sort((a,b)=>a.localeCompare(b));
+  const produceNames=ordered.filter(name=>/^(Fruits|Tropical & Regional Fruits|Vegetables|Flower Vegetables & Beans)$/i.test(name));
+  const sections=[];
+
+  // Fruits and vegetables are shown together as one single category tile.
+  if(produceNames.length){
+    sections.push({
+      title:"Fruits & Vegetables",
+      hi:"फल और सब्ज़ियाँ",
+      tiles:[["Fruits & Vegetables","फल और सब्ज़ियाँ",[],"🥗",produceNames]]
+    });
+  }
+
+  // Place each remaining category in only its first matching section.
+  const otherNames=ordered.filter(name=>!produceNames.includes(name));
+  categorySectionOrder.slice(1).forEach(group=>{
+    const matches=otherNames.filter(name=>group.test.test(name));
+    if(matches.length){
+      sections.push({
+        title:group.title,
+        hi:group.hi,
+        tiles:matches.map(name=>[name,categoryHindi[name]||name,[],categoryIcon(name),[name]])
+      });
+      matches.forEach(name=>otherNames.splice(otherNames.indexOf(name),1));
+    }
   });
-  displayCategorySections=categorySectionOrder.map(group=>({title:group.title,hi:group.hi,tiles:ordered.filter(name=>group.test.test(name)).map(name=>[name,categoryHindi[name]||name,[],categoryIcon(name),[name]])})).filter(section=>section.tiles.length);
+  if(otherNames.length){
+    sections.push({
+      title:"Other Categories",
+      hi:"अन्य कैटेगरी",
+      tiles:otherNames.map(name=>[name,categoryHindi[name]||name,[],categoryIcon(name),[name]])
+    });
+  }
+  displayCategorySections=sections;
 }
 let selectedDisplayTile = null;
 function normalizeCategoryForTile(value) {
@@ -643,32 +662,90 @@ function renderProducts() {
   // Common Hindi/English and regional spellings. Aliases improve discovery;
   // they do not create or add products that are absent from the catalogue.
   const searchAliases = [
-    ["lemon", "nimbu", "nimboo", "limbu", "limon", "नींबू", "નિંબુ", "લીંબુ"],
+    // Vegetables: English, common Roman Hindi, Hindi and Gujarati names.
     ["potato", "aloo", "alu", "आलू", "બટાકા"],
-    ["onion", "pyaz", "pyaaz", "कांदा", "प्याज", "ડુંગળી"],
+    ["onion", "pyaz", "pyaaz", "kanda", "कांदा", "प्याज", "ડુંગળી"],
     ["tomato", "tamatar", "टमाटर", "ટામેટા"],
-    ["coriander", "dhaniya", "dhania", "धनिया", "કોથમીર"],
+    ["lemon", "nimbu", "nimboo", "limbu", "limon", "नींबू", "નિંબુ", "લીંબુ"],
+    ["ginger", "adrak", "अदरक", "આદુ"],
+    ["garlic", "lahsun", "lehsun", "लहसुन", "લસણ"],
+    ["coriander", "dhaniya", "dhania", "cilantro", "धनिया", "કોથમીર"],
     ["cucumber", "kheera", "khira", "kakdi", "खीरा", "કાકડી"],
+    ["bottle", "lauki", "ghiya", "dudhi", "लौकी", "દૂધી"],
+    ["bottle gourd", "lauki", "ghiya", "dudhi", "लौकी", "દૂધી"],
     ["brinjal", "baingan", "बैंगन", "રીંગણ"],
     ["okra", "bhindi", "bhendi", "lady finger", "भिंडी", "ભીંડા"],
-    ["ginger", "adrak", "अदरक", "આદુ"],
-    ["garlic", "lahsun", "लहसुन", "લસણ"],
-    ["chilli", "chili", "mirchi", "मिर्च", "મરચાં"],
+    ["lady finger", "okra", "bhindi", "भिंडी", "ભીંડા"],
+    ["chilli", "chili", "green chilli", "mirchi", "हरी मिर्च", "मिर्च", "મરચાં"],
     ["cauliflower", "phool gobhi", "gobhi", "फूलगोभी", "ફૂલકોબી"],
     ["cabbage", "patta gobhi", "पत्तागोभी", "કોબી"],
     ["spinach", "palak", "पालक", "પાલક"],
+    ["fenugreek", "methi", "मेथी", "મેથી"],
     ["mint", "pudina", "पुदीना", "ફુદીનો"],
+    ["carrot", "gajar", "गाजर", "ગાજર"],
+    ["radish", "mooli", "मूली", "મૂળા"],
+    ["beetroot", "chukandar", "चुकंदर", "બીટ"],
+    ["capsicum", "shimla mirch", "शिमला मिर्च", "સિમલા મરચાં"],
+    ["peas", "matar", "मटर", "વટાણા"],
+    ["green peas", "hari matar", "हरी मटर", "લીલા વટાણા"],
+    ["pumpkin", "kaddu", "कद्दू", "કોળું"],
+    ["bitter gourd", "karela", "करेला", "કારેલા"],
+    ["ridge gourd", "turai", "तुरई", "તુરીયા"],
+    ["snake gourd", "padval", "पडवल", "પડવળ"],
+    ["cluster beans", "gawar", "ग्वार", "ગુવાર"],
+    ["french beans", "beans", "फ्रेंच बीन्स", "ફણસી"],
+    ["sweet potato", "shakarkand", "शकरकंद", "શક્કરિયા"],
+    ["yam", "suran", "जिमीकंद", "સુરણ"],
+    ["drumstick", "sahjan", "सहजन", "સરગવો"],
+    ["raw banana", "kachcha kela", "कच्चा केला", "કાચું કેળું"],
+    ["sweet corn", " मकई", "मक्का", "મકાઈ"],
+
+    // Fruits: English, common Roman Hindi, Hindi and Gujarati names.
     ["banana", "kela", "केला", "કેળા"],
     ["apple", "seb", "सेब", "સફરજન"],
+    ["mango", "aam", "आम", "કેરી"],
+    ["orange", "santra", "santara", "संतरा", "નારંગી"],
+    ["sweet lime", "mosambi", "मौसंबी", "મોસંબી"],
+    ["grapes", "angoor", "अंगूर", "દ્રાક્ષ"],
     ["pomegranate", "anar", "anaar", "अनार", "દાડમ"],
-    ["watermelon", "tarbooz", "तरबूज", "તરબૂચ"],
+    ["watermelon", "tarbooz", "tarbuj", "तरबूज", "તરબૂચ"],
+    ["muskmelon", "kharbuja", "खरबूजा", "ટેટી"],
     ["papaya", "papita", "पपीता", "પપૈયું"],
-    ["grapes", "angoor", "अंगूर", "દ્રાક્ષ"]
+    ["guava", "amrood", "अमरूद", "જામફળ"],
+    ["chikoo", "sapota", "चीकू", "ચીકુ"],
+    ["custard apple", "sitaphal", "sita phal", "सीताफल", "શરીફો"],
+    ["pineapple", "ananas", "अनानास", "અનાનસ"],
+    ["coconut", "nariyal", "नारियल", "નાળિયેર"],
+    ["dates", "khajoor", "khajur", "खजूर", "ખજૂર"],
+    ["pear", "nashpati", "नाशपाती", "નાશપતી"],
+    ["kiwi", "कीवी", "કિવી"],
+    ["strawberry", " स्ट्रॉबेरी", "स्ट्रॉबेरी", "સ્ટ્રોબેરી"],
+    ["dragon fruit", "ड्रैगन फ्रूट", "ડ્રેગન ફ્રૂટ"],
+    ["plum", "aloo bukhara", "आलूबुखारा", "આલુબુખારા"],
+    ["fig", "anjeer", "अंजीर", "અંજીર"],
+    ["litchi", "lychee", "lichi", "लीची", "લીચી"],
+    ["jackfruit", "kathal", "कटहल", "ફણસ"],
+    ["amla", "आंवला", "આમળા"]
   ];
   const expandedSearchTokens = query => {
-    const tokens = normalizeSearch(query).split(/\s+/).filter(Boolean);
+    let normalizedQuery = normalizeSearch(query);
+    // Convert multi-word local names (e.g. "lady finger", "bottle gourd",
+    // "shimla mirch") to their canonical search term before splitting.
+    searchAliases.forEach(group => {
+      const canonical = normalizeSearch(group[0]);
+      group
+        .map(normalizeSearch)
+        .filter(alias => alias.includes(" "))
+        .sort((a, b) => b.length - a.length)
+        .forEach(alias => {
+          normalizedQuery = normalizedQuery.replaceAll(alias, canonical);
+        });
+    });
+    const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
     return tokens.map(token => {
-      const group = searchAliases.find(items => items.some(alias => normalizeSearch(alias) === token));
+      const group = searchAliases.find(items =>
+        items.some(alias => normalizeSearch(alias) === token)
+      );
       return group ? group.map(normalizeSearch) : [token];
     });
   };
@@ -689,7 +766,7 @@ function renderProducts() {
   });
 
   // In All Products, keep the storefront's existing category sequence:
-  // Fresh Produce first, Atta/Rice/Dal second, then the remaining tiles
+  // Fruits & Vegetables first, then grocery staples and all remaining categories
   // in the exact order already shown in the category sections. Preserve
   // the original order of products within each category.
   const displayTileOrder = displayCategorySections.flatMap(section => section.tiles);
@@ -844,6 +921,12 @@ function renderCart() {
 
   $("#cartCount").textContent = count;
   $("#cartSubtitle").textContent = count + " " + tr("सामान", "items");
+  const cartTotalBadge = $("#cartTotal");
+  if (cartTotalBadge) {
+    const totalsForHeader = cartTotals(rows);
+    cartTotalBadge.textContent = !count ? "₹0" :
+      (totalsForHeader.grandTotal === null ? tr("MRP", "MRP") : money(totalsForHeader.grandTotal));
+  }
 
   $("#cartItems").innerHTML = rows.length
     ? rows.map(({p, qty, grams, key}) => `
@@ -893,6 +976,13 @@ function renderCart() {
       ? tr("WhatsApp पर MRP पूछें ↗", "Request MRP on WhatsApp ↗")
       : tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
   }
+}
+
+function openAccountDetails() {
+  // Customer details are collected at checkout; this button opens that section.
+  $("#cartDrawer").classList.add("open");
+  $("#drawerBackdrop").classList.add("open");
+  window.setTimeout(() => $("#customerName")?.focus(), 180);
 }
 
 function closeCart() {

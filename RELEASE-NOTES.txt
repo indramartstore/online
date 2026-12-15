@@ -10,4 +10,4 @@ INDRA MART FRESH QUICK-COMMERCE PACKAGE — 09 DECEMBER 2026
 - policies.html unchanged.
 - Complete Blinkit local SKU catalogue is not included; do not treat the clean starter as a complete live catalogue.
 - Optional product-only reset SQL is separate; backup first.
-- Official URL unchanged: https://indraprovisionstores.github.io/stores/
+- Official URL unchanged: https://indramartstore.github.io/online/

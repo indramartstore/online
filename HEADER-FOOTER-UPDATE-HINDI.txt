@@ -1,0 +1,22 @@
+INDRA MART - HEADER & FOOTER UPDATE
+
+Tagline:
+Your Daily Needs, Delivered Fast.
+
+Header:
+- Brand logo and current delivery area: Varsamedi, Anjar.
+- Search placeholder: Search for 'milk', 'bread', or 'snacks'...
+- Account button opens the existing checkout customer-details section.
+- My Cart displays item count and the current grand total (or MRP when a cart item has no confirmed price).
+
+Footer:
+- Useful Links: About Us, Contact Us, FAQs, Track Order.
+- Categories: Fruits & Vegetables, Dairy & Breakfast, Snacks & Beverages, Household & Personal Care.
+- Policies: Privacy Policy, Terms & Conditions, Refund & Cancellation Policy, Shipping & Delivery Policy.
+- Customer-care phone and email, plus © 2026 Indra Mart. All Rights Reserved.
+
+Important:
+- Account shortcut opens checkout details; this project does not currently have a registered customer login/account system.
+- Delivery location is currently shown as Varsamedi, Anjar. A true location selector with serviceability checking needs the store's confirmed delivery-area/pincode list.
+- Track Order opens WhatsApp customer care; automatic live order tracking is not currently connected.
+- Upload all files from online-main to the GitHub online repository and commit.

@@ -1,4 +1,4 @@
-INDRA MART — FRESH FRUITS & VEGETABLES WEBSITE
+INDRA MART — ONLINE GROCERY & DAILY ESSENTIALS WEBSITE
 
 Store branding:
 - Store name: Indra MART only.
@@ -8,7 +8,7 @@ Store branding:
 - Address: Varsamedi, Anjar.
 
 Storefront:
-- Shows only Fruits and Vegetables categories.
+- Supports the full online grocery catalog, including Fruits & Vegetables and other daily essentials.
 - Other existing product categories are hidden from this storefront.
 - Product photos, names and descriptions are read from the existing catalogue / Supabase products.
 - Search, cart, WhatsApp order flow, COD and UPI controls remain in place.

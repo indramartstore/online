@@ -1,0 +1,16 @@
+INDRA MART - ONLINE GROCERY & DAILY ESSENTIALS UPDATE
+
+Store identity:
+- Online Grocery & Daily Essentials
+- Hindi: ऑनलाइन किराना और रोज़मर्रा की ज़रूरतें
+
+Changes:
+1. Website title, description, top delivery line, hero text, header/footer tagline, policies header and installable app description now describe a full online grocery store.
+2. The storefront no longer filters out products outside Fruits and Vegetables. All active products from the Supabase products table can now appear, including grocery, dairy, snacks, home care, personal care and other categories as they are added.
+3. Fruits & Vegetables remain one combined category tile.
+4. Special weight rules and vegetable-only potato/onion/tomato discounts remain unchanged.
+5. Existing checkout, UPI, WhatsApp, charges and policies remain unchanged.
+
+Important:
+- This code change enables all categories; other categories will show products once they are added and marked active in the Admin/Supabase catalog.
+- Upload all files from online-main into the online GitHub repository and commit.
