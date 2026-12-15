@@ -1,0 +1,9 @@
+INDRA MART - APPLE VISIBILITY AND VEGETABLE DISCOUNT FIX
+
+1. Product filter now accepts combined source categories such as "Vegetables & Fruits" as well as separate "Fruits" and "Vegetables". This prevents Apple and other produce from being hidden just because the source category is combined.
+2. The 5 KG 5% and 10 KG 10% bulk discount is now restricted to Potato, Onion and Tomato when their category is Vegetables.
+3. Fruits do not display this vegetable bulk-discount message and do not receive the vegetable bulk-discount calculation.
+4. Existing price, stock, image, UPI, checkout, charges, WhatsApp and other store settings are retained.
+5. JavaScript syntax check passed.
+
+Upload all files from online-main into the GitHub online repository and replace existing files. Commit changes. Refresh the website after deployment.

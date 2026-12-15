@@ -307,8 +307,13 @@ async function loadProducts() {
       : p;
   });
 
-  const produceCategories = new Set(["fruits", "tropical & regional fruits", "vegetables", "flower vegetables & beans"]);
-  products = products.filter(p => produceCategories.has(String(p.originalCategory || p.category || "").trim().toLowerCase()));
+  // Accept both separate Fruits/Vegetables labels and combined source labels
+  // such as "Vegetables & Fruits"; do not accidentally hide Apple and other fruits.
+  products = products.filter(p =>
+    /fruit|vegetable|फल|सब्ज/.test(
+      String(p.originalCategory || p.category || "").trim().toLowerCase()
+    )
+  );
   buildCategoryTiles();
   renderProducts();
   renderCart();
@@ -505,12 +510,12 @@ function produceUnitDefaults(nameEn, nameHi, category) {
   const isProduce = /fruit|vegetable|फल|सब्ज/.test(categoryText);
   if (!isProduce) return null;
 
+  const name = `${nameEn || ""} ${nameHi || ""}`.toLowerCase();
+  const isKnownFruit = /apple|सेब|banana|केला|mango|आम|grape|अंगूर|orange|संतरा|papaya|पपीता|watermelon|तरबूज|pomegranate|अनार|guava|अमरूद|chikoo|sapota|चीकू|dates|खजूर|custard apple|सीताफल|pineapple|अनानास|pear|नाशपाती|kiwi|कीवी|coconut|नारियल/.test(name);
   const isFruitCategory = /fruit|फल/.test(categoryText) && !/vegetable|सब्ज/.test(categoryText);
-  const fallbackImage = isFruitCategory
+  const fallbackImage = (isFruitCategory || isKnownFruit)
     ? "./images/fruits-shared.jpg"
     : "./images/vegetables-shared.jpg";
-
-  const name = `${nameEn || ""} ${nameHi || ""}`.toLowerCase();
   const isCoconut = /(^|[^a-z])coconut([^a-z]|$)|नारियल|નાળિયેર/.test(name);
 
   // Coconut alone is sold per piece.
@@ -524,7 +529,8 @@ function produceUnitDefaults(nameEn, nameHi, category) {
     };
   }
 
-  const isPotatoOnionTomato =
+  const isVegetable = /vegetable|सब्ज/.test(categoryText);
+  const isPotatoOnionTomato = isVegetable &&
     /potato|aloo|आलू|બટાકા|onion|pyaz|प्याज|ડુંગળી|tomato|tamatar|टमाटर|ટામેટા/.test(name);
   const is250g =
     /ginger|adrak|अदरक|આદુ|lemon|nimbu|nimboo|limbu|नींबू|લીંબુ|garlic|lahsun|लहसुन|લસણ/.test(name);
@@ -555,7 +561,10 @@ function isMeasuredProduct(p) {
 function productRule(p) {
   const name = `${p.name || ""} ${p.nameHi || ""}`.toLowerCase();
   const isFruit = /fruit|फल|apple|banana|mango|grape|orange|papaya|watermelon|pomegranate|guava|अनार|सेब|केला|आम/.test(`${p.category || ""} ${name}`);
-  const isPotatoOnionTomato = /potato|aloo|आलू|બટાકા|onion|pyaz|प्याज|ડુંગળી|tomato|tamatar|टमाटर|ટામેટા/.test(name);
+  const categoryText = `${p.originalCategory || ""} ${p.category || ""}`.toLowerCase();
+  const isVegetable = /vegetable|सब्ज/.test(categoryText);
+  const isPotatoOnionTomato = isVegetable &&
+    /potato|aloo|आलू|બટાકા|onion|pyaz|प्याज|ડુંગળી|tomato|tamatar|टमाटर|ટામેટા/.test(name);
   const is250g = /ginger|adrak|अदरक|આદુ|lemon|nimbu|nimboo|limbu|नींबू|લીંબુ|garlic|lahsun|लहसुन|લસણ/.test(name);
   return { isFruit, isPotatoOnionTomato, is250g };
 }
