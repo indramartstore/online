@@ -1,4 +1,3 @@
+window.INDRA_SUPABASE_URL = "https://ioedaeyumixrarymhwjc.supabase.co";
 
-window.INDRA_SUPABASE_URL = "https://hggwsemozzuuqgedymys.supabase.co";
-
-window.INDRA_SUPABASE_ANON_KEY = "sb_publishable_5jkdDWo7LEPmZaHRJN5pAw_BAPFGq0E";
+window.INDRA_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX";
