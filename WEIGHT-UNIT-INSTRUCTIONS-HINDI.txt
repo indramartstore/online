@@ -1,0 +1,15 @@
+INDRA MART – FRUITS & VEGETABLES WEIGHT FIX
+
+Aapke pehle diye hue exact rules:
+- Potato, Onion aur Tomato family: 1 KG default.
+- Lemon, Ginger aur Garlic family: 250 GM default.
+- Baaki sabhi Vegetables: 500 GM default.
+- Sabhi Fruits: 500 GM default.
+- Sirf Coconut: 1 PC. Coconut ke alawa koi bhi fruit/vegetable PC nahi hoga.
+
+Website ke item cards mein default weight isi hisaab se aayega. Potato/Onion/Tomato ke liye existing 5 KG aur 10 KG options aur unka bulk discount rule preserve kiya gaya hai.
+
+IMPORTANT:
+1. Updated INDRA_BLINKIT_STYLE_CATALOG.csv bhi isi ZIP mein hai.
+2. Existing Supabase products ko ek saath theek karne ke liye WEIGHT_UNIT_CORRECTION.sql ko Supabase Dashboard > SQL Editor mein run karein.
+3. SQL sirf produce products ke pack_size, unit, selling_type aur base_unit_grams fields badalta hai. Price, stock, photos, orders, payment settings, charges aur policies nahi badalta.
