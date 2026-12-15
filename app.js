@@ -738,7 +738,7 @@ function renderProducts() {
         .filter(alias => alias.includes(" "))
         .sort((a, b) => b.length - a.length)
         .forEach(alias => {
-          normalizedQuery = normalizedQuery.replaceAll(alias, canonical);
+          normalizedQuery = normalizedQuery.split(alias).join(canonical);
         });
     });
     const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
