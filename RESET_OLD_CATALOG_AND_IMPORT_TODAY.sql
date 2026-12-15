@@ -1,0 +1,2 @@
+-- Use TODAY_SOURCE_CATALOG_IMPORT.sql for the complete transactional reset and 209-row import.
+-- Do not run this file separately.

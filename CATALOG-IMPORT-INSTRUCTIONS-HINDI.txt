@@ -1,0 +1,11 @@
+INDRA MART — FRESH CATALOG IMPORT INSTRUCTIONS
+
+1. Website ZIP upload aur Supabase catalog reset alag steps hain.
+2. GitHub Pages par stores-main folder ke andar ki website files repository root mein upload/replace karein.
+3. Supabase mein old product list ko clear karna ho to current backup ke baad SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql alag se run karein.
+4. Yeh reset script sirf public.products table ko clear karta hai. Orders, profiles, store_controls, payment settings, charges aur policies ko touch nahi karta. Foreign-key error aaye to ruk jaayein; constraints disable na karein.
+5. Naye product add karte waqt exact product photo, description, pack size aur verified printed MRP enter karein. Har pack-size/variant ki separate row honi chahiye.
+6. Packaged products ke liye printed MRP enter karein; Blinkit discounted/sale price enter na karein. Loose fruits/vegetables ke liye verified per-kg/per-unit rate use karein.
+7. MRP/rate verify na ho to field blank rakhein; storefront WhatsApp inquiry dikhayega. Koi price/photo guess na karein.
+
+Catalogue limitation: Blinkit ka complete Adipur/Gandhidham live SKU feed public downloadable source ke roop mein available nahi hai. Is ZIP mein complete live Blinkit catalogue preloaded nahi hai.

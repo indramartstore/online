@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c831f">
+<meta name="description" content="Indra MART - Fresh fruits and vegetables in Varsamedi, Anjar.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./indra-mart-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="google-site-verification" content="NvHLdStVINyiZB8_XvgWW2kn0XW87ebUVvk8kC-onUc" />
+
+<title>Indra MART | Fresh Fruits & Vegetables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css?v=20261215-fruit-veg-rules-1">
+</head>
+
+<body>
+
+<div class="topline"><span>📍 Delivering to <b>Varsamedi, Anjar</b></span><span class="topline-note">⚡ <b>Delivery in 20–30 Minutes</b> · Fresh fruits · Fresh vegetables</span></div>
+<div id="storeNotice" class="store-notice" hidden><strong>Order Fulfilment Temporarily Paused</strong><p>आप अभी भी products की price और availability पूछ सकते हैं।</p><p>WhatsApp पर Price Inquiry भेजें; final order availability बाद में confirm होगी।</p></div>
+
+<header class="header">
+  <a class="brand" href="#">
+    <span class="brandmark">IM</span>
+    <span><b>INDRA MART</b><small>FRESH FRUITS & VEGETABLES</small></span>
+  </a>
+
+  <div class="search">
+    <span>⌕</span>
+    <input id="searchInput" placeholder="Search product, brand, size... e.g. sunflower oil 5 litre" aria-label="Search products">
+  </div>
+
+  <div class="header-actions">
+    <button class="lang-toggle" id="installAppBtn" type="button" hidden>⬇ Install App</button>
+    <button class="lang-toggle" id="langToggle" aria-label="Change language">हिंदी</button>
+    <button class="cart-head" id="cartOpen">🛒 <span data-hi="Cart" data-en="Cart">Cart</span> <b id="cartCount">0</b></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow" data-hi="INDRA MART में आपका स्वागत है" data-en="YOUR LOCAL QUICK-COMMERCE STORE">YOUR LOCAL QUICK-COMMERCE STORE</span>
+    <h1 data-hi="आपकी हर ज़रूरत<br><em>20–30 मिनट में</em>" data-en="Daily essentials,<br><em>delivered in 20–30 min</em>">Daily essentials,<br><em>delivered in 20–30 min</em></h1>
+    <p data-hi="ताज़े फल और सब्ज़ियाँ — एक ही जगह से ऑर्डर करें।" data-en="Shop fresh fruits and vegetables from one convenient local store.">Shop fresh fruits and vegetables from one convenient local store.</p>
+    <div class="hero-pills">
+      <span data-hi="⚡ 20–30 मिनट डिलीवरी" data-en="⚡ 20–30 min delivery">⚡ 20–30 min delivery</span>
+      <span data-hi="🛒 आसान ऑनलाइन ऑर्डर" data-en="🛒 Easy online ordering">🛒 Easy online ordering</span>
+    </div>
+    <button class="primary-btn" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">
+      <span data-hi="सामान देखें" data-en="Shop Now">सामान देखें</span> <span>→</span>
+    </button>
+  </div>
+  <div class="hero-art">
+    <div class="hero-circle">🛍️</div>
+    <div class="float-card fc1">🥦 ताज़ा सामान</div>
+    <div class="float-card fc2">⚡ रोज़मर्रा की ज़रूरत</div>
+  </div>
+</section>
+
+<section class="popular-strip">
+  <div>
+    <b data-hi="आज की खरीदारी" data-en="Shop everyday essentials">Shop everyday essentials</b>
+    <small data-hi="अपनी पसंद के सामान खोजें और कार्ट में जोड़ें" data-en="Find what you need and add it to your cart">Find what you need and add it to your cart</small>
+  </div>
+  <span data-hi="⚡ डिलीवरी 20–30 मिनट" data-en="⚡ Delivery in 20–30 minutes">⚡ Delivery in 20–30 minutes</span>
+</section>
+
+<main>
+  <section id="categories" class="category-wrap">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow" data-hi="हर ज़रूरत की कैटेगरी" data-en="SHOP EVERY CATEGORY">SHOP EVERY CATEGORY</span>
+        <h2 data-hi="क्या खरीदना है?" data-en="What are you looking for?">What are you looking for?</h2>
+      </div>
+    </div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </section>
+
+  <section class="products-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow" data-hi="आपके लिए प्रोडक्ट्स" data-en="PRODUCTS FOR YOU">FRESH PICKS FOR YOU</span>
+        <h2 id="productHeading">All Products</h2>
+      </div>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+    <div id="productGrid" class="product-grid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-brand">
+    <span class="brandmark">IM</span>
+    <div>
+      <b>INDRA MART</b>
+      <small data-hi="ताज़े फल और सब्ज़ियाँ, तेज़ डिलीवरी" data-en="Fresh fruits and vegetables, delivered fast.">Fresh fruits and vegetables, delivered fast.</small>
+    </div>
+  </div>
+
+  <div class="footer-info">
+    <span data-hi="📍 वरसामेडी, अंजार" data-en="📍 Varsamedi, Anjar">📍 Varsamedi, Anjar</span>
+    <a href="tel:8733042025">📞 8733042025</a>
+    <a href="mailto:indramartstore@gmail.com">✉️ indramartstore@gmail.com</a>
+  </div>
+
+  <nav class="policy-links" aria-label="Store policies">
+    <a href="policies.html#terms" data-hi="नियम एवं शर्तें" data-en="Terms & Conditions">Terms & Conditions</a>
+    <a href="policies.html#privacy" data-hi="गोपनीयता नीति" data-en="Privacy Policy">Privacy Policy</a>
+    <a href="policies.html#delivery" data-hi="डिलीवरी नीति" data-en="Delivery Policy">Delivery Policy</a>
+    <a href="policies.html#cancellation" data-hi="कैंसिलेशन नीति" data-en="Cancellation Policy">Cancellation Policy</a>
+    <a href="policies.html#returns" data-hi="रिटर्न एवं रिफंड नीति" data-en="Return & Refund Policy">Return & Refund Policy</a>
+    <a href="policies.html#contact" data-hi="संपर्क एवं शिकायत" data-en="Contact & Grievance">Contact & Grievance</a>
+  </nav>
+
+  <div class="footer-bottom">© <span id="year"></span> INDRA MART · Indra MART. All rights reserved.</div>
+</footer>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <div>
+      <h2 data-hi="आपका Cart" data-en="Your Cart">आपका Cart</h2>
+      <small id="cartSubtitle">0 items</small>
+    </div>
+    <button class="close" id="cartClose">×</button>
+  </div>
+
+  <div id="cartItems" class="cart-items"></div>
+
+  <div class="cart-summary">
+    <div class="bill-summary" id="billSummary"><p class="fee-note">Product prices and charges will appear here.</p></div>
+    <small class="fee-note" id="nightChargeNote">Night charge is calculated automatically by order time.</small>
+    <div class="form-field payment-field">
+      <label data-hi="Payment का तरीका चुनें" data-en="Choose Payment Method">Payment का तरीका चुनें</label>
+      <div class="payment-options">
+        <label><input type="radio" name="payment" value="UPI"> UPI</label>
+        <label id="codPaymentOption"><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
+      </div>
+    </div>
+    <div class="upi-box" id="upiBox" hidden>
+      <div class="upi-details">
+        <label for="upiSelect">Select UPI ID</label>
+        <select id="upiSelect">
+          <option value="indraprovisionstores@okhdfcbank">HDFC Bank UPI</option>
+          <option value="indraprovisionstores@oksbi">SBI UPI</option>
+          <option value="indraprovisionstores@okicici">ICICI Bank UPI</option>
+        </select>
+        <p id="upiIdText">indraprovisionstores@okhdfcbank</p>
+        <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
+        <button type="button" class="copy-btn" id="payWithUpi">Open UPI App</button>
+        <small>UPI payment is manually verified by the store before dispatch.</small>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label data-hi="आपका नाम" data-en="Your Name">आपका नाम</label>
+      <input id="customerName" placeholder="पूरा नाम" data-placeholder-hi="पूरा नाम" data-placeholder-en="Full name">
+    </div>
+
+    <div class="form-field">
+      <label data-hi="मोबाइल नंबर" data-en="Mobile Number">मोबाइल नंबर</label>
+      <input id="customerPhone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" data-placeholder-hi="10 अंकों का मोबाइल नंबर" data-placeholder-en="10-digit mobile number">
+    </div>
+
+    <div class="form-field">
+      <label data-hi="डिलीवरी का पता (वैकल्पिक)" data-en="Delivery Address (optional)">डिलीवरी का पता (वैकल्पिक)</label>
+      <textarea id="customerAddress" placeholder="पूरा पता लिखें (वैकल्पिक)" data-placeholder-hi="पूरा पता लिखें (वैकल्पिक)" data-placeholder-en="Enter address (optional)"></textarea>
+    </div>
+
+    <button class="whatsapp-btn" id="placeOrder" data-hi="WhatsApp पर ऑर्डर भेजें ↗" data-en="Send Order on WhatsApp ↗">WhatsApp पर ऑर्डर भेजें ↗</button>
+    <small class="send-note" data-hi="WhatsApp खुलेगा और आपका ऑर्डर, चुना हुआ Payment Method और पूरा बिल पहले से लिखा मिलेगा। UPI पेमेंट दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।" data-en="WhatsApp will open with your order, selected payment method and bill ready. UPI payments are manually verified before dispatch.">WhatsApp खुलेगा और आपका ऑर्डर, चुना हुआ Payment Method और पूरा बिल पहले से लिखा मिलेगा। UPI पेमेंट दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा.</small>
+  </div>
+</aside>
+
+<!-- Supabase client and store configuration -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<!-- Product catalog and storefront logic -->
+<script src="products.js"></script>
+<script src="mrp-prices.js?v=20261209-mrp-only"></script>
+<script src="app.js?v=20261212-all-products-category-order-1"></script>
+<script>
+/* INDRA MART PWA install + service worker */
+(() => {
+  let installPrompt = null;
+  const installButton = document.getElementById("installAppBtn");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  if (installButton && !isStandalone) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      installPrompt = null;
+    });
+  }
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+        .catch(error => console.warn("PWA service worker registration failed:", error));
+    });
+  }
+})();
+</script>
+
+</body>
+  </html>
+  

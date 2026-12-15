@@ -1,0 +1,12 @@
+INDRA MART — FRESH CATALOG SETUP
+
+1) Website files ko GitHub Pages repository root mein upload/replace karein.
+2) Existing public products ko fresh start ke liye clear karna ho to backup ke baad SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql Supabase SQL Editor mein run karein. Yeh sirf products table rows delete karta hai; order history aur store settings ko nahi chhoota. FK error aaye to ruk jaayein.
+3) /admin.html par login karein. Har exact product/pack size ko separate product row ke roop mein add karein.
+4) Har product ki correct photo aur description add karein.
+5) Packaged goods ke liye printed MRP enter karein — Blinkit sale/discount price nahi. Loose fruits/vegetables ke liye verified per-kg/per-unit rate enter karein.
+6) MRP/rate confirm na ho to blank chhodein; storefront WhatsApp inquiry dikhayega.
+
+Kept unchanged: policies.html, terms, delivery/cancellation/return/privacy policies, UPI QR, Supabase config, COD/UPI/store controls, charge calculation. Delivery ETA display: 30–40 minutes (estimate only).
+
+Catalogue note: Complete live Blinkit Adipur/Gandhidham inventory is not publicly downloadable. This clean starter intentionally contains no invented product rows, prices or photos.

@@ -1,0 +1,10 @@
+INDRA MART — PHOTO + PRICE RULES (09-12-2026)
+
+1. पुरानी catalog photos और MRP overrides खाली रखे गए हैं।
+2. पुराने Supabase products inactive हैं; पुरानी order history delete नहीं की जाती।
+3. नया product add करते समय सही product photo और description देना जरूरी है।
+4. Admin Panel से photo सीधे product-images storage bucket में upload होगी।
+5. हर अलग pack size को अलग product बनाएं; एक row में multiple sizes न जोड़ें।
+6. Price खाली छोड़ने पर storefront पर “Price on Request” और “Request Price on WhatsApp” दिखेगा।
+7. कोई अंदाज़े वाला price, generic stock photo या unrelated brand image नहीं लगाई जाएगी।
+8. इस package में आज के सभी documents से complete catalog rows स्वतः import नहीं की गई हैं; source-by-source verification आवश्यक है।

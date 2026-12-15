@@ -1,0 +1,22 @@
+INDRA MART UPDATE — 11 DECEMBER 2026
+
+This package combines the screenshot-style grouped category storefront with an Admin product-list loading fix.
+
+Changes:
+1. Storefront category tiles are grouped into Grocery & Kitchen, Snacks & Drinks, Beauty & Personal Care, and Household Essentials.
+2. Admin now loads active products in 500-row pages instead of relying on one Supabase response. This prevents catalogues above the default 1,000-row API limit from appearing incomplete in Admin.
+3. Admin shows a count of active products loaded. Search and category filters continue to work for setting Printed MRP and stock.
+4. Cache versions were updated for the Admin script, storefront scripts/styles, and service worker.
+
+Important:
+- Admin reads products and prices from the existing Supabase public.products table. This ZIP does not insert products or invent/set prices. Enter verified printed MRP in Admin and press Save.
+- Only is_active=true products appear in the Admin Products / Rates list, matching existing behavior.
+- Existing Supabase data, orders, payment controls, COD/UPI settings, delivery charges, policies, and configuration are retained.
+- No SQL migration is included or required for this code-only update.
+
+GitHub upload:
+1. Extract this ZIP.
+2. Open the stores-main folder.
+3. Upload/replace the website files in the repository root, keeping the same filenames and folder structure.
+4. Commit changes.
+5. After deployment, open the Admin page and refresh once. If an old page remains, close the tab and reopen it.

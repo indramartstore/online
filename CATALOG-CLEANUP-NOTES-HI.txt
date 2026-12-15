@@ -1,0 +1,10 @@
+INDRA MART CATALOG CLEANUP
+
+1. Fruit/Vegetables categories: active measured packs below 1 kg are set for soft-disable, except Ginger/Adrak, Lemon/Lime/Nimbu, and Garlic/Lahsun. For these three, only 250 g, 500 g and 1 kg are retained. Count-based 1 pc, 2 pcs, bunch, dozen items are retained.
+2. Other categories: only same normalized product name + same brand + same pack size duplicates are soft-disabled. Different brands and different pack sizes are retained.
+3. Category navigation: every distinct category in the loaded catalogue gets its own tile. Atta, Rice, Dal, etc. are not merged.
+4. Category icons/images, names, and typography are compacted for a cleaner mobile-first professional look.
+5. No theme color system, policies, charges, payment settings, customer/order tables, or store controls are changed.
+
+SQL review targets: 51 product records (40 produce size-rule records plus duplicate records; overlaps are counted once).
+The SQL only sets public.products.is_active = FALSE. Review PRODUCT_CLEANUP_REVIEW.csv before running it.

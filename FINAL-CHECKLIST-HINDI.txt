@@ -1,0 +1,16 @@
+INDRA MART — FINAL CHECKLIST (09-12-2026)
+
+1. Fresh start के लिए optional SQL केवल public.products rows clear करता है; orders और customer records को नहीं छूता। Backup के बाद ही चलाएँ।
+2. नया catalog केवल verified product sources से बनाया जाएगा; complete live Blinkit feed अभी शामिल नहीं है।
+3. हर pack size अलग product row होगी।
+4. Owner Admin Panel में हर product की सही photo, description और verified printed MRP डालेगा। MRP खाली रहने पर customer को Request MRP on WhatsApp दिखेगा। Blinkit का discounted/sale price नहीं डालना है।
+5. कोई generic या mismatched branded product photo नहीं लगाई जाएगी।
+6. Storefront में कोई minimum order amount नहीं है।
+7. Charges: ₹0–₹99 = ₹40 delivery + ₹10 handling + ₹15 small-cart; ₹100–₹299 = ₹35 delivery + ₹15 handling; ₹300–₹998 = ₹35 delivery; ₹999+ = सभी ये charges ₹0।
+8. Night charge ₹30, रात 9:00 PM से सुबह 7:00 AM (India time)।
+9. Delivery ETA label: 30–40 minutes (estimate only)।
+10. Terms, Delivery Policy, Cancellation/Return/Privacy policies और Supabase settings को अनावश्यक रूप से नहीं बदला गया।
+11. UPI/COD/Store Order controls अलग-अलग हैं।
+12. नई Product entry में photo upload अनिवार्य है; storage bucket setup SQL पहले चलाएँ।
+
+महत्वपूर्ण: इस ZIP में नया storefront/admin code है; आज के source documents से सभी catalog rows अभी import नहीं की गई हैं। Photos और product details को source से verify करके ही जोड़ें।

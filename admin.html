@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Indra MART | Admin Login</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js?v=20261215-admin-perkg-rates-1"></script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand"><div class="logo">IPS</div><div><h1>Indra MART</h1><p>Store Management</p></div></header>
+    <section id="loginBox" class="panel login">
+      <h2>Admin Login</h2><p class="muted">केवल अधिकृत एडमिन लॉगिन कर सकते हैं।</p>
+      <form id="loginForm">
+        <label>Email</label><input id="email" type="email" placeholder="Admin email" required autocomplete="username">
+        <label>Password</label><input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+        <button type="submit">Login</button>
+      </form>
+      <p id="loginMsg" class="msg"></p>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="topbar"><div><h2>Admin Dashboard</h2><p id="welcome" class="muted"></p></div><button id="logoutBtn" class="secondary">Logout</button></div>
+      <section class="panel order-control">
+        <h2>Store Order Control</h2>
+        <p class="muted">Products ग्राहक को दिखाई देंगे। OFF करने पर केवल नया Order बंद होगा।</p>
+        <p id="storeStatusText" class="hint">Loading store status...</p>
+        <button id="toggleOrdersBtn" type="button">Loading...</button>
+        <p id="storeControlMsg" class="msg"></p>
+      </section>
+      <section class="panel order-control">
+        <h2>Cash on Delivery (COD) Control</h2>
+        <p class="muted">COD OFF करने पर ग्राहक केवल UPI चुन पाएँगे। UPI Payment चालू रहेगा।</p>
+        <p id="codStatusText" class="hint">Loading COD status...</p>
+        <button id="toggleCodBtn" type="button">Loading...</button>
+        <p id="codControlMsg" class="msg"></p>
+      </section>
+      <section class="panel order-control">
+        <h2>UPI Payment Control</h2>
+        <p class="muted">UPI OFF करने पर ग्राहक UPI नहीं चुन पाएँगे। COD अलग से नियंत्रित होगा।</p>
+        <p id="upiStatusText" class="hint">Loading UPI status...</p>
+        <button id="toggleUpiBtn" type="button">Loading...</button>
+        <p id="upiControlMsg" class="msg"></p>
+      </section>
+      <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
+      <section id="productsTab" class="panel">
+        <div class="toolbar"><input id="search" placeholder="Product search..."><select id="categoryFilter"><option value="">All categories</option></select></div>
+        <p class="hint">हर फल/सब्जी का rate अलग-अलग सेट करें। वजन वाले सामान के लिए ₹/KG rate डालें; ग्राहक minimum pack से order कर सकेगा।</p>
+        <form id="newProductForm" class="panel" style="margin:12px 0;display:grid;gap:10px">
+          <h3>नया Product जोड़ें</h3>
+          <label>Product Name (English)<input id="newNameEn" required maxlength="160" placeholder="Product name"></label>
+          <label>Product Name (Hindi)<input id="newNameHi" maxlength="160" placeholder="वैकल्पिक"></label>
+          <label>Category<select id="newCategory" required><option value="Fruits">Fruits</option><option value="Vegetables">Vegetables</option></select></label>
+          <label>Brand<input id="newBrand" maxlength="100" placeholder="Brand (if any)"></label>
+          <label>Pack Size<input id="newPackSize" maxlength="60" placeholder="1 KG / 500 G / 1 PC — one size per product"></label>
+          <label>Unit<select id="newUnit"><option value="KG">KG</option><option value="G">G</option><option value="PC">PC</option></select></label>
+          <label>Selling Type<select id="newSellingType"><option value="weight">Weight (loose fruits/vegetables)</option><option value="piece">Per piece</option></select></label>
+          <label>Base Weight (grams)<input id="newBaseGrams" type="number" min="1" step="1" value="1000" required></label>
+          <label>Description<textarea id="newDescription" maxlength="1000" required placeholder="Product details"></textarea></label>
+          <label>Product Photo (required)<input id="newProductPhoto" type="file" accept="image/*" required></label>
+          <label>Rate (₹) — वजन वाले सामान का प्रति KG भाव डालें<input id="newPrice" type="number" min="0" step="0.01" placeholder="Verified printed MRP"></label>
+          <button type="submit" id="createProductBtn">Add New Product</button>
+          <p id="newProductMsg" class="msg"></p>
+        </form>
+        <div id="productList" class="product-list">Loading...</div>
+      </section>
+      <section id="ordersTab" class="panel" hidden><div id="ordersList">Loading orders...</div></section>
+    </section>
+    <footer>Indra MART • Varsamedi, Anjar • indramartstore@gmail.com • 8733042025</footer>
+  </main>
+</body>
+</html>

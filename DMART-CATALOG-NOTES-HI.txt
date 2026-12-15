@@ -1,0 +1,11 @@
+INDRA MART – DMart PDF Catalogue Update
+
+इस ZIP में 611 ऐसे उत्पाद जोड़े गए हैं जिनका नाम/पैक और MRP OCR से पढ़ा जा सका। PDF के MRP कॉलम को ही price बनाया गया है; DMart Price कॉलम को उपयोग नहीं किया गया।
+
+महत्वपूर्ण: मूल PDF स्कैन है। जिन पंक्तियों में MRP OCR से स्पष्ट नहीं पढ़ा गया, उन्हें गलत कीमत डालने से बचाने के लिए शामिल नहीं किया गया। कृपया DMART_MRP_CATALOG.csv में कीमतों को PDF से मिलान कर लें।
+
+उत्पाद फोटो: मूल PDF में प्रत्येक SKU की साफ़ अलग product photo उपलब्ध नहीं थी; इसलिए catalogue में फिलहाल सामान्य grocery/food placeholder photo URLs दिए हैं। सटीक ब्रांड पैक फोटो Admin Panel से बदलें।
+
+वेबसाइट fallback catalogue में केवल मौजूदा Fruits/Vegetables और PDF से पढ़े गए अन्य उत्पाद रखे गए हैं। Supabase के लिए DMART_MRP_IMPORT.sql चलाएँ। पुराने database products जो नए catalogue में नहीं हैं, वे storefront पर नहीं दिखेंगे (DB में स्वतः delete नहीं किए जाते)।
+
+MRP pricing UI में दिखेगी; DMart Price का उपयोग नहीं है। Stock default 100 रखा गया है।

@@ -1,0 +1,25 @@
+INDRA MART — FRESH WEBSITE START (09-12-2026)
+
+WEBSITE
+1. ZIP extract karein.
+2. stores-main folder ke andar ki sabhi website files GitHub Pages repository ke ROOT mein upload/replace karein.
+3. Official URL unchanged: https://indraprovisionstores.github.io/stores/
+4. Commit/publish ke baad website ko hard refresh karein. PWA cache ke liye service worker cache version update kiya gaya hai.
+
+SUPABASE PRODUCT RESET — OPTIONAL, SEPARATE STEP
+1. Current database backup confirm karein.
+2. Supabase SQL Editor mein SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql run karein.
+3. Yeh sirf public.products rows delete karta hai. Orders, customer profiles, store controls, UPI/COD, charges aur policy data modify nahi hota.
+4. Agar foreign-key error aaye to ruk jaayein aur error share karein. Foreign keys disable na karein aur order history delete na karein.
+
+CATALOGUE
+- Is fresh-start ZIP mein product fallback list empty hai.
+- Product entries verified source se aane par add karein.
+- Packaged goods: sirf printed MRP; Blinkit discounted/sale price nahi.
+- Loose fruits/vegetables: verified rate per kg/unit, MRP label nahi.
+- Exact photo/description/pack size har SKU ke liye alag rakhein.
+- MRP/rate verify na ho to blank rakhein aur WhatsApp inquiry use karein.
+
+UNCHANGED SETTINGS
+Delivery/handling/small-cart/night charges, no-minimum-order rule, UPI/COD controls, Supabase project settings, admin login aur policies.html unchanged hain.
+Delivery ETA display: 30–40 minutes (estimate only).

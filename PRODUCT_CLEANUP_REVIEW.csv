@@ -1,0 +1,52 @@
+id,name_en,name_hi,brand,pack_size,category,is_active,cleanup_reason
+60af8615-d3c2-4ca1-97ff-e72b20a90092,Grapes - 500 g,Grapes,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+62ebeef6-2f91-4c20-bda8-0355df0a2a3d,Bitter Gourd - 500 g,Bitter Gourd,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+6f6de178-cee9-4603-a888-f834f93833fe,Lady Finger - 500 g,Lady Finger,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+71fbeb89-ca70-4c05-8414-1287905e5779,Yellow Capsicum - 500 g,Yellow Capsicum,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+724aa570-21cc-4a95-b0ae-d850becb19dc,Cold Cream - Pond's - 100 ml,Cold Cream,Pond's,100 ml,Skin & Face,True,"Duplicate same product, same brand and same pack size"
+79be120c-49b1-4f63-8748-484d47608375,Ridge Gourd - 500 g,Ridge Gourd,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+7d86e057-029a-4967-9c24-e87a702de450,Cherry Tomato - 200 g,Cherry Tomato,Loose,200 g,Vegetables & Fruits,True,Produce pack below 1 kg
+7e08d9fd-b8ec-45a7-be63-3a2c662c21ed,Snake Gourd - 500 g,Snake Gourd,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+80512c6b-427e-4aeb-aa3a-91bd93606a97,Green Peas - 500 g,Green Peas,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+8af9e7a2-ab94-419a-9943-27d51a1cdd75,Custard Apple - 500 g,Custard Apple,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+8e919f79-e803-4929-a8b9-3c485bd892dc,Pear - 500 g,Pear,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+8e9f9de6-af3e-4023-ab60-c473975a2d0e,Ivy Gourd - 500 g,Ivy Gourd,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+8fbd06bd-a43c-4222-b05d-17c0899f83c9,Peach - 500 g,Peach,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+92b4c05c-a611-4d19-91dd-baaa077b1f69,Potato - 1 kg,Potato,Loose,1 kg,Vegetables & Fruits,True,"Duplicate same product, same brand and same pack size"
+94daac1d-2379-4506-a760-b167f8f70182,Onion - 1 kg,Onion,Loose,1 kg,Vegetables & Fruits,True,"Duplicate same product, same brand and same pack size"
+a2223a68-46ec-406a-9207-c245d5125bc0,Brinjal - 500 g,Brinjal,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+a2f47229-7b21-4679-ba65-902b8d026a15,Oyster Mushroom - 200 g,Oyster Mushroom,Loose,200 g,Vegetables & Fruits,True,Produce pack below 1 kg
+b1b99afc-ac7a-4049-aeab-817921a95732,Beetroot - 500 g,Beetroot,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+b61eab0e-1847-4829-83dd-b46bf6c00488,Baby Corn - 200 g,Baby Corn,Loose,200 g,Vegetables & Fruits,True,Produce pack below 1 kg
+bad84b9d-49a3-4a37-a01a-515c990eb062,Strawberry - 200 g,Strawberry,Loose,200 g,Vegetables & Fruits,True,Produce pack below 1 kg
+be216439-b330-42cd-b9de-f9ed9b5360b2,Button Mushroom - 200 g,Button Mushroom,Loose,200 g,Vegetables & Fruits,True,Produce pack below 1 kg
+c1faabd5-3926-433f-a893-b38c75f6b270,Apple - 1 kg,Apple,Loose,1 kg,Vegetables & Fruits,True,"Duplicate same product, same brand and same pack size"
+c22ede78-55c7-4f64-b009-b3233c8fcbf6,Green Zucchini - 500 g,Green Zucchini,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+c3ae0fb6-e3cd-4ae0-a16c-d6ba4e641809,Tide Power-Gel Liquid Detergent,Tide Power-Gel लिक्विड डिटर्जेंट,Tide,1 kg,Liquid Detergent,True,"Duplicate same product, same brand and same pack size"
+cb8a89a2-b6ef-4a1c-886b-107e1d52583a,Drumstick - 250 g,Drumstick,Loose,250 g,Vegetables & Fruits,True,Produce pack below 1 kg
+d39ce072-6185-46b1-a291-59382faa3232,Turnip - 500 g,Turnip,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+d524bc8d-aa47-4822-906d-87c41a8d1e47,Radish - 500 g,Radish,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+d76aa1b3-d428-4d13-aae5-0c63daa7142b,Orange - 1 kg,Orange,Loose,1 kg,Vegetables & Fruits,True,"Duplicate same product, same brand and same pack size"
+d9d40624-301a-46da-b84b-dfd3af49cdee,Red Capsicum - 500 g,Red Capsicum,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+db36d245-a1c6-4eac-b2ce-22401815dc30,Guava - 500 g,Guava,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+f9bf4976-f590-438b-a2fd-e4f7cc17a581,Yellow Zucchini - 500 g,Yellow Zucchini,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+002d72d1-149f-4a4e-ab30-600d9db96cda,Green Chilli Sauce - Ching's Secret - 200 g,Green Chilli Sauce,Ching's Secret,200 g,Sauces & Spreads,True,"Duplicate same product, same brand and same pack size"
+00439ed3-e374-414c-a4eb-72fb2388938c,Ginger - 100 g,Ginger,Loose,100 g,Vegetables & Fruits,True,"Exception item: only 250 g, 500 g, 1 kg allowed"
+04ccaccc-7a76-416c-8207-7338d09dee2e,Mushroom - 200 g,Mushroom,Loose,200 g,Vegetables & Fruits,True,Produce pack below 1 kg
+0ac05f58-06a1-40ee-a361-3f2ef3b5ca0d,Plum - 500 g,Plum,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+0ce65826-f829-418c-8bcc-074e434b310f,Carrot - 500 g,Carrot,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+0f2a7c00-8b5b-44cd-b70f-19730564a33d,Green Chilli - 100 g,Green Chilli,Loose,100 g,Vegetables & Fruits,True,Produce pack below 1 kg
+0f2e7ddc-af05-495c-8a6c-529dcc1d7c1a,Cucumber - 500 g,Cucumber,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+11275d21-5c47-42cc-95e3-0a470b4273f5,French Beans - 500 g,French Beans,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+119ea65e-46af-4ed7-8895-cbff7c9b176a,Soy Sauce - Ching's Secret - 200 ml,Soy Sauce,Ching's Secret,200 ml,Sauces & Spreads,True,"Duplicate same product, same brand and same pack size"
+200d36ae-8754-4528-8ffe-8f59f360b896,Black Grapes - 500 g,Black Grapes,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+296344ca-b1f1-485d-a426-9b5634eee6aa,Raw Mango - 500 g,Raw Mango,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+2a9d1952-9c47-4a84-83ee-eb0214b324c9,Small Onion - 500 g,Small Onion,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+2f7de851-1996-4718-8e8e-f172edb87fe7,Raw Banana - 500 g,Raw Banana,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+397e6b0a-5c07-42ea-8590-e2c715c9a80a,Pomegranate - 500 g,Pomegranate,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+3c907f99-fd5e-4990-b822-ba47cee47ce0,Red Chilli Sauce - Ching's Secret - 200 g,Red Chilli Sauce,Ching's Secret,200 g,Sauces & Spreads,True,"Duplicate same product, same brand and same pack size"
+45d502d8-a5cb-4835-8cfb-352f93b5e433,Tomato - 1 kg,Tomato,Loose,1 kg,Vegetables & Fruits,True,"Duplicate same product, same brand and same pack size"
+51173dfe-4a8d-4c0e-98dd-144cdcaccf8e,Capsicum - 500 g,Capsicum,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+56b920b4-d55f-46a3-ab79-37348490ff5d,Cluster Beans - 500 g,Cluster Beans,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+587d04f5-61d0-4527-a184-06510563d638,Chikoo - 500 g,Chikoo,Loose,500 g,Vegetables & Fruits,True,Produce pack below 1 kg
+58f8b5eb-05a0-49d5-97a5-b1a36816865e,Vinegar - Ching's Secret - 200 ml,Vinegar,Ching's Secret,200 ml,Sauces & Spreads,True,"Duplicate same product, same brand and same pack size"

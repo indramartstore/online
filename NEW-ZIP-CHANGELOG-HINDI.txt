@@ -1,0 +1,12 @@
+INDRA MART — 15 DECEMBER 2026
+1. Storefront branding set to Indra MART only.
+2. Delivery estimate changed to 20–30 minutes.
+3. Storefront and Admin show only Fruits and Vegetables catalogue categories.
+4. Added minimum pack selection rules:
+   - Potato, Onion, Tomato: minimum 1 KG; 1 KG / 5 KG / 10 KG choices.
+   - Ginger, Lemon, Garlic: minimum 250 GM.
+   - Other vegetables and all fruits: minimum 500 GM.
+5. Potato, Onion and Tomato: 5 KG discount 5%; 10 KG discount 10%, including aggregate same-item cart quantities.
+6. Admin new-product form supports Weight / Piece selling type and base weight. Per-KG rates can be entered independently for every product.
+7. Existing delivery, handling, small-cart, night charges, UPI/COD controls and policy terms retained.
+8. Supabase product/order/customer data is not deleted or migrated by this code ZIP.

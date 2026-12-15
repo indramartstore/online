@@ -1,0 +1,13 @@
+INDRA MART FRESH QUICK-COMMERCE PACKAGE — 09 DECEMBER 2026
+- Fresh storefront layout and responsive styling.
+- Delivery ETA display: 30–40 minutes (estimate only).
+- Packaged products show verified printed MRP only; no discounted/sale price.
+- Removed legacy 10% large-pack vegetable discount calculation.
+- Loose measured products display verified rate, not printed MRP.
+- Existing delivery fee rules retained: ₹0–99 ₹40 delivery + ₹10 handling + ₹15 small-cart; ₹100–299 ₹35 delivery + ₹15 handling; ₹300–998 ₹35 delivery; ₹999+ no delivery/handling/small-cart fee.
+- Night fee ₹30 from 9 PM through 7 AM; no minimum order; no 10%/8% service fee.
+- Existing WhatsApp, UPI IDs, COD/UPI controls, Admin, policies, Supabase config and UPI QR retained.
+- policies.html unchanged.
+- Complete Blinkit local SKU catalogue is not included; do not treat the clean starter as a complete live catalogue.
+- Optional product-only reset SQL is separate; backup first.
+- Official URL unchanged: https://indraprovisionstores.github.io/stores/

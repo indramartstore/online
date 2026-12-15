@@ -1,0 +1,2 @@
+-- Legacy additive import disabled.
+-- Use RESET_OLD_CATALOG_AND_IMPORT_TODAY.sql, then TODAY_SOURCE_CATALOG_IMPORT.sql.

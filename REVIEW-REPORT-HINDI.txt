@@ -1,0 +1,10 @@
+INDRA MART — FRESH PACKAGE REVIEW
+- Storefront refreshed to a quick-commerce shopping layout.
+- Delivery label changed to 30–40 minutes (estimate only).
+- Packaged product display uses verified printed MRP; no sale/discount field or calculation.
+- Removed the legacy 10% large-pack vegetable price reduction.
+- Loose weight/volume goods show a rate, not a printed MRP label.
+- Existing cart/order flow, Supabase configuration, admin login, UPI/COD controls, charges and policies retained.
+- policies.html unchanged byte-for-byte from supplied ZIP.
+- Complete Blinkit Adipur/Gandhidham live catalogue, prices and product photos are not included because a public complete SKU feed is not available.
+- Optional product-only reset SQL included separately; backup first.
