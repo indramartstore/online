@@ -11,7 +11,7 @@ let acceptingUPI = true;
 
 const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
 const whatsappNumber = "918733042025";
-const upiIds = ["indraprovisionstores@okhdfcbank", "indraprovisionstores@oksbi", "indraprovisionstores@okicici"];
+const upiIds = ["indramartstore@okicici", "indramartstore@oksbi"];
 
 let supabaseClient = null;
 
@@ -116,18 +116,23 @@ function tr(hi, en) {
 
 /* SUPABASE CONNECTION */
 function connectSupabase() {
-  if (
-    !window.supabase ||
-    !window.INDRA_SUPABASE_URL ||
-    !window.INDRA_SUPABASE_ANON_KEY
-  ) {
+  // config.js currently provides the Supabase publishable key.
+  // Keep the legacy anon-key fallback for older deployments.
+  const supabaseKey =
+    window.INDRA_SUPABASE_PUBLISHABLE_KEY ||
+    window.INDRA_SUPABASE_ANON_KEY;
+
+  if (!window.supabase || !window.INDRA_SUPABASE_URL || !supabaseKey) {
+    console.error(
+      "Supabase configuration missing. Check config.js URL and publishable key."
+    );
     return false;
   }
 
   if (!supabaseClient) {
     supabaseClient = window.supabase.createClient(
       window.INDRA_SUPABASE_URL,
-      window.INDRA_SUPABASE_ANON_KEY
+      supabaseKey
     );
   }
 

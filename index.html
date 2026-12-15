@@ -149,11 +149,10 @@
       <div class="upi-details">
         <label for="upiSelect">Select UPI ID</label>
         <select id="upiSelect">
-          <option value="indraprovisionstores@okhdfcbank">HDFC Bank UPI</option>
-          <option value="indraprovisionstores@oksbi">SBI UPI</option>
-          <option value="indraprovisionstores@okicici">ICICI Bank UPI</option>
+          <option value="indramartstore@okicici">ICICI Bank UPI</option>
+          <option value="indramartstore@oksbi">SBI UPI</option>
         </select>
-        <p id="upiIdText">indraprovisionstores@okhdfcbank</p>
+        <p id="upiIdText">indramartstore@okicici</p>
         <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
         <button type="button" class="copy-btn" id="payWithUpi">Open UPI App</button>
         <small>UPI payment is manually verified by the store before dispatch.</small>
@@ -187,7 +186,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261212-all-products-category-order-1"></script>
+<script src="app.js?v=20261215-upi-update-2"></script>
 <script>
 /* INDRA MART PWA install + service worker */
 (() => {

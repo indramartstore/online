@@ -1,0 +1,23 @@
+INDRA MART - FIXED WEBSITE SOURCE ZIP
+
+Is ZIP me aapki original website files rakhi gayi hain.
+Sirf app.js me Supabase connection key ka mismatch fix kiya gaya hai.
+
+Kya fix hua:
+- config.js me INDRA_SUPABASE_PUBLISHABLE_KEY set hai.
+- app.js pehle INDRA_SUPABASE_ANON_KEY check kar raha tha.
+- Ab app.js publishable key use karta hai; purane anon key ka fallback bhi rakha hai.
+- Baaki website files, design, categories, cart, charges, UPI aur WhatsApp flow ko nahi badla gaya.
+
+GitHub par update:
+1. ZIP extract karein.
+2. online-main folder ke andar ke files apne GitHub repository ke existing files se replace/upload karein.
+3. Khaas taur par app.js replace hona chahiye.
+4. config.js ko jaisa hai waisa hi rakhein.
+5. GitHub par commit karein aur website reload karein.
+
+Note:
+Yeh code-side fix hai. Supabase dashboard ke RLS policies, table data aur deployment ko is ZIP se verify/change nahi kiya gaya.
+
+- UPI IDs updated to indramartstore@okicici and indramartstore@oksbi; old HDFC ID removed.
+- upi-qr.png regenerated for indramartstore@okicici. SBI remains selectable in checkout.
