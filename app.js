@@ -383,7 +383,7 @@ const categoryGroups = [
   {key:"Fruits", label:"Fruits", hi:"फल", icon:"🍎", source:["Fruits","Tropical & Regional Fruits"]},
   {key:"Vegetables", label:"Vegetables", hi:"सब्ज़ियाँ", icon:"🥦", source:["Vegetables","Flower Vegetables & Beans"]},
   {key:"Grocery & Staples", label:"Grocery & Staples", hi:"किराना और राशन", icon:"🌾", source:["Grocery","Grocery Items","Daily Essentials & Grocery","Grocery & Staples","Staples"]},
-  {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery","Dairy Products","Bakery"]},
+  {key:"Dairy & Bakery", label:"Dairy & Bakery", hi:"डेयरी और बेकरी", icon:"🥛", source:["Dairy & Bakery","Dairy Products","Bakery","Milk","Cheese & Butter","Curd & Yogurt","Dairy Desserts","Ghee","Lassi & More","Paneer & Tofu"]},
   {key:"Snacks & Beverages", label:"Snacks & Beverages", hi:"स्नैक्स और पेय", icon:"🍪", source:["Snacks & Beverages","Beverages"]},
   {key:"Dry Fruits & Nuts", label:"Dry Fruits & Nuts", hi:"ड्राई फ्रूट्स और नट्स", icon:"🥜", source:["Dry Fruits","Berries & Dry Fruits","Dry Fruits & Nuts"]},
   {key:"Personal Care & Beauty", label:"Personal Care & Beauty", hi:"पर्सनल केयर और ब्यूटी", icon:"🧴", source:["Personal Care","Personal Care & Beauty","Beauty & Cosmetics","Cosmetics","Oral Care"]},
@@ -849,7 +849,7 @@ function renderProducts() {
             <span class="price-tag ${productOrderReady(p, defaultPack) ? "" : "price-pending"}" id="price-${p.id}">
               ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : tr("MRP पूछें", "MRP on request")}
             </span>
-            <button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ जोड़ें", "＋ Add")}</button>
+            <button class="add-btn ${Number(p.price) > 0 ? "" : "price-request-btn"}" onclick="${Number(p.price) > 0 ? `addToCart('${p.id}')` : `requestProductPrice('${p.id}')`}">${Number(p.price) > 0 ? tr("＋ जोड़ें", "＋ Add") : tr("WhatsApp पर कीमत पूछें", "Ask price on WhatsApp")}</button>
           </div>
         </div>
       </article>
@@ -871,9 +871,10 @@ function renderProducts() {
           priceTag.classList.toggle("price-pending", !ready);
         }
         if (button && product) {
-          button.textContent = tr("＋ जोड़ें", "＋ Add");
-          button.classList.remove("price-request-btn");
-          button.onclick = () => addToCart(product.id);
+          const hasPrice = Number(product.price) > 0;
+          button.textContent = hasPrice ? tr("＋ जोड़ें", "＋ Add") : tr("WhatsApp पर कीमत पूछें", "Ask price on WhatsApp");
+          button.classList.toggle("price-request-btn", !hasPrice);
+          button.onclick = hasPrice ? () => addToCart(product.id) : () => requestProductPrice(product.id);
         }
       });
     }
