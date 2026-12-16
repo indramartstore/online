@@ -197,14 +197,117 @@ function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
 
 /* LOAD PRODUCTS FROM SUPABASE */
 async function loadProducts() {
-  $("#productGrid").innerHTML = "<p>Loading products... सामान लोड हो रहा है...</p>";
+  const grid = $("#productGrid");
+  if (grid) grid.innerHTML = "<p>Loading products... सामान लोड हो रहा है...</p>";
 
   const localProducts = Array.isArray(window.INDRA_PRODUCTS) ? window.INDRA_PRODUCTS : [];
   const norm = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const localMap = new Map(localProducts.map(p => [norm(p.name), p]));
   const mrpMap = window.INDRA_MRP_PRICES || {};
+  let allRows = null;
+  let remoteError = null;
 
-  if (!connectSupabase()) {
+  // First use the Supabase JS client. If the CDN/client fails for any reason,
+  // retry the same public read through Supabase's REST endpoint using the
+  // publishable key. This avoids showing an empty catalogue on JS-client errors.
+  try {
+    if (connectSupabase()) {
+      const pageSize = 500;
+      const rows = [];
+      let from = 0;
+      while (true) {
+        const { data: page, error } = await supabaseClient
+          .from("products")
+          .select("*")
+          .eq("is_active", true)
+          .order("name_en", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const batch = page || [];
+        rows.push(...batch);
+        if (batch.length < pageSize) break;
+        from += pageSize;
+      }
+      allRows = rows;
+    }
+  } catch (error) {
+    remoteError = error;
+    console.error("Supabase JS product read failed; trying REST fallback:", error);
+  }
+
+  if (allRows === null) {
+    try {
+      const baseUrl = String(window.INDRA_SUPABASE_URL || "").replace(/\/$/, "");
+      const publicKey = window.INDRA_SUPABASE_PUBLISHABLE_KEY || window.INDRA_SUPABASE_ANON_KEY || "";
+      if (!baseUrl || !publicKey) throw new Error("Supabase URL or public key is missing in config.js");
+      const endpoint = baseUrl + "/rest/v1/products?select=*&is_active=eq.true&order=name_en.asc,id.asc";
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: {
+          apikey: publicKey,
+          Authorization: "Bearer " + publicKey,
+          Accept: "application/json"
+        },
+        cache: "no-store"
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error("Supabase REST " + response.status + ": " + detail.slice(0, 300));
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("Supabase REST returned an unexpected response");
+      allRows = rows;
+      console.log("Indra MART products loaded through REST fallback:", rows.length);
+    } catch (error) {
+      remoteError = error;
+      console.error("Supabase REST product read failed:", error);
+    }
+  }
+
+  if (allRows !== null) {
+    const dbProducts = allRows.map(p => {
+      const name = p.name_en || p.name_hi || "Product";
+      const local = localMap.get(norm(name)) || {};
+      const originalCategory = p.category || local.category || "Other";
+      return {
+        ...local,
+        id: String(p.id),
+        name: cleanStoreText(name),
+        nameHi: cleanStoreText(p.name_hi || local.nameHi || name),
+        originalCategory,
+        category: canonicalCategory(originalCategory),
+        price: resolvedPrice(p.price, mrpMap[norm(name)] ?? local.price),
+        stock: Number(p.stock ?? local.stock ?? 0),
+        image: resolveProductImage(name, p.image_url, local.image, p.pack_size || local.packSize || ""),
+        sellingType: p.selling_type || local.sellingType || "piece",
+        baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
+        baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
+        unit: p.unit || local.unit || "PC",
+        description: cleanDescription(local.description || ""),
+        descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
+        brand: p.brand || local.brand || "",
+        packSize: p.pack_size || local.packSize || "",
+        productDetails: cleanDescription(p.description || local.productDetails || "")
+      };
+    });
+
+    const dbNames = new Set(dbProducts.map(p => norm(p.name)));
+    const missingLocal = localProducts
+      .filter(p => !dbNames.has(norm(p.name)))
+      .map(p => ({
+        ...p,
+        id: String(p.id),
+        name: cleanStoreText(p.name),
+        nameHi: cleanStoreText(p.nameHi || p.name),
+        description: cleanDescription(p.description),
+        descriptionEn: cleanDescription(p.descriptionEn),
+        price: resolvedPrice(p.price, mrpMap[norm(p.name)]),
+        originalCategory: p.category || "Other",
+        category: canonicalCategory(p.category || "Other")
+      }));
+    products = [...dbProducts, ...missingLocal];
+  } else {
     products = localProducts.map(p => ({
       ...p,
       id: String(p.id),
@@ -216,94 +319,19 @@ async function loadProducts() {
       originalCategory: p.category || "Other",
       category: canonicalCategory(p.category || "Other")
     }));
-  } else {
-    // Load every active product in pages. Supabase/PostgREST may cap a
-    // single response (commonly 1,000 rows), so never rely on one unpaged query.
-    const pageSize = 500;
-    const allRows = [];
-    let from = 0;
-    let error = null;
-    while (true) {
-      const { data: page, error: pageError } = await supabaseClient
-        .from("products")
-        .select("*")
-        .eq("is_active", true)
-        .order("name_en", { ascending: true })
-        .order("id", { ascending: true })
-        .range(from, from + pageSize - 1);
-      if (pageError) { error = pageError; break; }
-      const rows = page || [];
-      allRows.push(...rows);
-      if (rows.length < pageSize) break;
-      from += pageSize;
-    }
-
-    if (error) {
-      console.error("Supabase products error:", error);
-      products = localProducts.map(p => ({
-        ...p,
-        id: String(p.id),
-        name: cleanStoreText(p.name),
-      nameHi: cleanStoreText(p.nameHi || p.name),
-      description: cleanDescription(p.description),
-      descriptionEn: cleanDescription(p.descriptionEn),
-      price: resolvedPrice(p.price, mrpMap[norm(p.name)]),
-        originalCategory: p.category || "Other",
-        category: canonicalCategory(p.category || "Other")
-      }));
-    } else {
-      const dbProducts = allRows.map(p => {
-        const name = p.name_en || p.name_hi || "Product";
-        const local = localMap.get(norm(name)) || {};
-        const originalCategory = p.category || local.category || "Other";
-        return {
-          ...local,
-          id: String(p.id),
-          name: cleanStoreText(name),
-          nameHi: cleanStoreText(p.name_hi || local.nameHi || name),
-          originalCategory,
-          category: canonicalCategory(originalCategory),
-          price: resolvedPrice(p.price, mrpMap[norm(name)] ?? local.price),
-          stock: Number(p.stock ?? local.stock ?? 0),
-          image: resolveProductImage(name, p.image_url, local.image, p.pack_size || local.packSize || ""),
-          sellingType: p.selling_type || local.sellingType || "piece",
-          baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
-          baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
-          unit: p.unit || local.unit || "PC",
-          description: cleanDescription(local.description || ""),
-          descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
-          brand: p.brand || local.brand || "",
-          packSize: p.pack_size || local.packSize || "",
-          productDetails: cleanDescription(p.description || local.productDetails || "")
-        };
-      });
-
-      const dbNames = new Set(dbProducts.map(p => norm(p.name)));
-      const missingLocal = localProducts
-        .filter(p => !dbNames.has(norm(p.name)))
-        .map(p => ({
-          ...p,
-          id: String(p.id),
-          name: cleanStoreText(p.name),
-      nameHi: cleanStoreText(p.nameHi || p.name),
-      description: cleanDescription(p.description),
-      descriptionEn: cleanDescription(p.descriptionEn),
-      price: resolvedPrice(p.price, mrpMap[norm(p.name)]),
-          originalCategory: p.category || "Other",
-          category: canonicalCategory(p.category || "Other")
-        }));
-
-      products = [...dbProducts, ...missingLocal];
+    if (!products.length && grid) {
+      const message = remoteError?.message || "Could not connect to the product catalogue.";
+      grid.innerHTML = `<p class="product-load-error">सामान लोड नहीं हो पाया। कृपया थोड़ी देर बाद फिर कोशिश करें।<br><small>${escapeHTML(message)}</small></p>`;
+      const count = $("#resultCount");
+      if (count) count.textContent = "0 " + tr("सामान", "items");
+      return;
     }
   }
 
   // Apply the owner's special weight and image defaults to fruit/vegetable items.
-  // Keep every active catalog category available, like a full online grocery store.
   products = products.map(p => {
     const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
-    return defaults
-      ? { ...p, ...defaults, image: p.image || defaults.fallbackImage }
-      : p;
+    return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
   });
   buildCategoryTiles();
   renderProducts();
