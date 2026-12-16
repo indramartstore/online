@@ -166,9 +166,13 @@ function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   if (notice) notice.hidden = acceptingOrders;
   const orderButton = $("#placeOrder");
   if (orderButton) {
-    orderButton.disabled = false;
-    orderButton.textContent = tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
+    orderButton.disabled = !acceptingOrders;
+    orderButton.textContent = acceptingOrders
+      ? tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗")
+      : tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable");
   }
+  const payButton = $("#payWithUpi");
+  if (payButton) payButton.disabled = !acceptingOrders || !acceptingUPI;
 
   const codOption = $("#codPaymentOption");
   const codRadio = document.querySelector('input[name="payment"][value="Cash on Delivery"]');
@@ -430,63 +434,62 @@ function categoryLabel(cat) {
   return currentLang === "hi" ? (categoryHindi[cat] || cat) : cat;
 }
 
-/* Every database category gets its own tile. Similar categories are not merged. */
+/* Categories are grouped and ordered to match the owner's Blinkit reference.
+ * Only existing product categories are shown; no products/categories are added here.
+ */
 let displayCategorySections = [];
-const categorySectionOrder = [
-  {title:"Fruits & Vegetables", hi:"फल और सब्ज़ियाँ", test:/^(Fruits|Tropical & Regional Fruits|Vegetables|Flower Vegetables & Beans)$/i},
-  {title:"Grocery & Staples", hi:"किराना और राशन", test:/atta|rice|dal|pulse|rajma|chhole|besan|sooji|maida|sugar|salt|jaggery|masala|spice|oil|ghee/i},
-  {title:"Dairy & Bakery", hi:"डेयरी और बेकरी", test:/dairy|bread|bakery|biscuit/i},
-  {title:"Snacks & Beverages", hi:"स्नैक्स और पेय", test:/chips|namkeen|snack|drink|juice|tea|coffee|sweet|chocolate|ice cream|paan|sauce|spread|instant|popcorn|papad|nachos/i},
-  {title:"Personal Care & Baby", hi:"पर्सनल केयर और बेबी", test:/shampoo|toothpaste|hair|skin|beauty|bath|body|feminine|baby|diaper|wipe|sexual|health|pharma/i},
-  {title:"Home, Kitchen & Cleaning", hi:"होम, किचन और सफ़ाई", test:/kitchen|home|detergent|clean|air freshener|fabric conditioner|repellent/i},
-  {title:"Electronics & Stationery", hi:"इलेक्ट्रॉनिक्स और स्टेशनरी", test:/electronic|mobile|electrical|stationery|book|game/i},
-  {title:"Other Categories", hi:"अन्य कैटेगरी", test:/.*/}
+const orderedCategorySections = [
+  {
+    title:"Grocery & Kitchen", hi:"किराना और किचन",
+    tiles:[
+      ["Fruits & Vegetables","फल और सब्ज़ियाँ",[],"🥗",["Fruits (फल)","Vegetables (सब्ज़ियाँ)","Fruits","Vegetables"]],
+      ["Atta, Rice & Dal","आटा, चावल और दाल",[],"🌾",["Atta, Rice & Dal"]],
+      ["Oil & Masala","तेल और मसाले",[],"🫙",["Oil & Masala"]],
+      ["Dairy","डेयरी",[],"🥛",["Dairy","Dairy & Bread","Dairy & Bakery"]],
+      ["Bakery & Biscuits","बेकरी और बिस्किट",[],"🍪",["Bakery & Biscuits"]],
+      ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",[],"🥜",["Dry Fruits & Cereals"]]
+    ]
+  },
+  {
+    title:"Snacks & Drinks", hi:"स्नैक्स और ड्रिंक्स",
+    tiles:[
+      ["Chips & Namkeen","चिप्स और नमकीन",[],"🥨",["Chips & Namkeen"]],
+      ["Sweets & Chocolates","मिठाई और चॉकलेट",[],"🍫",["Sweets & Chocolates"]],
+      ["Drinks & Juices","ड्रिंक्स और जूस",[],"🧃",["Drinks & Juices"]],
+      ["Tea, Coffee & Milk Drinks","चाय, कॉफी और मिल्क ड्रिंक्स",[],"☕",["Tea, Coffee & Milk Drinks"]],
+      ["Instant Food","इंस्टेंट फूड",[],"🍜",["Instant Food"]],
+      ["Sauces & Spreads","सॉस और स्प्रेड्स",[],"🥫",["Sauces & Spreads"]],
+      ["Ice Cream","आइस क्रीम",[],"🍦",["Ice Cream"]]
+    ]
+  },
+  {
+    title:"Beauty & Personal Care", hi:"ब्यूटी और पर्सनल केयर",
+    tiles:[
+      ["Bath & Body","बाथ और बॉडी",[],"🧼",["Bath & Body"]],
+      ["Hair","हेयर केयर",[],"🧴",["Hair"]],
+      ["Skin & Face","स्किन और फेस",[],"🧴",["Skin & Face"]],
+      ["Feminine Hygiene","फेमिनिन हाइजीन",[],"🩷",["Feminine Hygiene"]],
+      ["Baby Care","बेबी केयर",[],"🍼",["Baby Care"]],
+      ["Sexual Wellness","सेक्सुअल वेलनेस",[],"💜",["Sexual Wellness"]]
+    ]
+  },
+  {
+    title:"Household Essentials", hi:"घर की ज़रूरी चीज़ें",
+    tiles:[
+      ["Home & Lifestyle","होम और लाइफस्टाइल",[],"🏠",["Home & Lifestyle"]],
+      ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",[],"🧹",["Cleaners & Repellents"]],
+      ["Electronics","इलेक्ट्रॉनिक्स",[],"🔌",["Electronics"]],
+      ["Stationery & Games","स्टेशनरी और गेम्स",[],"📚",["Stationery & Games"]]
+    ]
+  }
 ];
-const categoryEmoji = [
-  [/vegetable|fruit/i,"🥬"],[/atta|flour/i,"🌾"],[/rice/i,"🍚"],[/dal|pulse|rajma|chhole/i,"🫘"],
-  [/oil|ghee/i,"🫙"],[/masala|spice/i,"🌶️"],[/dairy|milk|bread|bakery/i,"🥛"],[/biscuit/i,"🍪"],
-  [/chips|namkeen|snack|popcorn|nachos|papad/i,"🥨"],[/drink|juice|tea|coffee/i,"🧃"],[/sweet|chocolate/i,"🍫"],
-  [/shampoo|hair/i,"🧴"],[/toothpaste|oral/i,"🪥"],[/baby|diaper|wipe/i,"🍼"],[/health|pharma|first aid/i,"🩹"],
-  [/kitchen|cookware/i,"🍳"],[/clean|detergent|freshener|repellent/i,"🧹"],[/electronic|mobile|electrical/i,"🔌"],
-  [/stationery|book|game/i,"📚"],[/ice cream/i,"🍦"],[/dry fruit|nut/i,"🥜"]
-];
-function categoryIcon(name){const hit=categoryEmoji.find(([re])=>re.test(name));return hit?hit[1]:"🛒";}
 function rebuildDisplayCategorySections(){
-  const names=[...new Set(products.map(p=>String(p.originalCategory||p.category||"Other").trim()).filter(Boolean))];
-  const ordered=names.sort((a,b)=>a.localeCompare(b));
-  const produceNames=ordered.filter(name=>/^(Fruits|Tropical & Regional Fruits|Vegetables|Flower Vegetables & Beans)$/i.test(name));
-  const sections=[];
-
-  // Fruits and vegetables are shown together as one single category tile.
-  if(produceNames.length){
-    sections.push({
-      title:"Fruits & Vegetables",
-      hi:"फल और सब्ज़ियाँ",
-      tiles:[["Fruits & Vegetables","फल और सब्ज़ियाँ",[],"🥗",produceNames]]
-    });
-  }
-
-  // Place each remaining category in only its first matching section.
-  const otherNames=ordered.filter(name=>!produceNames.includes(name));
-  categorySectionOrder.slice(1).forEach(group=>{
-    const matches=otherNames.filter(name=>group.test.test(name));
-    if(matches.length){
-      sections.push({
-        title:group.title,
-        hi:group.hi,
-        tiles:matches.map(name=>[name,categoryHindi[name]||name,[],categoryIcon(name),[name]])
-      });
-      matches.forEach(name=>otherNames.splice(otherNames.indexOf(name),1));
-    }
-  });
-  if(otherNames.length){
-    sections.push({
-      title:"Other Categories",
-      hi:"अन्य कैटेगरी",
-      tiles:otherNames.map(name=>[name,categoryHindi[name]||name,[],categoryIcon(name),[name]])
-    });
-  }
-  displayCategorySections=sections;
+  const available = new Set(products.map(p=>normalizeCategoryForTile(p.originalCategory||p.category)));
+  displayCategorySections = orderedCategorySections.map(section=>({
+    title:section.title,
+    hi:section.hi,
+    tiles:section.tiles.filter(tile=>(tile[4]||[]).some(name=>available.has(normalizeCategoryForTile(name))))
+  })).filter(section=>section.tiles.length);
 }
 let selectedDisplayTile = null;
 function normalizeCategoryForTile(value) {
@@ -982,14 +985,16 @@ function renderCart() {
   const nightNote = $("#nightChargeNote");
   if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 7 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 7 AM.") : tr("सुबह 7 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 7 AM to 9 PM.");
   const payButton = $("#payWithUpi");
-  if (payButton) payButton.disabled = !rows.length || !totals.pricesKnown;
+  if (payButton) payButton.disabled = !acceptingOrders || !acceptingUPI || !rows.length || !totals.pricesKnown;
   const sendButton = $("#placeOrder");
   if (sendButton) {
-    sendButton.disabled = !rows.length;
+    sendButton.disabled = !acceptingOrders || !rows.length;
     const hasPendingPrice = rows.some(item => cartUnitPrice(item) === null);
-    sendButton.textContent = hasPendingPrice
-      ? tr("WhatsApp पर MRP पूछें ↗", "Request MRP on WhatsApp ↗")
-      : tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
+    sendButton.textContent = !acceptingOrders
+      ? tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable")
+      : hasPendingPrice
+        ? tr("WhatsApp पर MRP पूछें ↗", "Request MRP on WhatsApp ↗")
+        : tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗");
   }
 }
 
@@ -1007,6 +1012,10 @@ function closeCart() {
 
 /* WHATSAPP ORDER */
 function placeOrder() {
+  if (!acceptingOrders) {
+    alert(tr("अभी सभी डिलीवरी पार्टनर व्यस्त हैं। कृपया कुछ समय बाद दोबारा ऑर्डर करें।", "All our delivery partners are currently busy. Please try again after some time."));
+    return;
+  }
   const rows = cartEntries();
 
   if (!rows.length) {
@@ -1101,6 +1110,10 @@ document.querySelectorAll('input[name="payment"]').forEach(radio => {
   });
 });
 if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
+  if (!acceptingOrders || !acceptingUPI) {
+    alert(tr("अभी ऑर्डर/UPI भुगतान उपलब्ध नहीं है। कृपया कुछ समय बाद कोशिश करें।", "Orders or UPI payment are currently unavailable. Please try again later."));
+    return;
+  }
   const rows = cartEntries();
   renderCart();
   const totals = cartTotals(rows);

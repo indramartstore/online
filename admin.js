@@ -141,8 +141,8 @@
 
   function renderStoreControl() {
     $("storeStatusText").textContent = acceptingOrders
-      ? "Order fulfilment is ON. Customers can send price inquiries and confirm orders after quotation."
-      : "Order fulfilment is OFF. Customers can still browse and send WhatsApp price inquiries.";
+      ? "Orders ON हैं। ग्राहक order और price inquiry भेज सकते हैं।"
+      : "Orders OFF हैं। ग्राहक products देख सकेंगे, लेकिन order, price inquiry और UPI payment नहीं कर पाएँगे।";
     $("toggleOrdersBtn").textContent = acceptingOrders ? "Turn OFF Orders" : "Turn ON Orders";
     $("toggleOrdersBtn").className = acceptingOrders ? "" : "secondary";
   }
