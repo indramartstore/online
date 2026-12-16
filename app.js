@@ -195,7 +195,10 @@ function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   if (paymentField) paymentField.hidden = !acceptingCOD && !acceptingUPI;
 }
 
-/* LOAD PRODUCTS FROM SUPABASE */
+/* LOAD PRODUCTS FROM SUPABASE
+ * IMPORTANT: sb_publishable_* keys are NOT JWTs. Send them only in the
+ * apikey header. Do not send Authorization: Bearer <publishable key>.
+ */
 async function loadProducts() {
   const grid = $("#productGrid");
   if (grid) grid.innerHTML = "<p>Loading products... सामान लोड हो रहा है...</p>";
@@ -207,47 +210,25 @@ async function loadProducts() {
   let allRows = null;
   let remoteError = null;
 
-  // First use the Supabase JS client. If the CDN/client fails for any reason,
-  // retry the same public read through Supabase's REST endpoint using the
-  // publishable key. This avoids showing an empty catalogue on JS-client errors.
+  // Read the public catalogue directly through REST. A publishable key is
+  // an API key, not a JWT, so it belongs in "apikey" only.
   try {
-    if (connectSupabase()) {
-      const pageSize = 500;
-      const rows = [];
-      let from = 0;
-      while (true) {
-        const { data: page, error } = await supabaseClient
-          .from("products")
-          .select("*")
-          .eq("is_active", true)
-          .order("name_en", { ascending: true })
-          .order("id", { ascending: true })
-          .range(from, from + pageSize - 1);
-        if (error) throw error;
-        const batch = page || [];
-        rows.push(...batch);
-        if (batch.length < pageSize) break;
-        from += pageSize;
-      }
-      allRows = rows;
-    }
-  } catch (error) {
-    remoteError = error;
-    console.error("Supabase JS product read failed; trying REST fallback:", error);
-  }
+    const baseUrl = String(window.INDRA_SUPABASE_URL || "").replace(/\/$/, "");
+    const publicKey = window.INDRA_SUPABASE_PUBLISHABLE_KEY || window.INDRA_SUPABASE_ANON_KEY || "";
+    if (!baseUrl || !publicKey) throw new Error("Supabase URL or public key is missing in config.js");
 
-  if (allRows === null) {
-    try {
-      const baseUrl = String(window.INDRA_SUPABASE_URL || "").replace(/\/$/, "");
-      const publicKey = window.INDRA_SUPABASE_PUBLISHABLE_KEY || window.INDRA_SUPABASE_ANON_KEY || "";
-      if (!baseUrl || !publicKey) throw new Error("Supabase URL or public key is missing in config.js");
-      const endpoint = baseUrl + "/rest/v1/products?select=*&is_active=eq.true&order=name_en.asc,id.asc";
+    const pageSize = 500;
+    const rows = [];
+    let from = 0;
+    while (true) {
+      const endpoint = baseUrl +
+        "/rest/v1/products?select=*&is_active=eq.true&order=name_en.asc,id.asc";
       const response = await fetch(endpoint, {
         method: "GET",
         headers: {
           apikey: publicKey,
-          Authorization: "Bearer " + publicKey,
-          Accept: "application/json"
+          Accept: "application/json",
+          Range: `${from}-${from + pageSize - 1}`
         },
         cache: "no-store"
       });
@@ -255,16 +236,21 @@ async function loadProducts() {
         const detail = await response.text();
         throw new Error("Supabase REST " + response.status + ": " + detail.slice(0, 300));
       }
-      const rows = await response.json();
-      if (!Array.isArray(rows)) throw new Error("Supabase REST returned an unexpected response");
-      allRows = rows;
-      console.log("Indra MART products loaded through REST fallback:", rows.length);
-    } catch (error) {
-      remoteError = error;
-      console.error("Supabase REST product read failed:", error);
+      const page = await response.json();
+      if (!Array.isArray(page)) throw new Error("Supabase REST returned an unexpected response");
+      rows.push(...page);
+      if (page.length < pageSize) break;
+      from += pageSize;
     }
+    allRows = rows;
+    console.info("Indra MART: public products loaded:", rows.length);
+  } catch (error) {
+    remoteError = error;
+    console.error("Indra MART public REST product read failed:", error);
   }
 
+  // Keep the legacy local catalogue as a safe fallback if the public API
+  // is temporarily unavailable. Never expose an empty blank product section.
   if (allRows !== null) {
     const dbProducts = allRows.map(p => {
       const name = p.name_en || p.name_hi || "Product";
@@ -1129,7 +1115,8 @@ $("#langToggle").onclick = () => {
   applyLanguage();
 };
 
-$("#year").textContent = new Date().getFullYear();
+const yearElement = $("#year");
+if (yearElement) yearElement.textContent = new Date().getFullYear();
 
 /* START STORE */
 applyLanguage();

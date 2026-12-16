@@ -1,0 +1,15 @@
+INDRA MART - PRODUCT DISPLAY FINAL FIX
+
+मुख्य कारण:
+Supabase का sb_publishable_ key JWT नहीं होता। पुराने customer app.js के REST fallback में इसे
+apikey के साथ-साथ Authorization: Bearer में भी भेजा जा रहा था। Supabase के नए API-key नियमों
+के अनुसार इससे Invalid JWT error आ सकती है और ग्राहक वेबसाइट प्रोडक्ट्स नहीं पढ़ पाती।
+
+सुधार:
+1. ग्राहक वेबसाइट अब products टेबल को REST API से पढ़ती है।
+2. Publishable key केवल apikey header में भेजी जाती है; Authorization Bearer header हटाया गया है।
+3. 500 rows की pagination रखी गई है।
+4. app.js में #year element मौजूद न होने पर JavaScript रुकने से बचाने वाला guard भी रखा गया है।
+5. app.js URL और Service Worker cache version अपडेट किए गए हैं।
+
+डेटाबेस, Admin पैनल, प्रोडक्ट रिकॉर्ड, रेट और ऑर्डर डेटा में कोई बदलाव नहीं किया गया।
