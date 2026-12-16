@@ -444,7 +444,7 @@ const orderedCategorySections = [
     tiles:[
       ["Fruits & Vegetables","फल और सब्ज़ियाँ",[],"🥗",["Fruits (फल)","Vegetables (सब्ज़ियाँ)","Fruits","Vegetables"]],
       ["Atta, Rice & Dal","आटा, चावल और दाल",[],"🌾",["Atta, Rice & Dal"]],
-      ["Oil & Masala","तेल और मसाले",[],"🫙",["Oil & Masala"]],
+      ["Oil, Ghee & Masala","तेल, घी और मसाले",[],"🫙",["Oil, Ghee & Masala","Oil & Masala"]],
       ["Dairy","डेयरी",[],"🥛",["Dairy","Dairy & Bread","Dairy & Bakery"]],
       ["Bakery & Biscuits","बेकरी और बिस्किट",[],"🍪",["Bakery & Biscuits"]],
       ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",[],"🥜",["Dry Fruits & Cereals"]]
