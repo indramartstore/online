@@ -234,7 +234,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261217-category-photos-embedded-2"></script>
+<script src="app.js?v=20261217-no-auto-checkout-3"></script>
 <script>
 /* INDRA MART PWA install + service worker */
 (() => {
@@ -264,7 +264,7 @@
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      navigator.serviceWorker.register("./service-worker.js", { scope: "./", updateViaCache: "none" }).then(reg => reg.update())
         .catch(error => console.warn("PWA service worker registration failed:", error));
     });
   }

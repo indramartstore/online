@@ -877,7 +877,7 @@ function renderProducts() {
         if (button && product) {
           button.textContent = tr("＋ Cart में जोड़ें", "＋ Add to Cart");
           button.classList.remove("price-request-btn");
-          button.onclick = () => addToCart(product.id);
+          button.onclick = (event) => { event.preventDefault(); event.stopPropagation(); addToCart(product.id); };
         }
       });
     }
@@ -898,19 +898,16 @@ function requestProductPrice(id) {
 
 function addToCart(id) {
   const p = products.find(x => x.id === id);
-  if (!p) return;
+  if (!p) return false;
   const amount = isMeasuredProduct(p)
     ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : minimumPackGrams(p)))
     : 0;
-
   const key = id + (amount ? "|" + amount : "");
-  const current = cart[key] || 0;
-
-
-  cart[key] = current + 1;
+  cart[key] = (cart[key] || 0) + 1;
+  // Update only the cart badge/total; never open checkout or scroll the page.
   renderCart();
+  return false;
 }
-
 function changeQty(key, d) {
   cart[key] = (cart[key] || 0) + d;
   if (cart[key] <= 0) delete cart[key];
