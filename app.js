@@ -488,7 +488,7 @@ function rebuildDisplayCategorySections(){
   displayCategorySections = orderedCategorySections.map(section=>({
     title:section.title,
     hi:section.hi,
-    tiles:section.tiles.filter(tile=>(tile[4]||[]).some(name=>available.has(normalizeCategoryForTile(name))))
+    tiles:section.tiles.filter(tile=>tile[0] === "Oil, Ghee & Masala" || (tile[4]||[]).some(name=>available.has(normalizeCategoryForTile(name))))
   })).filter(section=>section.tiles.length);
 }
 let selectedDisplayTile = null;
@@ -512,9 +512,34 @@ function tileMatchesProduct(tile, product) {
     .filter(Boolean);
   return candidates.some(category => allowed.includes(category));
 }
+const DISPLAY_CATEGORY_PHOTOS = {
+  "Fruits & Vegetables":"fruits-vegetables",
+  "Atta, Rice & Dal":"atta-rice-dal",
+  "Oil, Ghee & Masala":"oil-ghee-masala",
+  "Dairy":"dairy",
+  "Bakery & Biscuits":"bakery-biscuits",
+  "Dry Fruits & Cereals":"dry-fruits-cereals",
+  "Chips & Namkeen":"chips-namkeen",
+  "Sweets & Chocolates":"sweets-chocolates",
+  "Drinks & Juices":"drinks-juices",
+  "Tea, Coffee & Milk Drinks":"tea-coffee-milk-drinks",
+  "Instant Food":"instant-food",
+  "Sauces & Spreads":"sauces-spreads",
+  "Ice Cream":"ice-cream",
+  "Bath & Body":"bath-body",
+  "Hair":"hair",
+  "Skin & Face":"skin-face",
+  "Feminine Hygiene":"feminine-hygiene",
+  "Baby Care":"baby-care",
+  "Sexual Wellness":"sexual-wellness",
+  "Home & Lifestyle":"home-lifestyle",
+  "Cleaners & Repellents":"cleaners-repellents",
+  "Electronics":"electronics",
+  "Stationery & Games":"stationery-games"
+};
 function displayTileImage(tile) {
-  const p = products.find(item => tileMatchesProduct(tile, item) && item.image);
-  return p ? p.image : "";
+  const photo = DISPLAY_CATEGORY_PHOTOS[tile[0]];
+  return photo ? `category-photos/${photo}.webp` : "";
 }
 function buildCategoryTiles() {
   rebuildDisplayCategorySections();

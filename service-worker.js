@@ -1,7 +1,7 @@
 /* INDRA MART PWA service worker
  * Cache only the app shell. Supabase/API requests are always network-only.
  */
-const CACHE_NAME = "indra-mart-category-order-20261217-1";
+const CACHE_NAME = "indra-mart-category-photos-20261217-1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -19,7 +19,30 @@ const APP_SHELL = [
   "./indra-mart-maskable-512.png",
   "./upi-qr.png",
   "./images/fruits-shared.jpg",
-  "./images/vegetables-shared.jpg"
+  "./images/vegetables-shared.jpg",
+  "./category-photos/atta-rice-dal.webp",
+  "./category-photos/baby-care.webp",
+  "./category-photos/bakery-biscuits.webp",
+  "./category-photos/bath-body.webp",
+  "./category-photos/chips-namkeen.webp",
+  "./category-photos/cleaners-repellents.webp",
+  "./category-photos/dairy.webp",
+  "./category-photos/drinks-juices.webp",
+  "./category-photos/dry-fruits-cereals.webp",
+  "./category-photos/electronics.webp",
+  "./category-photos/feminine-hygiene.webp",
+  "./category-photos/fruits-vegetables.webp",
+  "./category-photos/hair.webp",
+  "./category-photos/home-lifestyle.webp",
+  "./category-photos/ice-cream.webp",
+  "./category-photos/instant-food.webp",
+  "./category-photos/oil-ghee-masala.webp",
+  "./category-photos/sauces-spreads.webp",
+  "./category-photos/sexual-wellness.webp",
+  "./category-photos/skin-face.webp",
+  "./category-photos/stationery-games.webp",
+  "./category-photos/sweets-chocolates.webp",
+  "./category-photos/tea-coffee-milk-drinks.webp"
 ];
 
 self.addEventListener("install", event => {
