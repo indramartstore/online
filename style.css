@@ -883,3 +883,11 @@ footer{padding:32px max(4vw,18px) 18px!important}
  .footer-brand{grid-column:1/-1}
  .footer-bottom{font-size:11px}
 }
+
+/* Category photo tiles: consistent Blinkit-style image cards */
+.category-display-grid{align-items:stretch!important}
+.category-photo-tile{min-width:0!important;min-height:0!important;height:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;padding:9px 7px 11px!important;gap:7px!important}
+.category-photo-tile .category-display-image{display:block!important;width:100%!important;aspect-ratio:1/1!important;height:auto!important;overflow:hidden!important;border-radius:12px!important;background:#eaf5f2!important;flex:0 0 auto!important}
+.category-photo-tile .category-display-image img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;border-radius:12px!important;background:#eaf5f2!important}
+.category-photo-tile b{display:block!important;min-height:2.5em!important;line-height:1.2!important;text-align:center!important;font-size:12px!important}
+@media(max-width:650px){.category-photo-tile{padding:8px 6px 10px!important}.category-photo-tile b{font-size:11px!important}}
