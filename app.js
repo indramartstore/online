@@ -909,9 +909,6 @@ function addToCart(id) {
 
   cart[key] = current + 1;
   renderCart();
-
-  $("#cartDrawer").classList.add("open");
-  $("#drawerBackdrop").classList.add("open");
 }
 
 function changeQty(key, d) {
@@ -941,18 +938,38 @@ function renderCart() {
   $("#cartSubtitle").textContent = count + " " + tr("सामान", "items");
   const cartTotalBadge = $("#cartTotal");
   if (cartTotalBadge) {
-    const totalsForHeader = cartTotals(rows);
+    const pricedForHeader = rows.filter(item => cartUnitPrice(item) !== null);
+    const totalsForHeader = cartTotals(pricedForHeader);
     cartTotalBadge.textContent = !count ? "₹0" :
-      (totalsForHeader.grandTotal === null ? tr("MRP", "MRP") : money(totalsForHeader.grandTotal));
+      (pricedForHeader.length ? money(totalsForHeader.grandTotal) : tr("MRP", "MRP"));
   }
 
+  const pricedRowsForDisplay = rows.filter(item => cartUnitPrice(item) !== null);
+  const pendingRowsForDisplay = rows.filter(item => cartUnitPrice(item) === null);
+  const displayRows = [...pricedRowsForDisplay, ...pendingRowsForDisplay];
   $("#cartItems").innerHTML = rows.length
-    ? rows.map(({p, qty, grams, key}) => `
+    ? (pricedRowsForDisplay.length ? `<h3 class="cart-section-title">${tr("Order करने के लिए तैयार सामान", "Ready to order")}</h3>` : "")
+      + pricedRowsForDisplay.map(({p, qty, grams, key}) => `
         <div class="cart-row">
           ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cart-image-placeholder" hidden>🛍️</div>` : `<div class="cart-image-placeholder">🛍️</div>`}
           <div class="item-name">
             ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
             <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${cartUnitPrice({p, grams}) === null ? tr("भाव पूछें", "Price on request") : money(cartUnitPrice({p, grams}) * qty)}</small>
+          </div>
+          <div class="qty">
+            <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
+            <b>${qty}</b>
+            <button onclick="changeQty('${key}',1)" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+      `).join("")
+      + (pendingRowsForDisplay.length ? `<h3 class="cart-section-title">${tr("भाव पूछने वाले सामान", "Items needing a price")}</h3>` : "")
+      + pendingRowsForDisplay.map(({p, qty, grams, key}) => `
+        <div class="cart-row pending-price-row">
+          ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cart-image-placeholder" hidden>🛍️</div>` : `<div class="cart-image-placeholder">🛍️</div>`}
+          <div class="item-name">
+            ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
+            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${tr("भाव WhatsApp पर पूछें", "Price via WhatsApp")}</small>
           </div>
           <div class="qty">
             <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>

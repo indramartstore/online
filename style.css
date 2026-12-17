@@ -891,3 +891,8 @@ footer{padding:32px max(4vw,18px) 18px!important}
 .category-photo-tile .category-display-image img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;border-radius:12px!important;background:#eaf5f2!important}
 .category-photo-tile b{display:block!important;min-height:2.5em!important;line-height:1.2!important;text-align:center!important;font-size:12px!important}
 @media(max-width:650px){.category-photo-tile{padding:8px 6px 10px!important}.category-photo-tile b{font-size:11px!important}}
+
+/* Cart split: priced items checkout first, unpriced items price inquiry last */
+.cart-section-title{font-size:14px;font-weight:800;margin:14px 0 8px;color:#176b37}
+.pending-price-row{background:#fffdf5;border-radius:12px;padding:8px}
+#requestCartPrices{width:100%;margin-top:10px}
