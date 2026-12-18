@@ -1,7 +1,7 @@
 /* INDRA MART PWA service worker
  * Cache only the app shell. Supabase/API requests are always network-only.
  */
-const CACHE_NAME = "indra-mart-no-auto-checkout-20261217-3";
+const CACHE_NAME = "indra-mart-speed-optimized-20261219-1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -20,6 +20,29 @@ const APP_SHELL = [
   "./upi-qr.png",
   "./images/fruits-shared.jpg",
   "./images/vegetables-shared.jpg",
+  "./images/category-tiles/fruits-vegetables.webp",
+  "./images/category-tiles/atta-rice-dal.webp",
+  "./images/category-tiles/oil-ghee-masala.webp",
+  "./images/category-tiles/dairy.webp",
+  "./images/category-tiles/bakery-biscuits.webp",
+  "./images/category-tiles/dry-fruits-cereals.webp",
+  "./images/category-tiles/chips-namkeen.webp",
+  "./images/category-tiles/sweets-chocolates.webp",
+  "./images/category-tiles/drinks-juices.webp",
+  "./images/category-tiles/tea-coffee-milk-drinks.webp",
+  "./images/category-tiles/instant-food.webp",
+  "./images/category-tiles/sauces-spreads.webp",
+  "./images/category-tiles/ice-cream.webp",
+  "./images/category-tiles/bath-body.webp",
+  "./images/category-tiles/hair.webp",
+  "./images/category-tiles/skin-face.webp",
+  "./images/category-tiles/feminine-hygiene.webp",
+  "./images/category-tiles/baby-care.webp",
+  "./images/category-tiles/sexual-wellness.webp",
+  "./images/category-tiles/home-lifestyle.webp",
+  "./images/category-tiles/cleaners-repellents.webp",
+  "./images/category-tiles/electronics.webp",
+  "./images/category-tiles/stationery-games.webp",
   "./category-photos/atta-rice-dal.webp",
   "./category-photos/baby-care.webp",
   "./category-photos/bakery-biscuits.webp",

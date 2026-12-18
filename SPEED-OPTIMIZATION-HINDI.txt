@@ -1,0 +1,18 @@
+INDRA MART — SPEED OPTIMIZATION UPDATE (19 DECEMBER 2026)
+
+Is update mein:
+1. 23 category photos ko app.js ke andar base64 embed rakhne ke bajay alag WebP files mein rakha gaya. Isse app.js ka size lagbhag 1 MB se 65 KB ho gaya.
+2. Product list fetch mein select=* ke bajay sirf storefront ke zaroori fields mangaye jaate hain.
+3. Pehla 500-product batch milte hi category aur product section render hota hai; baaki products background mein load hote hain.
+4. Dairy category par Amul Gold Milk sabse pehle aur Amul Taaza Milk uske baad dikhega. Dono ke 1 L aur 500 ml packs apne group mein saath rahenge.
+5. Product prices, stock, orders, customer data, Supabase tables, admin panel aur store settings ko modify nahi kiya gaya.
+
+UPLOAD:
+- ZIP extract karein.
+- online-main folder ke andar ki sabhi files/folders GitHub Pages repository ke root mein upload/replace karein.
+- Commit/publish karein.
+- Browser mein site ko refresh karke check karein.
+
+NOTE:
+- Is update ke liye Supabase SQL chalane ki zaroorat nahi hai.
+- Website ke frontend files hi update hue hain.
