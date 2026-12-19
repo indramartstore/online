@@ -20,10 +20,42 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261219-display-fix-2">
+<link rel="stylesheet" href="style.css?v=20261219-app-promo-1">
 </head>
 
 <body>
+
+<!-- Indra MART app promotion popup -->
+<div class="app-promo-overlay" id="appPromoOverlay" aria-modal="true" role="dialog" aria-label="Download Indra MART app">
+  <button class="app-promo-close" id="appPromoClose" type="button" aria-label="Close">×</button>
+  <section class="app-promo-sheet">
+    <div class="app-promo-art">
+      <div class="promo-phone promo-phone-left">
+        <div class="promo-phone-notch"></div><div class="promo-screen-head">INDRA MART<br><small>Fresh delivery</small></div>
+        <div class="promo-search">⌕ &nbsp; Search groceries</div>
+        <div class="promo-products"><span>🥛</span><span>🍌</span><span>🍅</span><span>🥬</span><span>🧃</span><span>🍪</span></div>
+      </div>
+      <div class="promo-phone promo-phone-center">
+        <div class="promo-phone-notch"></div><div class="promo-screen-head">INDRA MART<br><small>Shop daily essentials</small></div>
+        <div class="promo-grid"><span>🥦</span><span>🍎</span><span>🥛</span><span>🍞</span><span>🧴</span><span>🍚</span><span>🧀</span><span>🥤</span></div>
+      </div>
+      <div class="promo-phone promo-phone-right">
+        <div class="promo-phone-notch"></div><div class="promo-confirm">✓<br><b>Order confirmed!</b><small>We’re getting it ready</small></div>
+        <div class="promo-route">📍 ┄ ┄ 🛵 ┄ ┄ 🏠</div>
+      </div>
+      <div class="promo-brandmark">IM</div>
+    </div>
+    <div class="app-promo-content">
+      <p class="app-promo-eyebrow">Get the Indra MART app for</p>
+      <h2>Easy grocery shopping</h2>
+      <p class="app-promo-sub">Fast ordering • Fresh essentials • Easy tracking</p>
+      <button class="app-promo-download" id="installAppBtn" type="button">Download the app now</button>
+      <p class="app-promo-note" id="appPromoNote" aria-live="polite"></p>
+      <button class="app-promo-web" id="appPromoContinue" type="button">Continue on web</button>
+    </div>
+  </section>
+</div>
+
 
 <div class="topline">
   <span>⚡ <b data-hi="30 मिनट के अंदर डिलीवरी" data-en="Your Daily Needs, Delivered Fast.">Your Daily Needs, Delivered Fast.</b></span>
@@ -49,7 +81,7 @@
   <div class="header-actions">
     <button class="lang-toggle" id="myOrdersOpen" type="button">📦 <span data-hi="मेरे ऑर्डर" data-en="My Orders">My Orders</span></button>
     <button class="lang-toggle account-head" id="accountOpen" type="button" onclick="openAccountDetails()">👤 <span data-hi="अकाउंट" data-en="Account">Account</span></button>
-    <button class="lang-toggle" id="installAppBtn" type="button" hidden>⬇ Install App</button>
+    <button class="lang-toggle" id="legacyInstallAppBtn" type="button" hidden>⬇ Install App</button>
     <button class="lang-toggle" id="langToggle" aria-label="Change language">हिंदी</button>
     <button class="cart-head" id="cartOpen" type="button">
       🛒 <span data-hi="My Cart" data-en="My Cart">My Cart</span>
@@ -247,38 +279,50 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261219-display-fix-2"></script>
+<script src="app.js?v=20261219-app-promo-1"></script>
 <script>
-/* INDRA MART PWA install + service worker */
+/* INDRA MART app install prompt + service worker */
 (() => {
   let installPrompt = null;
+  const overlay = document.getElementById("appPromoOverlay");
+  const close = document.getElementById("appPromoClose");
+  const continueWeb = document.getElementById("appPromoContinue");
   const installButton = document.getElementById("installAppBtn");
+  const note = document.getElementById("appPromoNote");
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
+  const hidePopup = () => {
+    if (overlay) overlay.hidden = true;
+    document.body.classList.remove("app-promo-open");
+  };
+  if (overlay && !isStandalone) {
+    document.body.classList.add("app-promo-open");
+    close?.addEventListener("click", hidePopup);
+    continueWeb?.addEventListener("click", hidePopup);
+    overlay.addEventListener("click", e => { if (e.target === overlay) hidePopup(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") hidePopup(); });
+  } else if (overlay) overlay.hidden = true;
 
-  if (installButton && !isStandalone) {
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      installPrompt = event;
-      installButton.hidden = false;
-    });
-    installButton.addEventListener("click", async () => {
-      if (!installPrompt) return;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+  installButton?.addEventListener("click", async () => {
+    if (installPrompt) {
       installPrompt.prompt();
-      await installPrompt.userChoice;
+      const choice = await installPrompt.userChoice;
       installPrompt = null;
-      installButton.hidden = true;
-    });
-    window.addEventListener("appinstalled", () => {
-      installButton.hidden = true;
-      installPrompt = null;
-    });
-  }
+      if (choice?.outcome === "accepted") hidePopup();
+    } else {
+      note.textContent = "Chrome मेन्यू (⋮) खोलें और ‘Install app’ या ‘Add to Home screen’ चुनें।";
+    }
+  });
+  window.addEventListener("appinstalled", hidePopup);
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js", { scope: "./", updateViaCache: "none" }).then(reg => reg.update())
-        .catch(error => console.warn("PWA service worker registration failed:", error));
+      navigator.serviceWorker.register("./service-worker.js", { scope: "./", updateViaCache: "none" })
+        .then(reg => reg.update()).catch(error => console.warn("PWA service worker registration failed:", error));
     });
   }
 })();
