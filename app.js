@@ -533,7 +533,7 @@ function tileMatchesProduct(tile, product) {
     .filter(Boolean);
   return candidates.some(category => allowed.includes(category));
 }
-const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./images/category-tiles/fruits-vegetables.webp", "Atta, Rice & Dal":"./images/category-tiles/atta-rice-dal.webp", "Oil, Ghee & Masala":"./images/category-tiles/oil-ghee-masala.webp", "Dairy":"./images/category-tiles/dairy.webp", "Bakery & Biscuits":"./images/category-tiles/bakery-biscuits.webp", "Dry Fruits & Cereals":"./images/category-tiles/dry-fruits-cereals.webp", "Chips & Namkeen":"./images/category-tiles/chips-namkeen.webp", "Sweets & Chocolates":"./images/category-tiles/sweets-chocolates.webp", "Drinks & Juices":"./images/category-tiles/drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./images/category-tiles/tea-coffee-milk-drinks.webp", "Instant Food":"./images/category-tiles/instant-food.webp", "Sauces & Spreads":"./images/category-tiles/sauces-spreads.webp", "Ice Cream":"./images/category-tiles/ice-cream.webp", "Bath & Body":"./images/category-tiles/bath-body.webp", "Hair":"./images/category-tiles/hair.webp", "Skin & Face":"./images/category-tiles/skin-face.webp", "Feminine Hygiene":"./images/category-tiles/feminine-hygiene.webp", "Baby Care":"./images/category-tiles/baby-care.webp", "Sexual Wellness":"./images/category-tiles/sexual-wellness.webp", "Home & Lifestyle":"./images/category-tiles/home-lifestyle.webp", "Cleaners & Repellents":"./images/category-tiles/cleaners-repellents.webp", "Electronics":"./images/category-tiles/electronics.webp", "Stationery & Games":"./images/category-tiles/stationery-games.webp"};
+const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
 function displayTileImage(tile) {
   const photo = DISPLAY_CATEGORY_PHOTOS[tile[0]];
   return photo ? DISPLAY_CATEGORY_PHOTOS[tile[0]] : "";
@@ -572,8 +572,8 @@ function produceUnitDefaults(nameEn, nameHi, category) {
   const isKnownFruit = /apple|सेब|banana|केला|mango|आम|grape|अंगूर|orange|संतरा|papaya|पपीता|watermelon|तरबूज|pomegranate|अनार|guava|अमरूद|chikoo|sapota|चीकू|dates|खजूर|custard apple|सीताफल|pineapple|अनानास|pear|नाशपाती|kiwi|कीवी|coconut|नारियल/.test(name);
   const isFruitCategory = /fruit|फल/.test(categoryText) && !/vegetable|सब्ज/.test(categoryText);
   const fallbackImage = (isFruitCategory || isKnownFruit)
-    ? "./images/fruits-shared.jpg"
-    : "./images/vegetables-shared.jpg";
+    ? "./fruits-shared.jpg"
+    : "./vegetables-shared.jpg";
   const isCoconut = /(^|[^a-z])coconut([^a-z]|$)|नारियल|નાળિયેર/.test(name);
 
   // Coconut alone is sold per piece.
