@@ -1239,7 +1239,7 @@ async function placeOrder() {
   const totals = cartTotals(rows);
 
   const name = $("#customerName")?.value.trim() || "";
-  const phone = $("#customerPhone")?.value.replace(/\\D/g, "") || "";
+  const phone = $("#customerPhone")?.value.replace(/\D/g, "") || "";
   const address = $("#customerAddress")?.value.trim() || "";
 
   if (name.length < 2) {
@@ -1248,7 +1248,7 @@ async function placeOrder() {
     return;
   }
 
-  if (!/^[6-9]\\d{9}$/.test(phone)) {
+  if (!/^[6-9]\d{9}$/.test(phone)) {
     alert(tr("ऑर्डर करने के लिए सही 10 अंकों का मोबाइल नंबर भरें।", "Please enter a valid 10-digit Indian mobile number to place the order."));
     $("#customerPhone")?.focus();
     return;

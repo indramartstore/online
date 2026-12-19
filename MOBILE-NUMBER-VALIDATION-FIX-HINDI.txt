@@ -1,0 +1,8 @@
+INDRA MART – MOBILE NUMBER VALIDATION FIX
+
+Is update mein mobile number validation ki JavaScript Regex theek ki gayi hai.
+Ab 8733042025 jaise 10-digit Indian mobile numbers accept honge.
+Number se spaces ya anya non-digit characters hatakar validation hogi.
+Service Worker cache aur app.js version bhi badla gaya hai taaki purana code cache se na chale.
+
+GitHub repository ke root mein ZIP ke online-main folder ke andar ki sabhi files upload karke purani files replace karein, phir Publish karein.
