@@ -1,0 +1,12 @@
+INDRA MART – CHECKOUT CUSTOMER DETAILS REQUIRED
+
+Order place karne se pehle ye 3 details compulsory hain:
+1. Customer full name: minimum 2 characters.
+2. Indian mobile number: exactly 10 digits, starts with 6, 7, 8, or 9.
+3. Complete delivery address: minimum 10 characters.
+
+Validation WhatsApp order message banne se pehle hoti hai. Koi field missing/invalid ho to order aage nahi jayega; customer ko message milega aur missing field focus hogi.
+HTML required attributes aur JavaScript validation dono included hain.
+App JS cache version aur service worker cache version badle gaye hain.
+
+Deploy: ZIP extract karein. `online-main` ke andar ki sabhi files ko GitHub Pages repository ke root mein ek saath replace/upload karke Publish karein. Live website par tabhi update lagega.

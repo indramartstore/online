@@ -1238,25 +1238,25 @@ async function placeOrder() {
 
   const totals = cartTotals(rows);
 
-  const name = $("#customerName").value.trim();
-  const phone = $("#customerPhone").value.trim();
-  const address = $("#customerAddress").value.trim();
+  const name = $("#customerName")?.value.trim() || "";
+  const phone = $("#customerPhone")?.value.replace(/\\D/g, "") || "";
+  const address = $("#customerAddress")?.value.trim() || "";
 
-  if (!name || name.length < 2) {
+  if (name.length < 2) {
     alert(tr("ऑर्डर करने के लिए अपना पूरा नाम भरें।", "Please enter your full name to place the order."));
-    $("#customerName").focus();
+    $("#customerName")?.focus();
     return;
   }
 
-  if (!/^[6-9]\d{9}$/.test(phone)) {
-    alert(tr("ऑर्डर करने के लिए सही 10 अंकों का मोबाइल नंबर भरें।", "Please enter a valid 10-digit mobile number to place the order."));
-    $("#customerPhone").focus();
+  if (!/^[6-9]\\d{9}$/.test(phone)) {
+    alert(tr("ऑर्डर करने के लिए सही 10 अंकों का मोबाइल नंबर भरें।", "Please enter a valid 10-digit Indian mobile number to place the order."));
+    $("#customerPhone")?.focus();
     return;
   }
 
-  if (!address || address.length < 10) {
-    alert(tr("ऑर्डर करने के लिए पूरा डिलीवरी पता भरें (कम से कम 10 अक्षर)।", "Please enter your complete delivery address (at least 10 characters) to place the order."));
-    $("#customerAddress").focus();
+  if (address.length < 10) {
+    alert(tr("ऑर्डर करने के लिए पूरा डिलीवरी पता भरें (कम से कम 10 अक्षर)।", "Please enter your complete delivery address (at least 10 characters)."));
+    $("#customerAddress")?.focus();
     return;
   }
 
