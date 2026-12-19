@@ -1,0 +1,7 @@
+INDRA MART – STORE TIMING FIX
+
+नए ऑर्डर रोज सुबह 6:00 बजे से रात 1:00 बजे तक ही लिए जाएंगे। रात 1:00 बजे से सुबह 6:00 बजे तक Checkout बंद रहेगा।
+
+महत्वपूर्ण: Supabase में STORE-HOURS-ENFORCEMENT.sql भी लागू किया गया है। यह Database स्तर पर नए Orders रोकता है, इसलिए केवल वेबसाइट बटन पर निर्भरता नहीं है। पुराने Orders की Tracking और Status Update चलती रहेगी।
+
+GitHub पर online-main के अंदर की सभी फाइलें Repository Root में Replace करके Publish करें।

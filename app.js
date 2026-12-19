@@ -157,8 +157,21 @@ async function loadStoreStatus() {
     .subscribe();
 }
 
+function isWithinIndraStoreHours() {
+  // Store schedule is fixed to India time, regardless of the customer's device timezone.
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(new Date());
+  const hour = Number(parts.find(part => part.type === "hour")?.value || 0);
+  const minute = Number(parts.find(part => part.type === "minute")?.value || 0);
+  const minutes = hour * 60 + minute;
+  return minutes >= 360 || minutes < 60; // 06:00 AM to 01:00 AM
+}
+
+let indraManualAcceptingOrders = true;
 function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
-  acceptingOrders = isOpen;
+  indraManualAcceptingOrders = isOpen;
+  acceptingOrders = indraManualAcceptingOrders && isWithinIndraStoreHours();
   acceptingCOD = codEnabled;
   acceptingUPI = upiEnabled;
   const notice = $("#storeNotice");
@@ -1179,6 +1192,10 @@ function closeMyOrders() {
 
 /* SAVE ORDER TO SUPABASE + CUSTOMER TRACKING */
 async function placeOrder() {
+  if (!isWithinIndraStoreHours()) {
+    alert(tr("Indra Mart में नए ऑर्डर सुबह 6:00 बजे से रात 1:00 बजे तक ही लिए जाते हैं। कृपया सुबह 6 बजे के बाद ऑर्डर करें।", "Indra Mart accepts new orders only from 6:00 AM to 1:00 AM India time. Please order after 6:00 AM."));
+    return;
+  }
   if (!acceptingOrders) {
     alert(tr("अभी सभी डिलीवरी पार्टनर व्यस्त हैं। कृपया कुछ समय बाद दोबारा ऑर्डर करें।", "All our delivery partners are currently busy. Please try again after some time."));
     return;
@@ -1266,7 +1283,11 @@ async function placeOrder() {
 
   if (saveError) {
     console.error("Order save error:", saveError);
-    alert("आपका ऑर्डर सेव नहीं हुआ। कृपया फिर से कोशिश करें। Error: " + saveError.message);
+    if (String(saveError.message || "").includes("STORE_CLOSED")) {
+      alert(tr("Indra Mart अभी बंद है। नए ऑर्डर सुबह 6:00 बजे से रात 1:00 बजे तक ही लिए जाते हैं।", "Indra Mart is closed. New orders are accepted only from 6:00 AM to 1:00 AM India time."));
+    } else {
+      alert("आपका ऑर्डर सेव नहीं हुआ। कृपया फिर से कोशिश करें। Error: " + saveError.message);
+    }
     return;
   }
 
@@ -1361,3 +1382,10 @@ if ($("#upiSelect")) {
     if (label) label.textContent = $("#upiSelect").value;
   });
 }
+
+// Refresh the store's scheduled open/closed state while the page remains open.
+setInterval(() => {
+  if (typeof acceptingOrders !== "undefined") {
+    applyStoreStatus(indraManualAcceptingOrders, acceptingCOD, acceptingUPI);
+  }
+}, 30000);
