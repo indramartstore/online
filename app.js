@@ -10,7 +10,6 @@ let acceptingCOD = true;
 let acceptingUPI = true;
 
 const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
-const whatsappNumber = "918733042025";
 const upiIds = ["indramartstore@okicici", "indramartstore@oksbi"];
 
 let supabaseClient = null;
@@ -677,9 +676,12 @@ function getPackPrice(p, grams, applyDiscount = true) {
 }
 
 function productOrderReady(p, amount = 0) {
-  // Price is not required to add an item to cart.
-  // Missing prices are requested together on WhatsApp at checkout.
-  return Boolean(p);
+  // Customers can buy only products that are in stock and have a valid price.
+  if (!p || Number(p.stock ?? 0) <= 0) return false;
+  const price = isMeasuredProduct(p)
+    ? getMeasuredPrice(p, amount || (isVolumeProduct(p) ? Number(p.baseUnitMl) || 1000 : minimumPackGrams(p)))
+    : Number(p.price);
+  return Number.isFinite(Number(price)) && Number(price) > 0;
 }
 
 /* SHOW PRODUCTS */
@@ -887,9 +889,11 @@ function renderProducts() {
 
           <div class="product-bottom">
             <span class="price-tag ${productOrderReady(p, defaultPack) ? "" : "price-pending"}" id="price-${p.id}">
-              ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : tr("MRP पूछें", "MRP on request")}
+              ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : tr("अभी उपलब्ध नहीं", "Currently unavailable")}
             </span>
-            <button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ Cart में जोड़ें", "＋ Add to Cart")}</button>
+            ${productOrderReady(p, defaultPack)
+              ? `<button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ Cart में जोड़ें", "＋ Add to Cart")}</button>`
+              : `<button class="add-btn unavailable-btn" type="button" disabled aria-disabled="true">${tr("अभी उपलब्ध नहीं", "Currently unavailable")}</button>`}
           </div>
         </div>
       </article>
@@ -907,13 +911,16 @@ function renderProducts() {
         const ready = productOrderReady(product, amount);
         const priceTag = card?.querySelector(".price-tag");
         if (priceTag && product) {
-          priceTag.textContent = ready ? productPriceText(product, amount) : tr("MRP पूछें", "MRP on request");
+          priceTag.textContent = ready ? productPriceText(product, amount) : tr("अभी उपलब्ध नहीं", "Currently unavailable");
           priceTag.classList.toggle("price-pending", !ready);
         }
         if (button && product) {
-          button.textContent = tr("＋ Cart में जोड़ें", "＋ Add to Cart");
-          button.classList.remove("price-request-btn");
-          button.onclick = (event) => { event.preventDefault(); event.stopPropagation(); addToCart(product.id); };
+          const canBuy = productOrderReady(product, amount);
+          button.textContent = canBuy ? tr("＋ Cart में जोड़ें", "＋ Add to Cart") : tr("अभी उपलब्ध नहीं", "Currently unavailable");
+          button.disabled = !canBuy;
+          button.setAttribute("aria-disabled", String(!canBuy));
+          button.classList.toggle("unavailable-btn", !canBuy);
+          button.onclick = canBuy ? (event) => { event.preventDefault(); event.stopPropagation(); addToCart(product.id); } : null;
         }
       });
     }
@@ -921,20 +928,13 @@ function renderProducts() {
 }
 
 /* CART */
-function requestProductPrice(id) {
-  const p = products.find(x => x.id === id);
-  if (!p) return;
-  const pack = p.packSize || (isMeasuredProduct(p) ? measuredLabel(p, Number($("#pack-" + id)?.value || p.baseUnitGrams || 250)) : "1 PC");
-  const name = currentLang === "hi" ? (p.nameHi || p.name) : p.name;
-  const message = `Namaste Indra MART, mujhe is product ka printed MRP aur availability batayein:\\nProduct: ${name}\\nPack size: ${pack}\\nPlease confirm the printed MRP for this exact pack size.`;
-  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-  const opened = window.open(url, "_blank");
-  if (!opened) window.location.href = url;
-}
-
 function addToCart(id) {
   const p = products.find(x => x.id === id);
   if (!p) return false;
+  if (Number(p.stock ?? 0) <= 0) {
+    alert(tr("यह सामान अभी उपलब्ध नहीं है।", "This product is currently unavailable."));
+    return false;
+  }
   const amount = isMeasuredProduct(p)
     ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : minimumPackGrams(p)))
     : 0;
@@ -960,7 +960,7 @@ function cartEntries() {
       grams: Number(g) || 0,
       key
     };
-  }).filter(x => x.p);
+  }).filter(x => x.p && productOrderReady(x.p, x.grams));
 }
 
 function renderCart() {
@@ -971,15 +971,13 @@ function renderCart() {
   $("#cartSubtitle").textContent = count + " " + tr("सामान", "items");
   const cartTotalBadge = $("#cartTotal");
   if (cartTotalBadge) {
-    const pricedForHeader = rows.filter(item => cartUnitPrice(item) !== null);
+    const pricedForHeader = rows;
     const totalsForHeader = cartTotals(pricedForHeader);
     cartTotalBadge.textContent = !count ? "₹0" :
       (pricedForHeader.length ? money(totalsForHeader.grandTotal) : tr("MRP", "MRP"));
   }
 
-  const pricedRowsForDisplay = rows.filter(item => cartUnitPrice(item) !== null);
-  const pendingRowsForDisplay = rows.filter(item => cartUnitPrice(item) === null);
-  const displayRows = [...pricedRowsForDisplay, ...pendingRowsForDisplay];
+  const pricedRowsForDisplay = rows;
   $("#cartItems").innerHTML = rows.length
     ? (pricedRowsForDisplay.length ? `<h3 class="cart-section-title">${tr("Order करने के लिए तैयार सामान", "Ready to order")}</h3>` : "")
       + pricedRowsForDisplay.map(({p, qty, grams, key}) => `
@@ -987,22 +985,7 @@ function renderCart() {
           ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cart-image-placeholder" hidden>🛍️</div>` : `<div class="cart-image-placeholder">🛍️</div>`}
           <div class="item-name">
             ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
-            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${cartUnitPrice({p, grams}) === null ? tr("भाव पूछें", "Price on request") : money(cartUnitPrice({p, grams}) * qty)}</small>
-          </div>
-          <div class="qty">
-            <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
-            <b>${qty}</b>
-            <button onclick="changeQty('${key}',1)" aria-label="Increase quantity">+</button>
-          </div>
-        </div>
-      `).join("")
-      + (pendingRowsForDisplay.length ? `<h3 class="cart-section-title">${tr("भाव पूछने वाले सामान", "Items needing a price")}</h3>` : "")
-      + pendingRowsForDisplay.map(({p, qty, grams, key}) => `
-        <div class="cart-row pending-price-row">
-          ${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><div class="cart-image-placeholder" hidden>🛍️</div>` : `<div class="cart-image-placeholder">🛍️</div>`}
-          <div class="item-name">
-            ${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}
-            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${tr("भाव WhatsApp पर पूछें", "Price via WhatsApp")}</small>
+            <small>${grams ? measuredLabel(p, grams) : (p.packSize || "1 PC")} · ${money(cartUnitPrice({p, grams}) * qty)}</small>
           </div>
           <div class="qty">
             <button onclick="changeQty('${key}',-1)" aria-label="Decrease quantity">−</button>
@@ -1019,8 +1002,7 @@ function renderCart() {
       </div>
     `;
 
-  const pricedRows = rows.filter(item => cartUnitPrice(item) !== null);
-  const pendingRows = rows.filter(item => cartUnitPrice(item) === null);
+  const pricedRows = rows;
   const totals = cartTotals(pricedRows);
   const summary = $("#billSummary");
   if (summary) {
@@ -1031,24 +1013,19 @@ function renderCart() {
       ${totals.smallCartCharge ? `<div class="summary-line"><span>${tr("स्मॉल कार्ट चार्ज", "Small Cart Charge")}</span><b>${money(totals.smallCartCharge)}</b></div>` : ""}
       ${totals.nightCharge ? `<div class="summary-line"><span>${tr("रात का अतिरिक्त चार्ज", "Night Charge")}</span><b>${money(totals.nightCharge)}</b></div>` : ""}
       <div class="summary-line total"><span>${tr("कुल रकम (कीमत वाले सामान)", "Total (priced items)")}</span><b>${money(totals.grandTotal)}</b></div>
-      ${pendingRows.length ? `<p class="fee-note">${pendingRows.length} ${tr("सामान का भाव बाकी है। ऊपर वाले बटन से सबका भाव एक साथ पूछें।", "item(s) still need a price. Use the button above to ask for all prices together.")}</p>` : ""}
-    ` : `<p class="fee-note">${tr("आपके Cart में अभी सभी सामानों का भाव पूछना बाकी है। ऊपर दिए बटन से सभी का भाव एक साथ WhatsApp पर पूछें।", "All items in your cart need a price. Use the button above to request all prices together on WhatsApp.")}</p>`;
+      
+    ` : `<p class="fee-note">${tr("आपका Cart खाली है। केवल उपलब्ध और कीमत वाले सामान ही खरीदे जा सकते हैं।", "Your cart is empty. Only available products with a listed price can be purchased.")}</p>`;
   }
   const nightNote = $("#nightChargeNote");
   if (nightNote) nightNote.textContent = totals.nightCharge ? tr("रात 9 बजे से सुबह 7 बजे तक ₹30 अतिरिक्त चार्ज लागू है।", "₹30 night charge applies from 9 PM to 7 AM.") : tr("सुबह 7 बजे से रात 9 बजे तक Night Charge नहीं है।", "No night charge from 7 AM to 9 PM.");
   const payButton = $("#payWithUpi");
   if (payButton) payButton.disabled = !acceptingOrders || !acceptingUPI || !pricedRows.length;
-  const askButton = $("#requestCartPrices");
-  if (askButton) {
-    askButton.hidden = !pendingRows.length;
-    askButton.disabled = !acceptingOrders || !pendingRows.length;
-  }
   const sendButton = $("#placeOrder");
   if (sendButton) {
     sendButton.disabled = !acceptingOrders || !pricedRows.length;
     sendButton.textContent = !acceptingOrders
       ? tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable")
-      : tr("कीमत वाले सामान का Order करें ↗", "Checkout priced items ↗");
+      : tr("Order करें ↗", "Checkout ↗");
   }
 }
 
@@ -1062,28 +1039,6 @@ function openAccountDetails() {
 function closeCart() {
   $("#cartDrawer").classList.remove("open");
   $("#drawerBackdrop").classList.remove("open");
-}
-
-/* REQUEST ALL PENDING PRICES */
-function requestCartPrices() {
-  if (!acceptingOrders) {
-    alert(tr("अभी नए orders और price inquiries बंद हैं। कृपया सुबह 7 बजे के बाद कोशिश करें।", "New orders and price inquiries are currently closed. Please try after 7 AM."));
-    return;
-  }
-  const pendingRows = cartEntries().filter(item => cartUnitPrice(item) === null);
-  if (!pendingRows.length) {
-    alert(tr("आपके Cart में कोई pending price नहीं है।", "There are no unpriced items in your cart."));
-    return;
-  }
-  const lines = pendingRows.map((item, index) => {
-    const pack = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
-    const name = currentLang === "hi" ? (item.p.nameHi || item.p.name) : item.p.name;
-    return `${index + 1}. ${name} (${pack}) × ${item.qty}`;
-  }).join("\\n");
-  const msg = `Namaste Indra MART, please confirm MRP and availability for all these items:\\n\\n${lines}\\n\\nPlease share each item's price. I will place the order after confirmation.`;
-  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
-  const opened = window.open(url, "_blank");
-  if (!opened) window.location.href = url;
 }
 
 /* CUSTOMER ORDER TRACKING */
@@ -1232,7 +1187,7 @@ async function placeOrder() {
   const rows = allRows.filter(item => cartUnitPrice(item) !== null);
 
   if (!allRows.length || !rows.length) {
-    alert(tr("पहले ऐसा सामान जोड़ें जिसका भाव उपलब्ध है। बाकी सामान का भाव ऊपर दिए बटन से पूछ सकते हैं।", "Add at least one item with an available price to checkout. Request other prices using the button above."));
+    alert(tr("पहले ऐसा सामान जोड़ें जिसकी कीमत उपलब्ध है।", "Add at least one item with an available price to checkout."));
     return;
   }
 
@@ -1357,7 +1312,7 @@ $("#placeOrder").onclick = placeOrder;
 if ($("#myOrdersOpen")) $("#myOrdersOpen").onclick = openMyOrders;
 if ($("#trackingClose")) $("#trackingClose").onclick = closeMyOrders;
 if ($("#trackingBackdrop")) $("#trackingBackdrop").addEventListener("click", e => { if (e.target.id === "trackingBackdrop") closeMyOrders(); });
-if ($("#requestCartPrices")) $("#requestCartPrices").onclick = requestCartPrices;
+
 
 document.querySelectorAll('input[name="payment"]').forEach(radio => {
   radio.addEventListener("change", () => {

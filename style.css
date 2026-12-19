@@ -944,3 +944,47 @@ footer{padding:32px max(4vw,18px) 18px!important}
 .app-promo-note{font-size:12px;color:#555;margin:10px auto 0;max-width:520px;min-height:0}
 body.app-promo-open{overflow:hidden}
 @media(max-height:720px){.app-promo-art{height:225px}.promo-phone{height:180px}.promo-phone-center{height:195px}.app-promo-close{bottom:calc(min(58vh,600px))}.app-promo-content{padding-top:70px}}
+
+
+/* Blinkit-inspired Indra MART storefront home (mobile + app) */
+.mobile-category-nav,.mobile-bottom-nav{display:none}
+@media(max-width:650px){
+ body{background:#f4f5f7;padding-bottom:88px}
+ .topline{display:none!important}
+ .header{position:relative;top:auto;display:grid!important;grid-template-columns:1fr auto;gap:10px!important;padding:13px 16px 10px!important;border:0;background:#fff;min-height:0}
+ .header-left{grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .brand{min-width:0;flex:1;gap:9px}.brandmark{width:43px;height:43px;border-radius:13px}
+ .brand b{font-size:15px;letter-spacing:.5px}.brand small{font-size:8px;letter-spacing:1px}
+ .delivery-location{background:transparent;padding:2px 0 2px 8px;gap:4px;max-width:48%;border-left:1px solid #edf0ed}
+ .location-pin{font-size:17px}.delivery-location small{font-size:9px}.delivery-location b{font-size:11px}.delivery-location em{font-size:10px}
+ .search{grid-column:1/-1;order:initial!important;width:100%;height:49px;border-radius:13px;background:#f2f3f5;border:0;padding:0 14px}
+ .search input{font-size:14px}.search span{font-size:24px}
+ .header-actions{grid-column:1/-1;order:initial!important;width:100%;justify-content:space-between;gap:7px;margin-top:1px}
+ .header-actions .lang-toggle{padding:8px 10px;font-size:11px;border-radius:10px}
+ .header-actions #langToggle{margin-left:auto}.cart-head{padding:8px 11px;font-size:11px}
+ .mobile-category-nav{display:flex;align-items:stretch;justify-content:space-around;gap:8px;overflow-x:auto;background:#fff;padding:8px 12px 10px;border-bottom:1px solid #e8e9eb;white-space:nowrap}
+ .quick-category{border:0;background:transparent;color:#31343a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:58px;font-size:22px;padding:2px 5px 7px;position:relative}
+ .quick-category span{font-size:11px;font-weight:600}.quick-category.active:after{content:"";position:absolute;bottom:0;left:20%;right:20%;height:3px;border-radius:3px;background:#0c831f}
+ .hero{width:100%!important;margin:0!important;border-radius:0!important;min-height:145px!important;padding:22px 20px!important;background:linear-gradient(110deg,#fff6d9,#fffdf2 65%,#f4f9e9)!important;display:block!important}
+ .hero-copy{max-width:100%}.hero .eyebrow{font-size:9px;letter-spacing:1.4px}.hero h1{font-size:27px!important;line-height:1.08;margin:8px 0!important;letter-spacing:-.7px}
+ .hero p{font-size:11px!important;line-height:1.45;margin:7px 0!important;max-width:90%}.hero-pills{margin:9px 0 0!important;gap:6px}
+ .hero-pills span{font-size:9px!important;padding:6px 8px!important;border-radius:20px}.hero .primary-btn,.hero-art{display:none!important}
+ .popular-strip{display:none!important}
+ .category-wrap{width:100%!important;margin:0!important;padding:18px 14px 14px;background:#f4f5f7}
+ .category-wrap .section-heading{margin:0 5px 13px!important}.category-wrap .section-heading .eyebrow{display:none}
+ .category-wrap .section-heading h2{font-size:22px!important;margin:0;font-weight:800;letter-spacing:-.5px}
+ .category-display-section{margin:0 0 13px!important}.category-display-section h3{display:none!important}
+ .category-display-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+ .category-display-section .category-tile{background:#e9eaed!important;border:0!important;border-radius:16px!important;padding:7px 7px 10px!important;gap:7px!important;box-shadow:none!important;min-height:0!important}
+ .category-display-image{border-radius:13px!important;background:#f5f5f5!important;aspect-ratio:1.05/1!important}
+ .category-display-section .category-tile b{font-size:12px!important;line-height:1.18!important;min-height:2.35em!important;color:#27292d!important;font-weight:650!important}
+ .products-section{width:100%!important;margin:0!important;padding:16px 14px 22px;background:#fff}
+ .products-section .section-heading h2{font-size:21px!important}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .trust-info,footer{margin-bottom:20px!important}
+ .mobile-bottom-nav{display:flex;position:fixed;z-index:80;left:12px;right:12px;bottom:10px;height:66px;background:#fff;border:1px solid #e8e9eb;border-radius:36px;box-shadow:0 5px 24px rgba(0,0,0,.14);align-items:center;justify-content:space-around;padding:5px 7px;gap:2px}
+ .bottom-nav-item{flex:1;min-width:0;height:56px;border:0;background:transparent;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#3d4146}
+ .bottom-nav-item>span{font-size:23px;line-height:1.1}.bottom-nav-item small{font-size:9px;font-weight:600;white-space:nowrap}
+ .bottom-nav-item.active{background:#edf0ed;color:#0c831f}.bottom-nav-item.active>span{font-size:25px}
+ .app-promo-overlay{display:none!important}
+}
+@media(max-width:380px){.category-display-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.delivery-location b{font-size:10px}}

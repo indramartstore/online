@@ -1,0 +1,10 @@
+INDRA MART – BLINKIT STYLE HOME UPDATE
+
+Is update mein mobile website/PWA home screen ko Blinkit-inspired layout diya gaya hai:
+- Top store header, delivery location, search aur quick category navigation.
+- Welcome banner aur category/bestseller style photo cards.
+- Neeche fixed Home, My Orders, Categories, Account aur Cart navigation.
+- Pehle visit par aane wala blocking app-install popup band kiya gaya hai, taaki customer seedha store dekh sake.
+- Existing product, cart, checkout, Supabase aur admin functionality ko preserve kiya gaya hai.
+
+Upload: ZIP extract karein aur online-main ke andar ki saari files GitHub repository root mein purani files replace karke upload/publish karein.

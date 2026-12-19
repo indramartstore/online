@@ -20,13 +20,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261219-app-promo-1">
+<link rel="stylesheet" href="style.css?v=20261220-blinkit-home-1">
 </head>
 
 <body>
 
 <!-- Indra MART app promotion popup -->
-<div class="app-promo-overlay" id="appPromoOverlay" aria-modal="true" role="dialog" aria-label="Download Indra MART app">
+<div class="app-promo-overlay" id="appPromoOverlay" aria-modal="true" role="dialog" aria-label="Download Indra MART app" hidden>
   <button class="app-promo-close" id="appPromoClose" type="button" aria-label="Close">×</button>
   <section class="app-promo-sheet">
     <div class="app-promo-art">
@@ -91,13 +91,21 @@
   </div>
 </header>
 
-<section class="hero">
+<nav class="mobile-category-nav" aria-label="Quick categories">
+  <button type="button" class="quick-category active" data-target="categories">▦<span>All</span></button>
+  <button type="button" class="quick-category" data-target="categories">❄<span>Winter</span></button>
+  <button type="button" class="quick-category" data-target="categories">🎧<span>Electronics</span></button>
+  <button type="button" class="quick-category" data-target="categories">✧<span>Beauty</span></button>
+  <button type="button" class="quick-category" data-target="categories">🎁<span>Gifting</span></button>
+</nav>
+
+<section class="hero" id="welcomeBanner">
   <div class="hero-copy">
-    <span class="eyebrow" data-hi="INDRA MART में आपका स्वागत है" data-en="YOUR LOCAL QUICK-COMMERCE STORE">YOUR LOCAL QUICK-COMMERCE STORE</span>
-    <h1 data-hi="आपकी हर ज़रूरत<br><em>30 मिनट के अंदर में</em>" data-en="Daily essentials,<br><em>delivered in within 30 min</em>">Daily essentials,<br><em>delivered in within 30 min</em></h1>
-    <p data-hi="किराना, फल, सब्ज़ियाँ और रोज़मर्रा का सामान — सब एक ही जगह से ऑर्डर करें।" data-en="Shop groceries, fruits, vegetables and daily essentials from one convenient online store.">Shop groceries, fruits, vegetables and daily essentials from one convenient online store.</p>
+    <span class="eyebrow" data-hi="INDRA MART में आपका स्वागत है" data-en="WELCOME TO INDRA MART">WELCOME TO INDRA MART</span>
+    <h1 data-hi="हर दिन की खरीदारी<br><em>अब आसान हुई</em>" data-en="Everyday shopping,<br><em>made easy</em>">Everyday shopping,<br><em>made easy</em></h1>
+    <p data-hi="किराना, फल, सब्ज़ियाँ और रोज़मर्रा का सामान — सब एक ही जगह से ऑर्डर करें।" data-en="Shop groceries, fruits, vegetables and daily essentials from Indra Mart.">Shop groceries, fruits, vegetables and daily essentials from Indra Mart.</p>
     <div class="hero-pills">
-      <span data-hi="⚡ 30 मिनट के अंदर डिलीवरी" data-en="⚡ within 30 min delivery">⚡ within 30 min delivery</span>
+      <span data-hi="⚡ तेज़ डिलीवरी" data-en="⚡ Fast local delivery">⚡ Fast local delivery</span>
       <span data-hi="🛒 आसान ऑनलाइन ऑर्डर" data-en="🛒 Easy online ordering">🛒 Easy online ordering</span>
     </div>
     <button class="primary-btn" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">
@@ -127,8 +135,8 @@
   <section id="categories" class="category-wrap">
     <div class="section-heading">
       <div>
-        <span class="eyebrow" data-hi="हर ज़रूरत की कैटेगरी" data-en="SHOP EVERY CATEGORY">SHOP EVERY CATEGORY</span>
-        <h2 data-hi="क्या खरीदना है?" data-en="What are you looking for?">What are you looking for?</h2>
+        <span class="eyebrow" data-hi="आपकी पसंदीदा कैटेगरी" data-en="SHOP BY CATEGORY">SHOP BY CATEGORY</span>
+        <h2 data-hi="Bestsellers" data-en="Bestsellers">Bestsellers</h2>
       </div>
     </div>
     <div class="category-grid" id="categoryGrid"></div>
@@ -154,8 +162,8 @@
   </div>
   <div class="trust-faq" id="faqs">
     <h2>FAQs</h2>
-    <details><summary>How do I place an order?</summary><p>Add products to My Cart, enter your contact and delivery details, then send your order through WhatsApp.</p></details>
-    <details><summary>How can I check my order status?</summary><p>Contact Indra MART customer care on WhatsApp with your order details.</p></details>
+    <details><summary>How do I place an order?</summary><p>Add products to My Cart and enter your contact and delivery details. Your order is saved directly in Indra MART Admin Panel; no order message is sent on WhatsApp.</p></details>
+    <details><summary>How can I check my order status?</summary><p>Open My Orders on the website/app to view your order status. The store manages orders through the Admin Panel.</p></details>
     <details><summary>How long does delivery take?</summary><p>Our current estimated delivery time is within 30 minutes, subject to location and availability.</p></details>
   </div>
 </section>
@@ -175,7 +183,7 @@
       <a href="#about">About Us</a>
       <a href="#contact-us">Contact Us</a>
       <a href="#faqs">FAQs</a>
-      <a href="https://wa.me/918733042025?text=Hello%20Indra%20MART%2C%20please%20help%20me%20track%20my%20order." target="_blank" rel="noopener">Track Order</a>
+      <a href="#" onclick="document.getElementById('myOrdersOpen')?.click(); return false;">Track Order</a>
     </div>
 
     <div class="footer-column">
@@ -267,7 +275,6 @@
     </div>
 
     <button class="whatsapp-btn" id="placeOrder" data-hi="ऑर्डर करें" data-en="Place Order">ऑर्डर करें</button>
-    <button class="copy-btn" id="requestCartPrices" type="button" data-hi="जिन सामानों का भाव नहीं है, उन सबका भाव WhatsApp पर पूछें ↗" data-en="Ask prices for all unpriced items on WhatsApp ↗">जिन सामानों का भाव नहीं है, उन सबका भाव WhatsApp पर पूछें ↗</button>
     <small class="send-note" data-hi="आपका ऑर्डर Indra MART में दर्ज होगा। My Orders में Order Placed, Accepted, Out for Delivery और Delivered की स्थिति देख सकते हैं। UPI भुगतान दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।" data-en="Your order is saved with Indra MART. Track Placed, Accepted, Out for Delivery and Delivered in My Orders. UPI payment is manually verified before dispatch.">आपका ऑर्डर Indra MART में दर्ज होगा। My Orders में Order Placed, Accepted, Out for Delivery और Delivered की स्थिति देख सकते हैं। UPI भुगतान दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।</small>
   </div>
 </aside>
@@ -279,7 +286,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261219-checkout-details-required-3"></script>
+<script src="app.js?v=20261220-admin-only-orders-1"></script>
 <script>
 /* INDRA MART app install prompt + service worker */
 (() => {
@@ -328,6 +335,27 @@
 })();
 </script>
 
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+  <button type="button" class="bottom-nav-item active" data-action="home"><span>⌂</span><small>Home</small></button>
+  <button type="button" class="bottom-nav-item" data-action="orders"><span>▢</span><small>My Orders</small></button>
+  <button type="button" class="bottom-nav-item" data-action="categories"><span>⊞</span><small>Categories</small></button>
+  <button type="button" class="bottom-nav-item" data-action="account"><span>♙</span><small>Account</small></button>
+  <button type="button" class="bottom-nav-item" data-action="cart"><span>🛒</span><small>Cart</small></button>
+</nav>
+<script>
+(() => {
+  document.querySelectorAll('.mobile-category-nav [data-target]').forEach(btn => btn.addEventListener('click', () => document.getElementById(btn.dataset.target)?.scrollIntoView({behavior:'smooth'})));
+  document.querySelectorAll('.mobile-bottom-nav [data-action]').forEach(btn => btn.addEventListener('click', () => {
+    const action = btn.dataset.action;
+    if (action === 'home') window.scrollTo({top:0,behavior:'smooth'});
+    if (action === 'orders') document.getElementById('myOrdersOpen')?.click();
+    if (action === 'categories') document.getElementById('categories')?.scrollIntoView({behavior:'smooth'});
+    if (action === 'account') document.getElementById('accountOpen')?.click();
+    if (action === 'cart') document.getElementById('cartOpen')?.click();
+    document.querySelectorAll('.bottom-nav-item').forEach(x => x.classList.toggle('active', x === btn));
+  }));
+})();
+</script>
 </body>
   </html>
   

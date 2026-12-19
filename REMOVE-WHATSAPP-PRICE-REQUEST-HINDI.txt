@@ -1,0 +1,7 @@
+Indra Mart update: WhatsApp Price Request removed
+
+- Customer ko product ke liye WhatsApp par price poochne ka button nahi dikhega.
+- Jis product ka valid price nahi hai ya stock 0 hai, woh sirf dekha ja sakta hai; Add to Cart disabled rahega.
+- Sirf stock 1 ya adhik aur valid price wale products cart/checkout mein ja sakte hain.
+- Existing WhatsApp order placement and store contact options are not removed.
+- Admin ko product sell karne ke liye correct price aur stock update karna hoga.

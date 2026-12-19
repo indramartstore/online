@@ -316,7 +316,9 @@
       from += pageSize;
     }
 
-    products = allProducts.filter(p => ["fruits", "tropical & regional fruits", "vegetables", "flower vegetables & beans"].includes(String(p.category || "").trim().toLowerCase()));
+    // Show every active catalogue category so the owner can control stock
+    // and purchase availability for the complete grocery catalogue.
+    products = allProducts;
 
     const cats = [
       ...new Set(products.map(p => p.category).filter(Boolean))
@@ -331,7 +333,7 @@
     renderProducts();
     const countNote = document.createElement("p");
     countNote.className = "hint";
-    countNote.textContent = `कुल ${products.length} active products लोड हुए हैं। Search और category filter से प्रति KG rate set करें।`;
+    countNote.textContent = `कुल ${products.length} active products लोड हुए हैं। Stock 0 = ग्राहक सामान देख सकेगा, लेकिन खरीद नहीं सकेगा। Stock 1 या अधिक = खरीदने योग्य।`;
     $("productList").prepend(countNote);
   }
 
@@ -397,6 +399,7 @@
               min="0"
               step="1"
               value="${p.stock ?? 0}">
+            <small>Stock 0 = सिर्फ दिखेगा, खरीद नहीं सकेंगे। Stock 1+ = खरीद सकेंगे।</small>
             <label class="visibility-toggle">
               <input class="visible-on-site" type="checkbox" ${p.is_active !== false ? "checked" : ""}>
               वेबसाइट पर दिखाएँ
@@ -464,7 +467,7 @@
     const p = products.find(x => String(x.id) === String(id));
     if (p) Object.assign(p, patch);
 
-    alert("Rate, Stock और Website Visibility Save हो गई!");
+    alert("Rate, Stock और Website Visibility Save हो गई! Stock 0 होने पर ग्राहक केवल सामान देख पाएँगे, खरीद नहीं पाएँगे।");
   }
 
   // UPLOAD PRODUCT PHOTO

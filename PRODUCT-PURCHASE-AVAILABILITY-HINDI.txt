@@ -1,0 +1,12 @@
+INDRA MART — PRODUCT PURCHASE AVAILABILITY UPDATE
+
+अब ग्राहक सभी active products देख सकते हैं, लेकिन केवल stock उपलब्ध होने पर ही खरीद सकते हैं।
+
+Admin Panel में Products / Rates के अंतर्गत:
+- Stock = 0: Product वेबसाइट/App पर दिखाई देगा, लेकिन Add to Cart बंद रहेगा और “अभी उपलब्ध नहीं” दिखेगा।
+- Stock = 1 या अधिक: Product खरीदने योग्य होगा।
+- Product को वेबसाइट से पूरी तरह छिपाने के लिए “वेबसाइट पर दिखाएँ” checkbox बंद करें।
+
+Admin में सभी active catalogue categories दिखाई जाती हैं। Stock बदलने के बाद Save दबाएँ।
+
+ध्यान दें: यह नियम catalogue stock field पर आधारित है। पुराने cart में मौजूद ऐसा सामान भी checkout list से हट जाएगा यदि उसका stock 0 हो जाए।
