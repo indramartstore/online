@@ -15,3 +15,5 @@
   height: 17px;
   margin: 0;
 }
+
+.order-action{background:#0c831f;color:#fff;margin-top:8px;min-width:180px}.order-action:disabled{opacity:.55;cursor:wait}.order-done{display:inline-block;color:#0c831f;padding:10px 0}

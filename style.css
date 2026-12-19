@@ -896,3 +896,23 @@ footer{padding:32px max(4vw,18px) 18px!important}
 .cart-section-title{font-size:14px;font-weight:800;margin:14px 0 8px;color:#176b37}
 .pending-price-row{background:#fffdf5;border-radius:12px;padding:8px}
 #requestCartPrices{width:100%;margin-top:10px}
+
+
+/* INDRA MART: customer order tracking */
+.tracking-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(10,20,15,.58);display:grid;place-items:center;padding:16px}
+.tracking-backdrop[hidden]{display:none}
+.tracking-modal{width:min(620px,100%);max-height:min(86vh,780px);overflow:auto;background:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.24)}
+.tracking-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0ed;padding-bottom:12px;margin-bottom:14px}
+.tracking-head h2{margin:0;font-size:21px}.tracking-head small{color:#64746a}
+.tracking-head .close{font-size:26px;line-height:1;padding:5px 12px}
+.my-orders-list{display:grid;gap:12px}.tracking-empty{padding:24px;text-align:center;color:#64746a}
+.tracking-order{border:1px solid #e3ebe5;border-radius:15px;padding:14px;background:#fff}
+.tracking-order-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tracking-order-head strong{font-size:15px}.tracking-order-head small{color:#6b7b70}
+.tracking-state{font-weight:800;color:#087b32;margin:10px 0 4px}
+.tracking-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 8px}
+.tracking-step{height:6px;border-radius:99px;background:#e6ece8}.tracking-step.done{background:#0c9b45}
+.tracking-step-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:10px;color:#68766d;text-align:center}
+.tracking-items{font-size:13px;color:#3e4b43;margin:10px 0 0;padding-left:18px}
+.tracking-total{font-weight:800;margin-top:10px}
+@media(max-width:600px){.tracking-modal{padding:14px;border-radius:16px}.tracking-step-labels{font-size:9px}.header-actions #myOrdersOpen{font-size:12px;padding:8px}}

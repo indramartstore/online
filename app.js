@@ -168,7 +168,7 @@ function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   if (orderButton) {
     orderButton.disabled = !acceptingOrders;
     orderButton.textContent = acceptingOrders
-      ? tr("WhatsApp पर ऑर्डर भेजें ↗", "Send Order on WhatsApp ↗")
+      ? tr("ऑर्डर करें", "Place Order")
       : tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable");
   }
   const payButton = $("#payWithUpi");
@@ -231,7 +231,8 @@ async function loadProducts() {
       image: resolveProductImage(name, p.image_url, local.image, p.pack_size || local.packSize || ""),
       sellingType: p.selling_type || local.sellingType || "piece",
       baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
-            unit: p.unit || local.unit || "PC",
+      baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
+      unit: p.unit || local.unit || "PC",
       description: cleanDescription(local.description || ""),
       descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
       brand: p.brand || local.brand || "",
@@ -532,7 +533,7 @@ function tileMatchesProduct(tile, product) {
     .filter(Boolean);
   return candidates.some(category => allowed.includes(category));
 }
-const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
+const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./images/category-tiles/fruits-vegetables.webp", "Atta, Rice & Dal":"./images/category-tiles/atta-rice-dal.webp", "Oil, Ghee & Masala":"./images/category-tiles/oil-ghee-masala.webp", "Dairy":"./images/category-tiles/dairy.webp", "Bakery & Biscuits":"./images/category-tiles/bakery-biscuits.webp", "Dry Fruits & Cereals":"./images/category-tiles/dry-fruits-cereals.webp", "Chips & Namkeen":"./images/category-tiles/chips-namkeen.webp", "Sweets & Chocolates":"./images/category-tiles/sweets-chocolates.webp", "Drinks & Juices":"./images/category-tiles/drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./images/category-tiles/tea-coffee-milk-drinks.webp", "Instant Food":"./images/category-tiles/instant-food.webp", "Sauces & Spreads":"./images/category-tiles/sauces-spreads.webp", "Ice Cream":"./images/category-tiles/ice-cream.webp", "Bath & Body":"./images/category-tiles/bath-body.webp", "Hair":"./images/category-tiles/hair.webp", "Skin & Face":"./images/category-tiles/skin-face.webp", "Feminine Hygiene":"./images/category-tiles/feminine-hygiene.webp", "Baby Care":"./images/category-tiles/baby-care.webp", "Sexual Wellness":"./images/category-tiles/sexual-wellness.webp", "Home & Lifestyle":"./images/category-tiles/home-lifestyle.webp", "Cleaners & Repellents":"./images/category-tiles/cleaners-repellents.webp", "Electronics":"./images/category-tiles/electronics.webp", "Stationery & Games":"./images/category-tiles/stationery-games.webp"};
 function displayTileImage(tile) {
   const photo = DISPLAY_CATEGORY_PHOTOS[tile[0]];
   return photo ? DISPLAY_CATEGORY_PHOTOS[tile[0]] : "";
@@ -1085,8 +1086,122 @@ function requestCartPrices() {
   if (!opened) window.location.href = url;
 }
 
-/* WHATSAPP ORDER */
-function placeOrder() {
+/* CUSTOMER ORDER TRACKING */
+const ORDER_TRACKING_STORAGE_KEY = "indraMartTrackedOrdersV1";
+const orderTrackingChannels = new Map();
+
+function getTrackedOrders() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(ORDER_TRACKING_STORAGE_KEY) || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch (_) { return []; }
+}
+
+function saveTrackedOrders(rows) {
+  localStorage.setItem(ORDER_TRACKING_STORAGE_KEY, JSON.stringify(rows.slice(0, 12)));
+}
+
+function statusTitle(status) {
+  return ({
+    pending: "Order Placed / ऑर्डर मिल गया",
+    confirmed: "Order Accepted / ऑर्डर स्वीकार हुआ",
+    preparing: "Order Accepted / ऑर्डर तैयार हो रहा है",
+    out_for_delivery: "Out for Delivery / डिलीवरी के लिए निकल गया",
+    delivered: "Delivered / सामान पहुँचा दिया गया",
+    cancelled: "Order Cancelled / ऑर्डर रद्द"
+  })[status] || "Order Placed / ऑर्डर मिल गया";
+}
+
+function renderMyOrders() {
+  const host = $("#myOrdersList");
+  if (!host) return;
+  const orders = getTrackedOrders();
+  if (!orders.length) {
+    host.innerHTML = '<p class="tracking-empty">अभी कोई ऑर्डर नहीं है। आपका अगला ऑर्डर यहाँ दिखाई देगा।</p>';
+    return;
+  }
+  const steps = ["pending", "confirmed", "out_for_delivery", "delivered"];
+  host.innerHTML = orders.map(o => {
+    const status = o.status || "pending";
+    const index = steps.indexOf(status === "preparing" ? "confirmed" : status);
+    const safeIndex = status === "cancelled" ? -1 : Math.max(0, index);
+    const itemLines = (o.items || []).map(i => `<li>${escapeHTML(i.name || i.product_name || "Item")} × ${Number(i.quantity || 1)} ${escapeHTML(i.unit || "")}</li>`).join("");
+    const bars = steps.map((_, i) => `<span class="tracking-step ${safeIndex >= i ? "done" : ""}"></span>`).join("");
+    return `<article class="tracking-order">
+      <div class="tracking-order-head"><div><strong>Order #${escapeHTML(String(o.id || "").slice(0,8).toUpperCase())}</strong><br><small>${escapeHTML(new Date(o.created_at || Date.now()).toLocaleString("en-IN"))}</small></div><small>${escapeHTML(status.replaceAll("_"," ").toUpperCase())}</small></div>
+      <div class="tracking-state">${escapeHTML(statusTitle(status))}</div>
+      ${status === "cancelled" ? "" : `<div class="tracking-steps">${bars}</div><div class="tracking-step-labels"><span>Placed</span><span>Accepted</span><span>Out for delivery</span><span>Delivered</span></div>`}
+      <ul class="tracking-items">${itemLines}</ul>
+      <div class="tracking-total">Total: ${money(o.total_amount || o.total || 0)}</div>
+    </article>`;
+  }).join("");
+}
+
+async function fetchTrackedOrder(record) {
+  const base = window.INDRA_SUPABASE_URL;
+  const key = window.INDRA_SUPABASE_PUBLISHABLE_KEY || window.INDRA_SUPABASE_ANON_KEY;
+  if (!base || !key || !record?.tracking_token) return;
+  try {
+    const response = await fetch(`${base}/functions/v1/order-status?token=${encodeURIComponent(record.tracking_token)}`, {
+      headers: { apikey: key }
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    const rows = getTrackedOrders();
+    const row = rows.find(x => x.tracking_token === record.tracking_token);
+    if (row) {
+      row.status = data.status || row.status;
+      row.items = Array.isArray(data.items) ? data.items : row.items;
+      row.total_amount = data.total_amount ?? row.total_amount;
+      row.updated_at = data.updated_at || row.updated_at;
+      saveTrackedOrders(rows);
+      renderMyOrders();
+    }
+  } catch (error) { console.warn("Order tracking refresh failed:", error); }
+}
+
+function subscribeToTrackedOrder(record) {
+  if (!connectSupabase() || !record?.tracking_token || orderTrackingChannels.has(record.tracking_token)) return;
+  const channel = supabaseClient.channel(`indra-order:${record.tracking_token}`)
+    .on("broadcast", { event: "status_changed" }, payload => {
+      const status = payload?.payload?.status || payload?.status;
+      if (!status) return;
+      const rows = getTrackedOrders();
+      const row = rows.find(x => x.tracking_token === record.tracking_token);
+      if (row) {
+        row.status = status;
+        row.updated_at = payload?.payload?.updated_at || new Date().toISOString();
+        saveTrackedOrders(rows);
+        renderMyOrders();
+      }
+    })
+    .subscribe();
+  orderTrackingChannels.set(record.tracking_token, channel);
+}
+
+async function refreshMyOrders() {
+  const rows = getTrackedOrders();
+  renderMyOrders();
+  for (const record of rows) {
+    subscribeToTrackedOrder(record);
+    await fetchTrackedOrder(record);
+  }
+}
+
+function openMyOrders() {
+  const modal = $("#trackingBackdrop");
+  if (!modal) return;
+  modal.hidden = false;
+  refreshMyOrders();
+}
+
+function closeMyOrders() {
+  const modal = $("#trackingBackdrop");
+  if (modal) modal.hidden = true;
+}
+
+/* SAVE ORDER TO SUPABASE + CUSTOMER TRACKING */
+async function placeOrder() {
   if (!acceptingOrders) {
     alert(tr("अभी सभी डिलीवरी पार्टनर व्यस्त हैं। कृपया कुछ समय बाद दोबारा ऑर्डर करें।", "All our delivery partners are currently busy. Please try again after some time."));
     return;
@@ -1116,8 +1231,6 @@ function placeOrder() {
   }
 
   renderCart();
-  const payment = document.querySelector('input[name="payment"]:checked')?.value || "Cash on Delivery";
-  const selectedUpi = $("#upiSelect")?.value || upiIds[0];
   const lines = rows.map((item, index) => {
     const unit = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
     const productName = currentLang === "hi" ? (item.p.nameHi || item.p.name) : item.p.name;
@@ -1128,26 +1241,69 @@ function placeOrder() {
     ? `\nProduct Total: ${money(totals.subtotal)}\nDelivery Charge: ${money(totals.deliveryCharge)}\nHandling Charge: ${money(totals.handlingCharge)}\nSmall Cart Charge: ${money(totals.smallCartCharge)}\nNight Charge: ${money(totals.nightCharge)}\n*Grand Total: ${money(totals.grandTotal)}*`
     : "\nSome product MRP values are pending; final total will be confirmed by the store.";
 
-  const msg =
-`${totals.pricesKnown ? "*NEW ORDER - INDRA MART*" : "*PRICE / AVAILABILITY INQUIRY - INDRA MART*"}
+  if (!connectSupabase()) {
+    alert("Order save नहीं हो पाया: Supabase connection उपलब्ध नहीं है। कृपया दोबारा कोशिश करें।");
+    return;
+  }
 
-Customer: ${name}
-Mobile: ${phone}${address ? `\nAddress: ${address}` : ""}
+  const orderId = crypto.randomUUID();
+  const trackingToken = crypto.randomUUID();
+  const orderItems = rows.map(item => {
+    const unit = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
+    const unitPrice = cartUnitPrice(item);
+    const nameHi = item.p.nameHi || item.p.name || "Product";
+    const nameEn = item.p.name || nameHi;
+    return {
+      product_id: item.p.id || null,
+      name: currentLang === "hi" ? nameHi : nameEn,
+      product_name: nameEn,
+      product_name_hi: nameHi,
+      quantity: Number(item.qty),
+      unit,
+      unit_price: Number(unitPrice || 0),
+      line_total: Math.round(Number(unitPrice || 0) * Number(item.qty) * 100) / 100
+    };
+  });
 
-*Products:*
-${lines}
-${bill}
-${totals.pricesKnown ? "No minimum order amount." : "No minimum order amount; final amount will be confirmed by the store."}
+  const { error: saveError } = await supabaseClient.from("orders").insert({
+    id: orderId,
+    tracking_token: trackingToken,
+    customer_name: name,
+    name,
+    phone,
+    address,
+    delivery_address: address,
+    total_amount: totals.grandTotal,
+    total: totals.grandTotal,
+    status: "pending",
+    items: orderItems
+  });
 
-Payment Method: ${payment}${payment === "UPI" ? `\nUPI ID selected: ${selectedUpi}` : ""}
-${payment === "UPI" ? "Please verify UPI payment manually before dispatch." : "Cash on Delivery requested."}
-— Indra MART Website`;
+  if (saveError) {
+    console.error("Order save error:", saveError);
+    alert("आपका ऑर्डर सेव नहीं हुआ। कृपया फिर से कोशिश करें। Error: " + saveError.message);
+    return;
+  }
 
-  const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
-  const opened = window.open(waUrl, "_blank");
-  if (!opened) window.location.href = waUrl;
+  const trackingRecord = {
+    id: orderId,
+    tracking_token: trackingToken,
+    status: "pending",
+    created_at: new Date().toISOString(),
+    total_amount: totals.grandTotal,
+    items: orderItems
+  };
+  const savedOrders = getTrackedOrders();
+  savedOrders.unshift(trackingRecord);
+  saveTrackedOrders(savedOrders);
+  subscribeToTrackedOrder(trackingRecord);
+  renderMyOrders();
+
   rows.forEach(item => { delete cart[item.key]; });
   renderCart();
+  closeCart();
+  openMyOrders();
+  alert("आपका ऑर्डर सफलतापूर्वक दर्ज हो गया है। My Orders में इसकी स्थिति देख सकते हैं।");
 }
 
 /* EVENT LISTENERS */
@@ -1168,6 +1324,9 @@ $("#cartOpen").onclick = () => {
 $("#cartClose").onclick = closeCart;
 $("#drawerBackdrop").onclick = closeCart;
 $("#placeOrder").onclick = placeOrder;
+if ($("#myOrdersOpen")) $("#myOrdersOpen").onclick = openMyOrders;
+if ($("#trackingClose")) $("#trackingClose").onclick = closeMyOrders;
+if ($("#trackingBackdrop")) $("#trackingBackdrop").addEventListener("click", e => { if (e.target.id === "trackingBackdrop") closeMyOrders(); });
 if ($("#requestCartPrices")) $("#requestCartPrices").onclick = requestCartPrices;
 
 document.querySelectorAll('input[name="payment"]').forEach(radio => {

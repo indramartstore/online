@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
 
   const url = window.INDRA_SUPABASE_URL;
-  const key = window.INDRA_SUPABASE_ANON_KEY;
+  const key = window.INDRA_SUPABASE_PUBLISHABLE_KEY || window.INDRA_SUPABASE_ANON_KEY;
 
   const db = (url && key && window.supabase)
     ? window.supabase.createClient(url, key)
@@ -11,6 +11,7 @@
 
   let products = [];
   let user = null;
+  let adminOrdersChannel = null;
 
   const escapeHtml = (s) =>
     String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -89,6 +90,12 @@
       await loadProducts();
       await loadOrders();
       await loadStoreControl();
+      if (!adminOrdersChannel) {
+        adminOrdersChannel = db.channel("indra-admin-orders")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => loadOrders())
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => loadOrders())
+          .subscribe();
+      }
 
     } catch (err) {
       $("loginMsg").textContent = "Error: " + err.message;
@@ -538,79 +545,51 @@
       return;
     }
 
-    $("ordersList").innerHTML = (data || []).length
-      ? data.map(o => `
-        <article class="order">
-
-          <div class="order-head">
-            <strong>
-              Order #${escapeHtml(String(o.id).slice(0, 8))}
-            </strong>
-
-            <span>₹${money(o.total_amount ?? o.total ?? 0)}</span>
-          </div>
-
-          <p>
-            ${escapeHtml(o.customer_name || o.name || "Customer")}
-            · ${escapeHtml(o.phone || "")}
-          </p>
-
-          <small>${escapeHtml(o.created_at || "")}</small>
-
-          <p>
-            ${escapeHtml(o.address || o.delivery_address || "")}
-          </p>
-
-          <label>Status</label>
-
-          <select class="order-status"
-            data-id="${escapeHtml(o.id)}">
-
-            ${[
-              "pending",
-              "confirmed",
-              "preparing",
-              "out_for_delivery",
-              "delivered",
-              "cancelled"
-            ].map(s => `
-              <option value="${s}"
-                ${(o.status || "pending") === s ? "selected" : ""}>
-                ${s.replaceAll("_", " ")}
-              </option>
-            `).join("")}
-
-          </select>
-
-        </article>
-      `).join("")
+    const orderRows = data || [];
+    $("ordersList").innerHTML = orderRows.length
+      ? orderRows.map(o => {
+        const status = o.status || "pending";
+        const next = status === "pending"
+          ? { value: "confirmed", label: "Accept Order" }
+          : (status === "confirmed" || status === "preparing")
+            ? { value: "out_for_delivery", label: "Out for Delivery" }
+            : status === "out_for_delivery"
+              ? { value: "delivered", label: "Mark as Delivered" }
+              : null;
+        const items = Array.isArray(o.items) ? o.items : [];
+        const itemHtml = items.map(i => `<li>${escapeHtml(i.product_name_hi || i.name || i.product_name || "Item")} × ${escapeHtml(String(i.quantity || 1))} ${escapeHtml(i.unit || "")} — ₹${money(i.line_total || 0)}</li>`).join("");
+        return `
+          <article class="order">
+            <div class="order-head">
+              <strong>Order #${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
+              <span>₹${money(o.total_amount ?? o.total ?? 0)}</span>
+            </div>
+            <p>${escapeHtml(o.customer_name || o.name || "Customer")} · ${escapeHtml(o.phone || "")}</p>
+            <small>${escapeHtml(o.created_at || "")}</small>
+            <p>${escapeHtml(o.address || o.delivery_address || "")}</p>
+            <ul>${itemHtml || "<li>Order items details unavailable</li>"}</ul>
+            <p><b>Current Status:</b> ${escapeHtml(status.replaceAll("_", " ").toUpperCase())}</p>
+            ${next ? `<button type="button" class="order-action" data-id="${escapeHtml(o.id)}" data-next="${next.value}">${next.label}</button>` : (status === "delivered" ? '<strong class="order-done">✓ Delivered</strong>' : '<span>—</span>')}
+          </article>`;
+      }).join("")
       : '<div class="empty">अभी कोई Order नहीं है।</div>';
 
-    document.querySelectorAll(".order-status").forEach(s => {
-      s.addEventListener("change", async e => {
-        const select = e.target;
-        const previous = select.dataset.previous || "pending";
-
-        select.disabled = true;
-
+    document.querySelectorAll(".order-action").forEach(button => {
+      button.addEventListener("click", async () => {
+        const id = button.dataset.id;
+        const nextStatus = button.dataset.next;
+        button.disabled = true;
         const { error } = await db
           .from("orders")
-          .update({ status: select.value })
-          .eq("id", select.dataset.id);
-
-        select.disabled = false;
-
+          .update({ status: nextStatus, updated_at: new Date().toISOString() })
+          .eq("id", id);
+        button.disabled = false;
         if (error) {
-          alert("Order Error: " + error.message);
-          select.value = previous;
+          alert("Order Status Error: " + error.message);
           return;
         }
-
-        select.dataset.previous = select.value;
-        alert("Order Status Updated!");
+        await loadOrders();
       });
-
-      s.dataset.previous = s.value;
     });
   }
 

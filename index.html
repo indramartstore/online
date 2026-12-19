@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261217-category-photos-embedded-2">
+<link rel="stylesheet" href="style.css?v=20261219-order-tracking-1">
 </head>
 
 <body>
@@ -47,6 +47,7 @@
   </div>
 
   <div class="header-actions">
+    <button class="lang-toggle" id="myOrdersOpen" type="button">📦 <span data-hi="मेरे ऑर्डर" data-en="My Orders">My Orders</span></button>
     <button class="lang-toggle account-head" id="accountOpen" type="button" onclick="openAccountDetails()">👤 <span data-hi="अकाउंट" data-en="Account">Account</span></button>
     <button class="lang-toggle" id="installAppBtn" type="button" hidden>⬇ Install App</button>
     <button class="lang-toggle" id="langToggle" aria-label="Change language">हिंदी</button>
@@ -171,6 +172,16 @@
   <div class="footer-bottom">© 2026 Indra Mart. All Rights Reserved. · Customer Care: 8733042025 · indramartstore@gmail.com</div>
 </footer>
 
+<div class="tracking-backdrop" id="trackingBackdrop" hidden>
+  <section class="tracking-modal" role="dialog" aria-modal="true" aria-labelledby="trackingTitle">
+    <div class="tracking-head">
+      <div><h2 id="trackingTitle">My Orders / मेरे ऑर्डर</h2><small>Order status live update होगा</small></div>
+      <button class="close" id="trackingClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="myOrdersList" class="my-orders-list"><p class="tracking-empty">अभी कोई ऑर्डर नहीं है।</p></div>
+  </section>
+</div>
+
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
 <aside class="cart-drawer" id="cartDrawer">
@@ -190,7 +201,7 @@
     <div class="form-field payment-field">
       <label data-hi="Payment का तरीका चुनें" data-en="Choose Payment Method">Payment का तरीका चुनें</label>
       <div class="payment-options">
-        <label><input type="radio" name="payment" value="UPI"> UPI</label>
+        <label><input type="radio" name="payment" value="UPI" checked> UPI</label>
         <label id="codPaymentOption"><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
       </div>
     </div>
@@ -223,9 +234,9 @@
       <textarea id="customerAddress" placeholder="पूरा पता लिखें (वैकल्पिक)" data-placeholder-hi="पूरा पता लिखें (वैकल्पिक)" data-placeholder-en="Enter address (optional)"></textarea>
     </div>
 
-    <button class="whatsapp-btn" id="placeOrder" data-hi="WhatsApp पर ऑर्डर भेजें ↗" data-en="Send Order on WhatsApp ↗">WhatsApp पर ऑर्डर भेजें ↗</button>
+    <button class="whatsapp-btn" id="placeOrder" data-hi="ऑर्डर करें" data-en="Place Order">ऑर्डर करें</button>
     <button class="copy-btn" id="requestCartPrices" type="button" data-hi="जिन सामानों का भाव नहीं है, उन सबका भाव WhatsApp पर पूछें ↗" data-en="Ask prices for all unpriced items on WhatsApp ↗">जिन सामानों का भाव नहीं है, उन सबका भाव WhatsApp पर पूछें ↗</button>
-    <small class="send-note" data-hi="WhatsApp खुलेगा और आपका ऑर्डर, चुना हुआ Payment Method और पूरा बिल पहले से लिखा मिलेगा। UPI पेमेंट दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।" data-en="WhatsApp will open with your order, selected payment method and bill ready. UPI payments are manually verified before dispatch.">WhatsApp खुलेगा और आपका ऑर्डर, चुना हुआ Payment Method और पूरा बिल पहले से लिखा मिलेगा। UPI पेमेंट दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा.</small>
+    <small class="send-note" data-hi="आपका ऑर्डर Indra MART में दर्ज होगा। My Orders में Order Placed, Accepted, Out for Delivery और Delivered की स्थिति देख सकते हैं। UPI भुगतान दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।" data-en="Your order is saved with Indra MART. Track Placed, Accepted, Out for Delivery and Delivered in My Orders. UPI payment is manually verified before dispatch.">आपका ऑर्डर Indra MART में दर्ज होगा। My Orders में Order Placed, Accepted, Out for Delivery और Delivered की स्थिति देख सकते हैं। UPI भुगतान दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।</small>
   </div>
 </aside>
 
@@ -236,7 +247,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261219-category-photo-fix-3"></script>
+<script src="app.js?v=20261219-order-tracking-1"></script>
 <script>
 /* INDRA MART PWA install + service worker */
 (() => {
