@@ -253,17 +253,17 @@
 
     <div class="form-field">
       <label data-hi="आपका नाम" data-en="Your Name">आपका नाम</label>
-      <input id="customerName" placeholder="पूरा नाम" data-placeholder-hi="पूरा नाम" data-placeholder-en="Full name">
+      <input id="customerName" name="customerName" type="text" required minlength="2" autocomplete="name" placeholder="पूरा नाम *" data-placeholder-hi="पूरा नाम *" data-placeholder-en="Full name *">
     </div>
 
     <div class="form-field">
       <label data-hi="मोबाइल नंबर" data-en="Mobile Number">मोबाइल नंबर</label>
-      <input id="customerPhone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" data-placeholder-hi="10 अंकों का मोबाइल नंबर" data-placeholder-en="10-digit mobile number">
+      <input id="customerPhone" name="customerPhone" type="tel" required inputmode="numeric" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल नंबर *" data-placeholder-hi="10 अंकों का मोबाइल नंबर *" data-placeholder-en="10-digit mobile number *">
     </div>
 
     <div class="form-field">
-      <label data-hi="डिलीवरी का पता (वैकल्पिक)" data-en="Delivery Address (optional)">डिलीवरी का पता (वैकल्पिक)</label>
-      <textarea id="customerAddress" placeholder="पूरा पता लिखें (वैकल्पिक)" data-placeholder-hi="पूरा पता लिखें (वैकल्पिक)" data-placeholder-en="Enter address (optional)"></textarea>
+      <label data-hi="डिलीवरी का पूरा पता *" data-en="Full Delivery Address *">डिलीवरी का पूरा पता *</label>
+      <textarea id="customerAddress" name="customerAddress" required minlength="10" autocomplete="street-address" placeholder="घर/फ्लैट नंबर, सोसायटी, रोड, एरिया और लैंडमार्क लिखें *" data-placeholder-hi="घर/फ्लैट नंबर, सोसायटी, रोड, एरिया और लैंडमार्क लिखें *" data-placeholder-en="House/flat, society, road, area and landmark *"></textarea>
     </div>
 
     <button class="whatsapp-btn" id="placeOrder" data-hi="ऑर्डर करें" data-en="Place Order">ऑर्डर करें</button>
@@ -279,7 +279,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261219-app-promo-1"></script>
+<script src="app.js?v=20261219-customer-details-required-1"></script>
 <script>
 /* INDRA MART app install prompt + service worker */
 (() => {

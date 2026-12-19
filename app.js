@@ -1179,19 +1179,41 @@ function subscribeToTrackedOrder(record) {
   orderTrackingChannels.set(record.tracking_token, channel);
 }
 
+let orderTrackingPollTimer = null;
+let orderTrackingRefreshBusy = false;
+
 async function refreshMyOrders() {
-  const rows = getTrackedOrders();
-  renderMyOrders();
-  for (const record of rows) {
-    subscribeToTrackedOrder(record);
-    await fetchTrackedOrder(record);
+  if (orderTrackingRefreshBusy) return;
+  orderTrackingRefreshBusy = true;
+  try {
+    const rows = getTrackedOrders();
+    renderMyOrders();
+    await Promise.all(rows.map(async record => {
+      subscribeToTrackedOrder(record);
+      await fetchTrackedOrder(record);
+    }));
+  } finally {
+    orderTrackingRefreshBusy = false;
   }
+}
+
+function startOrderTrackingPolling() {
+  if (orderTrackingPollTimer) return;
+  // Re-check the authoritative order-status endpoint every 5 seconds.
+  // This is a fallback if a customer's browser misses a realtime event.
+  orderTrackingPollTimer = window.setInterval(() => {
+    const modal = $("#trackingBackdrop");
+    if (modal && !modal.hidden && document.visibilityState === "visible") {
+      refreshMyOrders();
+    }
+  }, 5000);
 }
 
 function openMyOrders() {
   const modal = $("#trackingBackdrop");
   if (!modal) return;
   modal.hidden = false;
+  startOrderTrackingPolling();
   refreshMyOrders();
 }
 
@@ -1220,13 +1242,21 @@ async function placeOrder() {
   const phone = $("#customerPhone").value.trim();
   const address = $("#customerAddress").value.trim();
 
-  if (!name || !phone) {
-    alert(tr("कृपया अपना नाम और मोबाइल नंबर भरें।", "Please enter your name and mobile number."));
+  if (!name || name.length < 2) {
+    alert(tr("ऑर्डर करने के लिए अपना पूरा नाम भरें।", "Please enter your full name to place the order."));
+    $("#customerName").focus();
     return;
   }
 
   if (!/^[6-9]\d{9}$/.test(phone)) {
-    alert(tr("सही 10 अंकों का मोबाइल नंबर लिखें।", "Please enter a valid 10-digit mobile number."));
+    alert(tr("ऑर्डर करने के लिए सही 10 अंकों का मोबाइल नंबर भरें।", "Please enter a valid 10-digit mobile number to place the order."));
+    $("#customerPhone").focus();
+    return;
+  }
+
+  if (!address || address.length < 10) {
+    alert(tr("ऑर्डर करने के लिए पूरा डिलीवरी पता भरें (कम से कम 10 अक्षर)।", "Please enter your complete delivery address (at least 10 characters) to place the order."));
+    $("#customerAddress").focus();
     return;
   }
 
