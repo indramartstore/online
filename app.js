@@ -231,7 +231,6 @@ async function loadProducts() {
       image: resolveProductImage(name, p.image_url, local.image, p.pack_size || local.packSize || ""),
       sellingType: p.selling_type || local.sellingType || "piece",
       baseUnitGrams: Number(p.base_unit_grams ?? local.baseUnitGrams ?? 0),
-      baseUnitMl: Number(p.base_unit_ml ?? local.baseUnitMl ?? 0),
       unit: p.unit || local.unit || "PC",
       description: cleanDescription(local.description || ""),
       descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
