@@ -253,7 +253,7 @@ async function loadProducts() {
     let from = 0;
     const selectFields = [
       "id", "name_en", "name_hi", "category", "price", "stock", "image_url",
-      "selling_type", "base_unit_grams", "base_unit_ml", "unit",
+      "selling_type", "base_unit_grams", "unit",
       "description_en", "brand", "pack_size", "description"
     ].join(",");
 
