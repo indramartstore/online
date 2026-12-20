@@ -690,8 +690,9 @@ function getPackPrice(p, grams, applyDiscount = true) {
 }
 
 function productOrderReady(p, amount = 0) {
-  // Customers can buy only products that are in stock and have a valid price.
-  if (!p || Number(p.stock ?? 0) <= 0) return false;
+  // Store rule: a valid admin-entered price makes an item purchasable.
+  // Product photos and stock counters do not block checkout; missing prices do.
+  if (!p) return false;
   const price = isMeasuredProduct(p)
     ? getMeasuredPrice(p, amount || (isVolumeProduct(p) ? Number(p.baseUnitMl) || 1000 : minimumPackGrams(p)))
     : Number(p.price);
@@ -945,10 +946,6 @@ function renderProducts() {
 function addToCart(id) {
   const p = products.find(x => x.id === id);
   if (!p) return false;
-  if (Number(p.stock ?? 0) <= 0) {
-    alert(tr("यह सामान अभी उपलब्ध नहीं है।", "This product is currently unavailable."));
-    return false;
-  }
   const amount = isMeasuredProduct(p)
     ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : minimumPackGrams(p)))
     : 0;
