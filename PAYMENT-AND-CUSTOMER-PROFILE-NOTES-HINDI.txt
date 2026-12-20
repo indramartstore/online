@@ -1,0 +1,12 @@
+INDRA MART - CONSOLIDATED PAYMENT UPDATE
+
+1. Checkout ka primary UPI ID: indramartstore@okhdfcbank
+2. Customer cart total ke exact amount ka UPI QR generate kar sakta hai.
+3. QR UPI intent URI se banta hai. Customer payment ke baad UTR / Transaction ID submit karta hai.
+4. Order Supabase mein payment_status=pending_verification ke saath save hota hai.
+5. Admin Panel mein UTR dikhega. Admin bank/UPI app statement se payment match karke Verify Payment kare.
+6. Verify ke baad alag Confirm Order action; phir Packing -> Out for Delivery -> Delivered.
+7. Customer name, phone aur address isi device/browser par localStorage mein yaad rakhe jaate hain. Cross-device persistent profile ke liye OTP login aur SMS provider setup abhi baaki hai.
+8. Yeh package website/PWA + Admin Panel source hai, native Android APK project nahi.
+9. QR generation library online CDN se load hoti hai; customer device ko internet access chahiye.
+10. UTR ya screenshot apne aap payment proof nahi hota. Admin ko bank/UPI account mein credit verify karna zaroori hai.

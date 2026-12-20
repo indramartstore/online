@@ -10,7 +10,8 @@ let acceptingCOD = true;
 let acceptingUPI = true;
 
 const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
-const upiIds = ["indramartstore@okicici", "indramartstore@oksbi"];
+const upiIds = ["indramartstore@okhdfcbank"];
+const CUSTOMER_PROFILE_KEY = "indraCustomerProfileV1";
 
 let supabaseClient = null;
 
@@ -1072,8 +1073,9 @@ function saveTrackedOrders(rows) {
 function statusTitle(status) {
   return ({
     pending: "Order Placed / ऑर्डर मिल गया",
-    confirmed: "Order Accepted / ऑर्डर स्वीकार हुआ",
-    preparing: "Order Accepted / ऑर्डर तैयार हो रहा है",
+    confirmed: "Order Confirmed / ऑर्डर स्वीकार हुआ",
+    packing: "Packing / सामान पैक हो रहा है",
+    preparing: "Packing / सामान पैक हो रहा है",
     out_for_delivery: "Out for Delivery / डिलीवरी के लिए निकल गया",
     delivered: "Delivered / सामान पहुँचा दिया गया",
     cancelled: "Order Cancelled / ऑर्डर रद्द"
@@ -1088,17 +1090,17 @@ function renderMyOrders() {
     host.innerHTML = '<p class="tracking-empty">अभी कोई ऑर्डर नहीं है। आपका अगला ऑर्डर यहाँ दिखाई देगा।</p>';
     return;
   }
-  const steps = ["pending", "confirmed", "out_for_delivery", "delivered"];
+  const steps = ["pending", "confirmed", "packing", "out_for_delivery", "delivered"];
   host.innerHTML = orders.map(o => {
     const status = o.status || "pending";
-    const index = steps.indexOf(status === "preparing" ? "confirmed" : status);
+    const index = steps.indexOf(status === "preparing" ? "packing" : status);
     const safeIndex = status === "cancelled" ? -1 : Math.max(0, index);
     const itemLines = (o.items || []).map(i => `<li>${escapeHTML(i.name || i.product_name || "Item")} × ${Number(i.quantity || 1)} ${escapeHTML(i.unit || "")}</li>`).join("");
     const bars = steps.map((_, i) => `<span class="tracking-step ${safeIndex >= i ? "done" : ""}"></span>`).join("");
     return `<article class="tracking-order">
       <div class="tracking-order-head"><div><strong>Order #${escapeHTML(String(o.id || "").slice(0,8).toUpperCase())}</strong><br><small>${escapeHTML(new Date(o.created_at || Date.now()).toLocaleString("en-IN"))}</small></div><small>${escapeHTML(status.replaceAll("_"," ").toUpperCase())}</small></div>
       <div class="tracking-state">${escapeHTML(statusTitle(status))}</div>
-      ${status === "cancelled" ? "" : `<div class="tracking-steps">${bars}</div><div class="tracking-step-labels"><span>Placed</span><span>Accepted</span><span>Out for delivery</span><span>Delivered</span></div>`}
+      ${status === "cancelled" ? "" : `<div class="tracking-steps">${bars}</div><div class="tracking-step-labels"><span>Placed</span><span>Confirmed</span><span>Packing</span><span>Out for delivery</span><span>Delivered</span></div>`}
       <ul class="tracking-items">${itemLines}</ul>
       <div class="tracking-total">Total: ${money(o.total_amount || o.total || 0)}</div>
     </article>`;
@@ -1232,6 +1234,18 @@ async function placeOrder() {
     return;
   }
 
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || "UPI";
+  const paymentUtr = $("#paymentUtr")?.value.trim() || "";
+  if (payment !== "UPI") {
+    alert("Indra Mart में अभी केवल UPI payment उपलब्ध है।");
+    return;
+  }
+  if (paymentUtr.length < 6) {
+    alert("UPI payment करने के बाद UTR / Transaction ID भरें।");
+    $("#paymentUtr")?.focus();
+    return;
+  }
+  saveCustomerProfile();
   renderCart();
   const lines = rows.map((item, index) => {
     const unit = item.grams ? measuredLabel(item.p, item.grams) : (item.p.packSize || "1 PC");
@@ -1278,6 +1292,10 @@ async function placeOrder() {
     total_amount: totals.grandTotal,
     total: totals.grandTotal,
     status: "pending",
+    payment_method: "UPI",
+    payment_status: "pending_verification",
+    payment_utr: paymentUtr,
+    customer_user_id: (await supabaseClient.auth.getUser()).data?.user?.id || null,
     items: orderItems
   });
 
@@ -1295,6 +1313,7 @@ async function placeOrder() {
     id: orderId,
     tracking_token: trackingToken,
     status: "pending",
+    payment_status: "pending_verification",
     created_at: new Date().toISOString(),
     total_amount: totals.grandTotal,
     items: orderItems
@@ -1309,7 +1328,7 @@ async function placeOrder() {
   renderCart();
   closeCart();
   openMyOrders();
-  alert("आपका ऑर्डर सफलतापूर्वक दर्ज हो गया है। My Orders में इसकी स्थिति देख सकते हैं।");
+  alert("आपका ऑर्डर दर्ज हो गया है। Payment Admin द्वारा verify होने के बाद ही order confirm होगा। My Orders में status देखें।");
 }
 
 /* EVENT LISTENERS */
@@ -1342,17 +1361,23 @@ document.querySelectorAll('input[name="payment"]').forEach(radio => {
   });
 });
 if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
-  if (!acceptingOrders || !acceptingUPI) {
-    alert(tr("अभी ऑर्डर/UPI भुगतान उपलब्ध नहीं है। कृपया कुछ समय बाद कोशिश करें।", "Orders or UPI payment are currently unavailable. Please try again later."));
-    return;
-  }
-  const rows = cartEntries();
-  renderCart();
+  if (!acceptingOrders || !acceptingUPI) { alert("अभी UPI payment उपलब्ध नहीं है।"); return; }
+  const rows = cartEntries().filter(item => cartUnitPrice(item) !== null);
   const totals = cartTotals(rows);
-  const id = $("#upiSelect")?.value || upiIds[0];
-  const amount = totals.grandTotal === null ? "" : `&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}`;
-  const uri = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra MART")}${amount}&cu=INR&tn=${encodeURIComponent("Store order")}`;
-  window.location.href = uri;
+  if (!rows.length || totals.grandTotal === null || totals.grandTotal <= 0) { alert("पहले कीमत वाले products cart में जोड़ें।"); return; }
+  const id = "indramartstore@okhdfcbank";
+  const uri = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra Mart")}&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}&cu=INR&tn=${encodeURIComponent("Indra Mart Order")}`;
+  const qrHost = $("#dynamicUpiQr");
+  const qrWrap = $("#dynamicUpiQrWrap");
+  if (qrHost && qrWrap && window.QRCode) {
+    qrHost.innerHTML = "";
+    new QRCode(qrHost, { text: uri, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    $("#dynamicUpiAmount").textContent = money(totals.grandTotal);
+    qrWrap.hidden = false;
+    $("#paymentUtr")?.focus();
+  } else { alert("QR सुविधा लोड नहीं हुई। कृपया UPI App बटन से भुगतान करें।"); }
+  const open = $("#openUpiApp");
+  if (open) open.onclick = () => { window.location.href = uri; };
 };
 
 $("#langToggle").onclick = () => {
@@ -1364,14 +1389,34 @@ $("#langToggle").onclick = () => {
 const yearElement = $("#year");
 if (yearElement) yearElement.textContent = new Date().getFullYear();
 
+/* CUSTOMER DETAILS: remember on this device until the customer edits them. */
+function restoreCustomerProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}");
+    if (saved.name && $("#customerName")) $("#customerName").value = saved.name;
+    if (saved.phone && $("#customerPhone")) $("#customerPhone").value = saved.phone;
+    if (saved.address && $("#customerAddress")) $("#customerAddress").value = saved.address;
+  } catch (_) {}
+}
+function saveCustomerProfile() {
+  const profile = {
+    name: $("#customerName")?.value.trim() || "",
+    phone: $("#customerPhone")?.value.replace(/\D/g, "").slice(0,10) || "",
+    address: $("#customerAddress")?.value.trim() || ""
+  };
+  localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify(profile));
+}
+["customerName", "customerPhone", "customerAddress"].forEach(id => $("#" + id)?.addEventListener("input", saveCustomerProfile));
+
 /* START STORE */
+restoreCustomerProfile();
 applyLanguage();
 loadStoreStatus();
 loadProducts();
  
 
 function copySelectedUpi() {
-  const id = $("#upiSelect")?.value || upiIds[0];
+  const id = "indramartstore@okhdfcbank";
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(id).then(() => alert("UPI ID copied: " + id)).catch(() => alert("UPI ID: " + id));
   else alert("UPI ID: " + id);
 }
@@ -1379,7 +1424,7 @@ function copySelectedUpi() {
 if ($("#upiSelect")) {
   $("#upiSelect").addEventListener("change", () => {
     const label = $("#upiIdText");
-    if (label) label.textContent = $("#upiSelect").value;
+    if (label) label.textContent = "indramartstore@okhdfcbank";
   });
 }
 

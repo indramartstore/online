@@ -552,13 +552,16 @@
     $("ordersList").innerHTML = orderRows.length
       ? orderRows.map(o => {
         const status = o.status || "pending";
-        const next = status === "pending"
-          ? { value: "confirmed", label: "Accept Order" }
-          : (status === "confirmed" || status === "preparing")
-            ? { value: "out_for_delivery", label: "Out for Delivery" }
-            : status === "out_for_delivery"
-              ? { value: "delivered", label: "Mark as Delivered" }
-              : null;
+        const paymentStatus = o.payment_status || "pending_verification";
+        const next = status === "pending" && paymentStatus === "verified"
+          ? { value: "confirmed", label: "Confirm Order" }
+          : status === "confirmed"
+            ? { value: "packing", label: "Start Packing" }
+            : status === "packing"
+              ? { value: "out_for_delivery", label: "Out for Delivery" }
+              : status === "out_for_delivery"
+                ? { value: "delivered", label: "Mark as Delivered" }
+                : null;
         const items = Array.isArray(o.items) ? o.items : [];
         const itemHtml = items.map(i => `<li>${escapeHtml(i.product_name_hi || i.name || i.product_name || "Item")} × ${escapeHtml(String(i.quantity || 1))} ${escapeHtml(i.unit || "")} — ₹${money(i.line_total || 0)}</li>`).join("");
         return `
@@ -572,6 +575,8 @@
             <p>${escapeHtml(o.address || o.delivery_address || "")}</p>
             <ul>${itemHtml || "<li>Order items details unavailable</li>"}</ul>
             <p><b>Current Status:</b> ${escapeHtml(status.replaceAll("_", " ").toUpperCase())}</p>
+            <p><b>Payment:</b> ${escapeHtml(paymentStatus.replaceAll("_", " ").toUpperCase())} · UPI · UTR: ${escapeHtml(o.payment_utr || "Not submitted")}</p>
+            ${status === "pending" && paymentStatus === "pending_verification" ? `<button type="button" class="order-action" data-id="${escapeHtml(o.id)}" data-payment="verified">Verify Payment</button><button type="button" class="order-action secondary" data-id="${escapeHtml(o.id)}" data-payment="rejected">Reject Payment</button>` : ""}
             ${next ? `<button type="button" class="order-action" data-id="${escapeHtml(o.id)}" data-next="${next.value}">${next.label}</button>` : (status === "delivered" ? '<strong class="order-done">✓ Delivered</strong>' : '<span>—</span>')}
           </article>`;
       }).join("")
@@ -581,11 +586,12 @@
       button.addEventListener("click", async () => {
         const id = button.dataset.id;
         const nextStatus = button.dataset.next;
+        const paymentDecision = button.dataset.payment;
         button.disabled = true;
-        const { error } = await db
-          .from("orders")
-          .update({ status: nextStatus, updated_at: new Date().toISOString() })
-          .eq("id", id);
+        const patch = paymentDecision
+          ? { payment_status: paymentDecision, payment_verified_at: paymentDecision === "verified" ? new Date().toISOString() : null, payment_verified_by: (await db.auth.getUser()).data?.user?.id || null, updated_at: new Date().toISOString() }
+          : { status: nextStatus, updated_at: new Date().toISOString() };
+        const { error } = await db.from("orders").update(patch).eq("id", id);
         button.disabled = false;
         if (error) {
           alert("Order Status Error: " + error.message);

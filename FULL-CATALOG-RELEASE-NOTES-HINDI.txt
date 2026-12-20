@@ -1,0 +1,18 @@
+INDRA MART — FULL CATALOGUE STOREFRONT UPDATE
+
+इस release में customer के लिए website/PWA खुलते ही install promotion popup हटाया गया है। अब customer सीधे Indra Mart storefront, categories और product catalogue देखेगा।
+
+Supabase में उपलब्ध active catalogue की जांच (20 Dec 2026):
+- 24 active product categories
+- 2,177 active products
+- 2,114 active products में stock > 0
+- 63 active products फिलहाल stock 0 पर हैं; वे दिखाई देंगे लेकिन Add to Cart disabled रहेगा।
+
+Existing storefront logic सभी active catalogue products को Supabase से page-wise load करता है; category tiles existing categories के आधार पर बनते हैं। Admin द्वारा inactive किए गए products customer को नहीं दिखते। बिना valid price या stock वाले products खरीदे नहीं जा सकते।
+
+Payment flow: default UPI ID indramartstore@okhdfcbank, exact amount QR, UTR entry, Admin manual verification, then Confirm Order → Packing → Out for Delivery → Delivered.
+
+IMPORTANT REMAINING EXTERNAL SETUP:
+1. Cross-device customer profile requires verified phone OTP. Supabase Phone Auth requires enabling the Phone provider and configuring a paid/authorized SMS provider (for example Twilio, Vonage or another supported provider) with the owner's credentials. Those credentials are not present in this project, so OTP cannot be activated from code alone. Existing customer details remain saved in the same browser/device until edited.
+2. This package is a responsive website/PWA, not a native Android APK. Customers can install the PWA from Chrome's Install app / Add to Home screen. A native Android app requires a separate Android project/build and signing/release process.
+3. Publish these files to the website hosting root to make the storefront update live.

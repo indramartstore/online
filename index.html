@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261220-blinkit-home-1">
+<link rel="stylesheet" href="style.css?v=20261220-full-catalog-home-2">
 </head>
 
 <body>
@@ -241,24 +241,28 @@
     <div class="form-field payment-field">
       <label data-hi="Payment का तरीका चुनें" data-en="Choose Payment Method">Payment का तरीका चुनें</label>
       <div class="payment-options">
-        <label><input type="radio" name="payment" value="UPI" checked> UPI</label>
-        <label id="codPaymentOption"><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
+        <label><input type="radio" name="payment" value="UPI" checked> UPI Payment (Only)</label>
       </div>
     </div>
     <div class="upi-box" id="upiBox" hidden>
       <div class="upi-details">
         <label for="upiSelect">Select UPI ID</label>
-        <select id="upiSelect">
-          <option value="indramartstore@okicici">ICICI Bank UPI</option>
-          <option value="indramartstore@oksbi">SBI UPI</option>
-        </select>
-        <p id="upiIdText">indramartstore@okicici</p>
+        <p id="upiIdText">indramartstore@okhdfcbank</p>
         <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
-        <button type="button" class="copy-btn" id="payWithUpi">Open UPI App</button>
-        <small>UPI payment is manually verified by the store before dispatch.</small>
+        <button type="button" class="copy-btn" id="payWithUpi">Generate QR for Exact Amount</button>
+        <div id="dynamicUpiQrWrap" hidden style="margin-top:12px;text-align:center;background:#fff;padding:12px;border-radius:12px">
+          <b>Scan & Pay <span id="dynamicUpiAmount">₹0</span></b>
+          <div id="dynamicUpiQr" style="display:flex;justify-content:center;margin:10px auto"></div>
+          <button type="button" class="copy-btn" id="openUpiApp">Open UPI App on this phone</button>
+        </div>
+        <small>Payment verify manually by Indra Mart Admin before order confirmation.</small>
       </div>
     </div>
 
+    <div class="form-field">
+      <label for="paymentUtr">UPI UTR / Transaction ID *</label>
+      <input id="paymentUtr" type="text" minlength="6" autocomplete="off" placeholder="Payment ke baad UTR number bharein *">
+    </div>
     <div class="form-field">
       <label data-hi="आपका नाम" data-en="Your Name">आपका नाम</label>
       <input id="customerName" name="customerName" type="text" required minlength="2" autocomplete="name" placeholder="पूरा नाम *" data-placeholder-hi="पूरा नाम *" data-placeholder-en="Full name *">
@@ -280,13 +284,14 @@
 </aside>
 
 <!-- Supabase client and store configuration -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261220-store-hours-enforced-1"></script>
+<script src="app.js?v=20261220-full-catalog-home-2"></script>
 <script>
 /* INDRA MART app install prompt + service worker */
 (() => {
@@ -302,13 +307,10 @@
     if (overlay) overlay.hidden = true;
     document.body.classList.remove("app-promo-open");
   };
-  if (overlay && !isStandalone) {
-    document.body.classList.add("app-promo-open");
-    close?.addEventListener("click", hidePopup);
-    continueWeb?.addEventListener("click", hidePopup);
-    overlay.addEventListener("click", e => { if (e.target === overlay) hidePopup(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") hidePopup(); });
-  } else if (overlay) overlay.hidden = true;
+  // Never block the storefront with an install/promo modal. Customers should
+  // land directly on categories and the complete active catalogue. PWA install
+  // remains available from the browser menu when supported.
+  hidePopup();
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
