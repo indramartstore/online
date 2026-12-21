@@ -1,0 +1,7 @@
+INDRA MART ORDER NUMBER UPDATE
+
+Database migration has been applied to the connected Supabase project. The first newly placed order after this change receives #1000, then #1001, #1002, etc. Existing orders and UUID primary keys are not deleted or changed; older orders without a public number continue to show their legacy short ID.
+
+Customer tracking also reads order_number from the order-status Edge Function. Deploy the supplied ORDER-STATUS-EDGE-FUNCTION-index.ts as the existing function slug `order-status` (overwrite/update the current function).
+
+Payment verification remains manual. Do not confirm/dispatch until the UPI payment is checked and marked verified in Admin.

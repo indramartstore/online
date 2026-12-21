@@ -1,0 +1,5 @@
+ADMIN PUSH NOTIFICATION - REMAINING SETUP
+
+Sequential order number and payment-gated admin order controls are updated. Background push is NOT enabled yet. The uploaded google-services.json is an Android-only Firebase client file; this website/PWA also needs Firebase Web App configuration (including Messaging Sender ID and Web Push VAPID public key) and a server-side Firebase service-account credential stored as a Supabase Edge Function secret. Never place the service-account private key in website JavaScript or GitHub.
+
+Once the Firebase Web App is registered and the server-side secret is configured, implement admin-only token registration, FCM send on new-order insert, and the service-worker push/click handlers. Until then, do not assume phone-locked/background notifications are active.

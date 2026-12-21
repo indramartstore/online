@@ -1145,7 +1145,7 @@ function renderMyOrders() {
     const itemLines = (o.items || []).map(i => `<li>${escapeHTML(i.name || i.product_name || "Item")} × ${Number(i.quantity || 1)} ${escapeHTML(i.unit || "")}</li>`).join("");
     const bars = steps.map((_, i) => `<span class="tracking-step ${safeIndex >= i ? "done" : ""}"></span>`).join("");
     return `<article class="tracking-order">
-      <div class="tracking-order-head"><div><strong>Order #${escapeHTML(String(o.id || "").slice(0,8).toUpperCase())}</strong><br><small>${escapeHTML(new Date(o.created_at || Date.now()).toLocaleString("en-IN"))}</small></div><small>${escapeHTML(status.replaceAll("_"," ").toUpperCase())}</small></div>
+      <div class="tracking-order-head"><div><strong>Order #${escapeHTML(String(o.order_number || String(o.id || "").slice(0,8).toUpperCase()))}</strong><br><small>${escapeHTML(new Date(o.created_at || Date.now()).toLocaleString("en-IN"))}</small></div><small>${escapeHTML(status.replaceAll("_"," ").toUpperCase())}</small></div>
       <div class="tracking-state">${escapeHTML(statusTitle(status))}</div>
       ${status === "cancelled" ? "" : `<div class="tracking-steps">${bars}</div><div class="tracking-step-labels"><span>Placed</span><span>Confirmed</span><span>Packing</span><span>Out for delivery</span><span>Delivered</span></div>`}
       <ul class="tracking-items">${itemLines}</ul>
@@ -1168,6 +1168,7 @@ async function fetchTrackedOrder(record) {
     const row = rows.find(x => x.tracking_token === record.tracking_token);
     if (row) {
       row.status = data.status || row.status;
+      row.order_number = data.order_number ?? row.order_number;
       row.items = Array.isArray(data.items) ? data.items : row.items;
       row.total_amount = data.total_amount ?? row.total_amount;
       row.updated_at = data.updated_at || row.updated_at;
@@ -1358,6 +1359,7 @@ async function placeOrder() {
 
   const trackingRecord = {
     id: orderId,
+    order_number: null,
     tracking_token: trackingToken,
     status: "pending",
     payment_status: "pending_verification",
