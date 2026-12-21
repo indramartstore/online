@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.indramartstore.app",
+  "appName": "Indra Mart",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
