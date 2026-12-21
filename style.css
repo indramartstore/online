@@ -988,3 +988,27 @@ body.app-promo-open{overflow:hidden}
  .app-promo-overlay{display:none!important}
 }
 @media(max-width:380px){.category-display-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.delivery-location b{font-size:10px}}
+
+/* Indra Mart mobile category rail and reliable bottom navigation */
+.category-product-layout{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.category-sidebar{display:none}
+.category-sidebar:not([hidden]){display:flex;flex:0 0 108px;max-width:108px;flex-direction:column;gap:7px;position:sticky;top:8px;max-height:calc(100dvh - 105px);overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 12px 0;border-right:1px solid #edf0ed}
+.category-side-item{width:100%;min-height:86px;border:0;border-radius:10px;background:transparent;color:#626a65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 4px;font:500 11px/1.2 Inter,"Hind Siliguri",sans-serif;text-align:center;overflow-wrap:anywhere}
+.category-side-photo{width:48px;height:48px;border-radius:50%;background:#eef0ef;color:#65756a;display:grid;place-items:center;font-size:22px}
+.category-side-item.active{color:#1d482b;background:#f0f8f0;font-weight:800;box-shadow:inset -3px 0 #278b39}
+.category-side-item.active .category-side-photo{background:#dff0e1;color:#16732b}
+.category-product-layout #productGrid{flex:1;min-width:0}
+@media(max-width:650px){
+ .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .category-display-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ .category-display-section .category-tile{padding:5px 4px 7px!important;border-radius:12px!important;gap:5px!important}
+ .category-display-image{aspect-ratio:1.12/1!important;border-radius:9px!important}
+ .category-display-section .category-tile b{font-size:10px!important;min-height:2.1em!important}
+ .category-product-layout{gap:7px}
+ .category-sidebar:not([hidden]){flex-basis:88px;max-width:88px;max-height:calc(100dvh - 100px)}
+ .category-side-item{min-height:78px;font-size:10px;padding:5px 2px}
+ .category-side-photo{width:42px;height:42px;font-size:19px}
+ .category-product-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .mobile-bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media(max-width:380px){.category-display-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.category-sidebar:not([hidden]){flex-basis:78px;max-width:78px}.category-side-photo{width:37px;height:37px}}

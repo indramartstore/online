@@ -297,6 +297,7 @@ async function loadProducts() {
           return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
         });
         buildCategoryTiles();
+        renderCategorySidebar();
         renderProducts();
         renderCart();
         firstPageRendered = true;
@@ -358,6 +359,7 @@ async function loadProducts() {
     return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
   });
   buildCategoryTiles();
+  renderCategorySidebar();
   renderProducts();
   renderCart();
   console.log("Indra MART online grocery products ready:", products.length);
@@ -384,6 +386,7 @@ function applyLanguage() {
     currentLang === "hi" ? "English" : "हिंदी";
 
   buildCategoryTiles();
+  renderCategorySidebar();
   renderProducts();
   renderCart();
 }
@@ -526,6 +529,7 @@ function rebuildDisplayCategorySections(){
   })).filter(section=>section.tiles.length);
 }
 let selectedDisplayTile = null;
+let activeSubcategory = "All";
 function normalizeCategoryForTile(value) {
   return String(value || "")
     .normalize("NFKC")
@@ -551,6 +555,50 @@ function displayTileImage(tile) {
   const photo = DISPLAY_CATEGORY_PHOTOS[tile[0]];
   return photo ? DISPLAY_CATEGORY_PHOTOS[tile[0]] : "";
 }
+const SUBCATEGORY_PRESETS = {
+  "Atta, Rice & Dal": [
+    ["All","सभी",[".*"]], ["Atta","आटा",["atta","aashirvaad","chakki","flour"]],
+    ["Rice","चावल",["rice","basmati","sona masoori"]], ["Dal","दाल",["dal","moong","masoor","toor","urad","chana dal"]],
+    ["Besan, Sooji & Maida","बेसन, सूजी और मैदा",["besan","sooji","suji","maida"]],
+    ["Rajma, Chhole & Others","राजमा, छोले और अन्य",["rajma","chole","chana","lobia"]],
+    ["Millet & Other Flours","मिलेट और अन्य आटा",["millet","bajra","jowar","ragi","makki"]],
+    ["Organic","ऑर्गेनिक",["organic"]], ["Poha & Daliya","पोहा और दलिया",["poha","daliya","broken wheat"]],
+    ["Other Grains","अन्य अनाज",["grain","oats","quinoa","corn"]]
+  ],
+  "Oil, Ghee & Masala": [["All","सभी",[".*"]],["Oil","तेल",["oil","tel"]],["Desi Ghee","देसी घी",["ghee"]],["Cow Ghee","गाय का घी",["cow ghee"]],["Powdered Spices","पिसे मसाले",["powder","masala","spice"]],["Whole Spices","खड़े मसाले",["whole spice","jeera","cumin","pepper"]],["Salt, Sugar & Jaggery","नमक, चीनी और गुड़",["salt","sugar","jaggery"]]],
+  "Dry Fruits & Cereals": [["All","सभी",[".*"]],["Dry Fruits Snacks","ड्राई फ्रूट्स",["almond","badam","cashew","kaju","pista","walnut","raisins","kishmish"]],["Corn Flakes & Kids Cereals","कॉर्न फ्लेक्स और सीरियल्स",["corn flakes","cereal"]],["Muesli & Granola","म्यूसली और ग्रेनोला",["muesli","granola"]],["Oats & Daliya","ओट्स और दलिया",["oats","daliya"]],["Dates","खजूर",["dates","khajur"]],["Seeds","बीज",["seeds","chia","flax"]],["Vermicelli & Poha","सेवई और पोहा",["vermicelli","sevai","poha"]]]
+};
+function subcategoryDefinitions(tile) {
+  const title = tile?.[0] || "";
+  if (SUBCATEGORY_PRESETS[title]) return SUBCATEGORY_PRESETS[title];
+  const allowed = (tile?.[4] || []).map(normalizeCategoryForTile);
+  const rows = products.filter(p => [p.originalCategory,p.category].some(c => allowed.includes(normalizeCategoryForTile(c))));
+  const cats = [...new Set(rows.map(p => p.originalCategory || p.category).filter(Boolean))];
+  return [["All","सभी",[".*"]], ...cats.map(c => [c,c, ["__category__:"+c]])];
+}
+function productMatchesSubcategory(product) {
+  if (!activeSubcategory || activeSubcategory === "All") return true;
+  const defs = selectedDisplayTile ? (() => { const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number); return subcategoryDefinitions(displayCategorySections[si]?.tiles[ti]); })() : [];
+  const def = defs.find(x => x[0] === activeSubcategory);
+  if (!def) return true;
+  const terms = def[2] || [];
+  if (terms.some(t => t.startsWith("__category__:"))) return normalizeCategoryForTile(product.originalCategory || product.category) === normalizeCategoryForTile(terms[0].slice(13));
+  const text = normalizeSearch([product.name,product.nameHi,product.brand,product.description,product.originalCategory,product.category].filter(Boolean).join(" "));
+  return terms.some(term => term === ".*" || text.includes(normalizeSearch(term)));
+}
+function renderCategorySidebar() {
+  const host = document.getElementById("categorySidebar");
+  if (!host) return;
+  if (!selectedDisplayTile) { host.innerHTML = ""; host.hidden = true; return; }
+  const [si,ti] = selectedDisplayTile.replace("display-","").split("-").map(Number);
+  const tile = displayCategorySections[si]?.tiles[ti];
+  if (!tile) { host.hidden = true; return; }
+  host.hidden = false;
+  const defs = subcategoryDefinitions(tile);
+  host.innerHTML = defs.map((item,i) => `<button type="button" class="category-side-item ${activeSubcategory===item[0]?"active":""}" data-subcategory="${escapeHTML(item[0])}"><span class="category-side-photo">${i===0?"▦":"◉"}</span><span>${escapeHTML(currentLang==="hi"?(item[1]||item[0]):item[0])}</span></button>`).join("");
+  host.querySelectorAll("[data-subcategory]").forEach(btn => btn.addEventListener("click",()=>{ activeSubcategory=btn.dataset.subcategory; renderCategorySidebar(); renderProducts(); }));
+}
+
 function buildCategoryTiles() {
   rebuildDisplayCategorySections();
   const host = $("#categoryGrid");
@@ -569,7 +617,9 @@ function buildCategoryTiles() {
     const key = button.dataset.displayTile;
     selectedDisplayTile = key || null;
     activeCategory = key || "All";
+    activeSubcategory = "All";
     buildCategoryTiles();
+    renderCategorySidebar();
     renderProducts();
     if (key) document.querySelector(".products-section")?.scrollIntoView({behavior:"smooth"});
   }));
@@ -818,7 +868,7 @@ function renderProducts() {
     const searchMatches = !tokenGroups.length || tokenGroups.every(group =>
       group.some(token => searchableText.includes(token))
     );
-    return categoryMatches && searchMatches;
+    return categoryMatches && productMatchesSubcategory(p) && searchMatches;
   });
 
   // In All Products, keep the storefront's existing category sequence:
@@ -1334,6 +1384,8 @@ $("#searchInput").addEventListener("input", () => {
   // trapped inside whichever category tile was previously selected.
   activeCategory = "All";
   selectedDisplayTile = null;
+  activeSubcategory = "All";
+  renderCategorySidebar();
   document.querySelectorAll(".category-tile.active").forEach(node => node.classList.remove("active"));
   renderProducts();
 });

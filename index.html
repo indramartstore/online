@@ -150,7 +150,7 @@
       </div>
       <span class="result-count" id="resultCount"></span>
     </div>
-    <div id="productGrid" class="product-grid"></div>
+    <div class="category-product-layout"><aside id="categorySidebar" class="category-sidebar" aria-label="Category subcategories" hidden></aside><div id="productGrid" class="product-grid"></div></div>
   </section>
 </main>
 
@@ -346,16 +346,23 @@
 </nav>
 <script>
 (() => {
-  document.querySelectorAll('.mobile-category-nav [data-target]').forEach(btn => btn.addEventListener('click', () => document.getElementById(btn.dataset.target)?.scrollIntoView({behavior:'smooth'})));
+  const setActive = action => document.querySelectorAll('.bottom-nav-item').forEach(x => x.classList.toggle('active', x.dataset.action === action));
+  const closeOverlays = () => {
+    document.getElementById('cartDrawer')?.classList.remove('open');
+    document.getElementById('drawerBackdrop')?.classList.remove('open');
+    const tracking = document.getElementById('trackingBackdrop'); if (tracking) tracking.hidden = true;
+  };
+  document.querySelectorAll('.mobile-category-nav [data-target]').forEach(btn => btn.addEventListener('click', () => { closeOverlays(); document.getElementById(btn.dataset.target)?.scrollIntoView({behavior:'smooth'}); setActive('categories'); }));
   document.querySelectorAll('.mobile-bottom-nav [data-action]').forEach(btn => btn.addEventListener('click', () => {
     const action = btn.dataset.action;
-    if (action === 'home') window.scrollTo({top:0,behavior:'smooth'});
-    if (action === 'orders') document.getElementById('myOrdersOpen')?.click();
-    if (action === 'categories') document.getElementById('categories')?.scrollIntoView({behavior:'smooth'});
-    if (action === 'account') document.getElementById('accountOpen')?.click();
-    if (action === 'cart') document.getElementById('cartOpen')?.click();
-    document.querySelectorAll('.bottom-nav-item').forEach(x => x.classList.toggle('active', x === btn));
+    if (action === 'home') { closeOverlays(); window.scrollTo({top:0,behavior:'smooth'}); }
+    if (action === 'orders') { closeOverlays(); document.getElementById('myOrdersOpen')?.click(); }
+    if (action === 'categories') { closeOverlays(); document.getElementById('categories')?.scrollIntoView({behavior:'smooth'}); }
+    if (action === 'account') { closeOverlays(); document.getElementById('accountOpen')?.click(); }
+    if (action === 'cart') { closeOverlays(); document.getElementById('cartOpen')?.click(); }
+    setActive(action);
   }));
+  window.addEventListener('scroll', () => { if (window.scrollY < 80 && !document.getElementById('cartDrawer')?.classList.contains('open')) setActive('home'); }, {passive:true});
 })();
 </script>
 </body>

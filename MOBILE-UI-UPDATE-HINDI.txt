@@ -1,0 +1,15 @@
+INDRA MART MOBILE UI UPDATE
+
+Is patch mein:
+1. Mobile home category tiles ko 4-column compact grid banaya gaya hai.
+2. Category select karne par product list ke left mein scrollable subcategory rail dikhegi.
+3. Atta, Rice & Dal ke liye Atta, Rice, Dal, Besan/Sooji/Maida, Rajma/Chhole, Millet, Organic, Poha/Daliya aur Other Grains shortcuts diye gaye hain.
+4. Oil/Ghee/Masala aur Dry Fruits/Cereals ke liye bhi subcategory shortcuts diye gaye hain. Other main categories mein available product categories se subcategory list banti hai.
+5. Subcategory selection product list filter karta hai.
+6. Bottom navigation par Home/Orders/Categories/Account/Cart click karne par open drawers/modals close ya sahi section open hote hain. Home button overlays band karke page top par laata hai.
+
+IMPORTANT:
+- Yeh source-code patch hai; GitHub par automatically upload/deploy nahi hua.
+- Website/App mein live tab hoga jab is ZIP ko GitHub repository mein upload/replace karke Actions build/deploy run hoga.
+- Fruits & Vegetables ke products ya inventory add nahi ki gayi.
+- Subcategory keyword matching existing product names/details par based hai; agar kisi product ka naam unusual hai to usse sahi subcategory mein dikhane ke liye baad mein product category data refine karna pad sakta hai.
