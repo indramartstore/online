@@ -29,6 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          find . -maxdepth 1 -mindepth 1 ! -name www ! -name .git ! -name .github ! -name node_modules ! -name android -exec cp -R {} www/ \;
+          
       - name: Add Android platform
         run: npx cap add android
 
