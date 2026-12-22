@@ -567,7 +567,7 @@
         return `
           <article class="order">
             <div class="order-head">
-              <strong>Order #${escapeHtml(String(o.order_number || String(o.id).slice(0, 8).toUpperCase()))}</strong>
+              <strong>Order #${escapeHtml(String(o.id).slice(0, 8).toUpperCase())}</strong>
               <span>₹${money(o.total_amount ?? o.total ?? 0)}</span>
             </div>
             <p>${escapeHtml(o.customer_name || o.name || "Customer")} · ${escapeHtml(o.phone || "")}</p>

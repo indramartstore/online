@@ -1,0 +1,9 @@
+INDRA MART – STORE HOURS + MANUAL ORDER CONTROL
+
+1. रोज़ाना ऑर्डर का समय: सुबह 6:00 AM से रात 1:00 AM (Asia/Kolkata)।
+2. रात 1:00 AM से सुबह 6:00 AM तक ग्राहक को “Indra Mart अभी बंद है, कृपया सुबह 6 बजे आएँ” संदेश दिखेगा।
+3. Admin Panel > Store Settings > Accept Orders से Admin किसी भी समय नए ऑर्डर ON/OFF कर सकता है।
+4. समय के अंदर Admin OFF करे तो ग्राहक को मौजूदा Delivery Partners Busy वाला संदेश दिखेगा।
+5. समय के बाहर schedule message दिखेगा, भले Admin toggle ON हो।
+6. STORE-HOURS-ENFORCEMENT.sql को Supabase SQL Editor में लागू करना आवश्यक है ताकि सीधे API से भी बंद समय में order insert न हो।
+7. GitHub Pages पर अपडेट करने के लिए इस ZIP की online-main/ की सभी फाइलें online repository के root में upload/replace करें।

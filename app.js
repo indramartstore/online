@@ -172,11 +172,29 @@ function isWithinIndraStoreHours() {
 let indraManualAcceptingOrders = true;
 function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   indraManualAcceptingOrders = isOpen;
-  acceptingOrders = indraManualAcceptingOrders && isWithinIndraStoreHours();
+  const withinStoreHours = isWithinIndraStoreHours();
+  acceptingOrders = indraManualAcceptingOrders && withinStoreHours;
   acceptingCOD = codEnabled;
   acceptingUPI = upiEnabled;
   const notice = $("#storeNotice");
-  if (notice) notice.hidden = acceptingOrders;
+  if (notice) {
+    notice.hidden = acceptingOrders;
+    const heading = notice.querySelector("strong");
+    const message = notice.querySelector("p");
+    if (!withinStoreHours) {
+      if (heading) heading.textContent = tr("🔒 Indra Mart अभी बंद है", "🔒 Indra Mart is currently closed");
+      if (message) message.textContent = tr(
+        "कृपया सुबह 6:00 बजे फिर से ऑर्डर करें। हम रोज़ सुबह 6:00 बजे से रात 1:00 बजे तक ऑर्डर लेते हैं। ❤️",
+        "Please come back at 6:00 AM. We accept orders daily from 6:00 AM to 1:00 AM. ❤️"
+      );
+    } else {
+      if (heading) heading.textContent = tr("🚚 हमारे सभी डिलीवरी पार्टनर अभी व्यस्त हैं!", "🚚 All our delivery partners are currently busy!");
+      if (message) message.textContent = tr(
+        "हम अभी नए ऑर्डर स्वीकार नहीं कर रहे हैं। कृपया कुछ समय बाद दोबारा ऑर्डर करें। असुविधा के लिए खेद है। ❤️",
+        "We are temporarily not accepting new orders. Please try ordering again after some time. Sorry for the inconvenience. ❤️"
+      );
+    }
+  }
   const orderButton = $("#placeOrder");
   if (orderButton) {
     orderButton.disabled = !acceptingOrders;
@@ -1145,7 +1163,7 @@ function renderMyOrders() {
     const itemLines = (o.items || []).map(i => `<li>${escapeHTML(i.name || i.product_name || "Item")} × ${Number(i.quantity || 1)} ${escapeHTML(i.unit || "")}</li>`).join("");
     const bars = steps.map((_, i) => `<span class="tracking-step ${safeIndex >= i ? "done" : ""}"></span>`).join("");
     return `<article class="tracking-order">
-      <div class="tracking-order-head"><div><strong>Order #${escapeHTML(String(o.order_number || String(o.id || "").slice(0,8).toUpperCase()))}</strong><br><small>${escapeHTML(new Date(o.created_at || Date.now()).toLocaleString("en-IN"))}</small></div><small>${escapeHTML(status.replaceAll("_"," ").toUpperCase())}</small></div>
+      <div class="tracking-order-head"><div><strong>Order #${escapeHTML(String(o.id || "").slice(0,8).toUpperCase())}</strong><br><small>${escapeHTML(new Date(o.created_at || Date.now()).toLocaleString("en-IN"))}</small></div><small>${escapeHTML(status.replaceAll("_"," ").toUpperCase())}</small></div>
       <div class="tracking-state">${escapeHTML(statusTitle(status))}</div>
       ${status === "cancelled" ? "" : `<div class="tracking-steps">${bars}</div><div class="tracking-step-labels"><span>Placed</span><span>Confirmed</span><span>Packing</span><span>Out for delivery</span><span>Delivered</span></div>`}
       <ul class="tracking-items">${itemLines}</ul>
@@ -1168,7 +1186,6 @@ async function fetchTrackedOrder(record) {
     const row = rows.find(x => x.tracking_token === record.tracking_token);
     if (row) {
       row.status = data.status || row.status;
-      row.order_number = data.order_number ?? row.order_number;
       row.items = Array.isArray(data.items) ? data.items : row.items;
       row.total_amount = data.total_amount ?? row.total_amount;
       row.updated_at = data.updated_at || row.updated_at;
@@ -1247,7 +1264,10 @@ async function placeOrder() {
     return;
   }
   if (!acceptingOrders) {
-    alert(tr("अभी सभी डिलीवरी पार्टनर व्यस्त हैं। कृपया कुछ समय बाद दोबारा ऑर्डर करें।", "All our delivery partners are currently busy. Please try again after some time."));
+    alert(tr(
+      "अभी सभी डिलीवरी पार्टनर व्यस्त हैं। कृपया कुछ समय बाद दोबारा ऑर्डर करें।",
+      "All our delivery partners are currently busy. Please try again after some time."
+    ));
     return;
   }
   const allRows = cartEntries();
@@ -1359,7 +1379,6 @@ async function placeOrder() {
 
   const trackingRecord = {
     id: orderId,
-    order_number: null,
     tracking_token: trackingToken,
     status: "pending",
     payment_status: "pending_verification",
