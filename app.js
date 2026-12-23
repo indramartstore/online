@@ -234,6 +234,31 @@ function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
  * IMPORTANT: sb_publishable_* keys are NOT JWTs. Send them only in the
  * apikey header. Do not send Authorization: Bearer <publishable key>.
  */
+// Category photos are managed from the Admin Panel in public.categories.image_url.
+// Normalize names so labels such as "Atta Rice & Dal" match the storefront tile.
+let remoteCategoryPhotos = new Map();
+async function loadCategoryPhotos() {
+  try {
+    const baseUrl = String(window.INDRA_SUPABASE_URL || "").replace(/\/$/, "");
+    const publicKey = window.INDRA_SUPABASE_PUBLISHABLE_KEY || window.INDRA_SUPABASE_ANON_KEY || "";
+    if (!baseUrl || !publicKey) return;
+    const response = await fetch(baseUrl + "/rest/v1/categories?select=name,image_url&is_active=eq.true", {
+      method: "GET",
+      headers: { apikey: publicKey, Accept: "application/json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Category photo request failed: " + response.status);
+    const rows = await response.json();
+    const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    remoteCategoryPhotos = new Map((Array.isArray(rows) ? rows : [])
+      .filter(row => row && row.name && typeof row.image_url === "string" && /^https:\/\//i.test(row.image_url.trim()))
+      .map(row => [normalize(row.name), row.image_url.trim()]));
+    buildCategoryTiles();
+  } catch (error) {
+    console.warn("Indra MART category photos unavailable; using bundled photos:", error);
+  }
+}
+
 async function loadProducts() {
   const grid = $("#productGrid");
   if (grid) grid.innerHTML = "<p>Loading products... सामान लोड हो रहा है...</p>";
@@ -570,8 +595,9 @@ function tileMatchesProduct(tile, product) {
 }
 const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
 function displayTileImage(tile) {
-  const photo = DISPLAY_CATEGORY_PHOTOS[tile[0]];
-  return photo ? DISPLAY_CATEGORY_PHOTOS[tile[0]] : "";
+  const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const remotePhoto = remoteCategoryPhotos.get(normalize(tile[0]));
+  return remotePhoto || DISPLAY_CATEGORY_PHOTOS[tile[0]] || "";
 }
 const SUBCATEGORY_PRESETS = {
   "Atta, Rice & Dal": [
@@ -1482,6 +1508,7 @@ function saveCustomerProfile() {
 restoreCustomerProfile();
 applyLanguage();
 loadStoreStatus();
+loadCategoryPhotos();
 loadProducts();
  
 

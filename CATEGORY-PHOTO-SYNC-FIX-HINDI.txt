@@ -1,0 +1,15 @@
+INDRA MART CUSTOMER WEBSITE - CATEGORY PHOTO SYNC FIX
+
+What changed:
+- Customer storefront now reads active category names and image_url values from Supabase public.categories.
+- Category tile images saved in the Admin Panel take priority over bundled/default images.
+- Existing bundled category images remain as fallback if a database photo is missing or cannot be read.
+- Added app.js cache-busting and bumped the service-worker cache version so the browser/PWA fetches the updated code.
+
+Deployment:
+1. Extract this ZIP.
+2. Upload/replace the contents of online-main/ in the GitHub repository indramartstore/online.
+3. Wait for the Pages/deployment workflow to finish.
+4. On the customer website, refresh; if the old image remains, close the installed PWA/browser tab and reopen it.
+
+Note: The public/anon Supabase role must have SELECT permission on active rows in public.categories. If it does not, category photos will fall back to bundled images until that read policy is enabled. No product, order, or payment data was changed.
