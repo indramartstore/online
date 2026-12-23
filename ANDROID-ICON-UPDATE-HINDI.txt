@@ -1,0 +1,13 @@
+INDRA MART ANDROID ICON UPDATE
+
+Is source package mein aapka diya hua Indra MART logo assets/icon-only.png ke roop mein rakha gaya hai.
+GitHub Actions workflow mein Android icon resources generate karne ka step joda gaya hai.
+
+GitHub par ZIP extract karke repository root mein files upload/replace karein aur commit karein.
+Actions workflow successful hone ke baad Indra-Mart-Android artifact download karein.
+
+IMPORTANT:
+- Yeh source ZIP hai, ready APK ya public customer download link nahi.
+- Website/PWA icon files pehle se isi logo par based hain.
+- OTP login/SMS provider setup aur payment screenshot upload/admin proof viewer abhi is package mein implement nahi hue.
+- Existing checkout code abhi UTR/Transaction ID maangta hai; customer ko naya APK dene se pehle payment workflow update aur end-to-end test zaroori hai.
