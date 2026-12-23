@@ -10,8 +10,22 @@ let acceptingCOD = true;
 let acceptingUPI = true;
 
 const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
-const upiIds = ["indramartstore@okhdfcbank"];
+const upiIds = ["indramartstore@okicici"];
+
 const CUSTOMER_PROFILE_KEY = "indraCustomerProfileV1";
+
+// Indra MART serves only Gandhidham and Adipur at present.
+function getServiceArea(address) {
+  const value = String(address || "").toLowerCase().replace(/[.,-]/g, " ").replace(/\s+/g, " ").trim();
+  if (/\b(adipur|adipur town)\b/.test(value)) return "Adipur";
+  if (/\b(gandhidham|gandhi dham)\b/.test(value)) return "Gandhidham";
+  return "";
+}
+function isServiceableAddress(address) { return Boolean(getServiceArea(address)); }
+function showServiceUnavailable() {
+  alert("Service is not available in your area. Indra MART currently delivers only in Gandhidham and Adipur.");
+}
+
 
 let supabaseClient = null;
 
@@ -199,7 +213,7 @@ function applyStoreStatus(isOpen, codEnabled = true, upiEnabled = true) {
   if (orderButton) {
     orderButton.disabled = !acceptingOrders;
     orderButton.textContent = acceptingOrders
-      ? tr("ऑर्डर करें", "Place Order")
+      ? tr("PLACE ORDER", "PLACE ORDER")
       : tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable");
   }
   const payButton = $("#payWithUpi");
@@ -1130,7 +1144,7 @@ function renderCart() {
     sendButton.disabled = !acceptingOrders || !pricedRows.length;
     sendButton.textContent = !acceptingOrders
       ? tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable")
-      : tr("Order करें ↗", "Checkout ↗");
+      : tr("PLACE ORDER", "PLACE ORDER");
   }
 }
 
@@ -1328,15 +1342,26 @@ async function placeOrder() {
     return;
   }
 
+  if (!isServiceableAddress(address)) {
+    showServiceUnavailable();
+    $("#customerAddress")?.focus();
+    return;
+  }
+
   const payment = document.querySelector('input[name="payment"]:checked')?.value || "UPI";
-  const paymentUtr = $("#paymentUtr")?.value.trim() || "";
+  const paymentProof = $("#paymentProof")?.files?.[0] || null;
   if (payment !== "UPI") {
     alert("Indra Mart में अभी केवल UPI payment उपलब्ध है।");
     return;
   }
-  if (paymentUtr.length < 6) {
-    alert("UPI payment करने के बाद UTR / Transaction ID भरें।");
-    $("#paymentUtr")?.focus();
+  if (!paymentProof) {
+    alert("UPI payment करने के बाद payment screenshot upload करें।");
+    $("#paymentProof")?.focus();
+    return;
+  }
+  if (!/^image\/(jpeg|png|webp)$/.test(paymentProof.type) || paymentProof.size > 5 * 1024 * 1024) {
+    alert("कृपया JPG, PNG या WEBP screenshot चुनें (अधिकतम 5 MB)।");
+    $("#paymentProof")?.focus();
     return;
   }
   saveCustomerProfile();
@@ -1375,6 +1400,13 @@ async function placeOrder() {
     };
   });
 
+  const proofPath = `${orderId}/${Date.now()}-${paymentProof.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+  const { error: proofError } = await supabaseClient.storage.from("payment-proofs").upload(proofPath, paymentProof, { contentType: paymentProof.type, upsert: false });
+  if (proofError) {
+    alert("Payment screenshot upload नहीं हुआ। कृपया दोबारा कोशिश करें। Error: " + proofError.message);
+    return;
+  }
+
   const { error: saveError } = await supabaseClient.from("orders").insert({
     id: orderId,
     tracking_token: trackingToken,
@@ -1388,12 +1420,13 @@ async function placeOrder() {
     status: "pending",
     payment_method: "UPI",
     payment_status: "pending_verification",
-    payment_utr: paymentUtr,
+    payment_proof_path: proofPath,
     customer_user_id: (await supabaseClient.auth.getUser()).data?.user?.id || null,
     items: orderItems
   });
 
   if (saveError) {
+    await supabaseClient.storage.from("payment-proofs").remove([proofPath]);
     console.error("Order save error:", saveError);
     if (String(saveError.message || "").includes("STORE_CLOSED")) {
       alert(tr("Indra Mart अभी बंद है। नए ऑर्डर सुबह 6:00 बजे से रात 1:00 बजे तक ही लिए जाते हैं।", "Indra Mart is closed. New orders are accepted only from 6:00 AM to 1:00 AM India time."));
@@ -1418,6 +1451,7 @@ async function placeOrder() {
   subscribeToTrackedOrder(trackingRecord);
   renderMyOrders();
 
+  if ($("#paymentProof")) $("#paymentProof").value = "";
   rows.forEach(item => { delete cart[item.key]; });
   renderCart();
   closeCart();
@@ -1458,10 +1492,16 @@ document.querySelectorAll('input[name="payment"]').forEach(radio => {
 });
 if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
   if (!acceptingOrders || !acceptingUPI) { alert("अभी UPI payment उपलब्ध नहीं है।"); return; }
+  const addressForPayment = $("#customerAddress")?.value.trim() || "";
+  if (!isServiceableAddress(addressForPayment)) {
+    showServiceUnavailable();
+    $("#customerAddress")?.focus();
+    return;
+  }
   const rows = cartEntries().filter(item => cartUnitPrice(item) !== null);
   const totals = cartTotals(rows);
   if (!rows.length || totals.grandTotal === null || totals.grandTotal <= 0) { alert("पहले कीमत वाले products cart में जोड़ें।"); return; }
-  const id = "indramartstore@okhdfcbank";
+  const id = "indramartstore@okicici";
   const uri = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra Mart")}&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}&cu=INR&tn=${encodeURIComponent("Indra Mart Order")}`;
   const qrHost = $("#dynamicUpiQr");
   const qrWrap = $("#dynamicUpiQrWrap");
@@ -1470,7 +1510,7 @@ if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
     new QRCode(qrHost, { text: uri, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
     $("#dynamicUpiAmount").textContent = money(totals.grandTotal);
     qrWrap.hidden = false;
-    $("#paymentUtr")?.focus();
+    $("#paymentProof")?.focus();
   } else { alert("QR सुविधा लोड नहीं हुई। कृपया UPI App बटन से भुगतान करें।"); }
   const open = $("#openUpiApp");
   if (open) open.onclick = () => { window.location.href = uri; };
@@ -1504,16 +1544,77 @@ function saveCustomerProfile() {
 }
 ["customerName", "customerPhone", "customerAddress"].forEach(id => $("#" + id)?.addEventListener("input", saveCustomerProfile));
 
+/* ANDROID APP: mobile + delivery address are required before showing catalogue.
+   Website visitors can browse/add to cart; service area is checked before payment. */
+function startNativeServiceAreaGate() {
+  const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+  if (!isNative) return false;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}"); } catch (_) { return {}; } })();
+  const gate = document.createElement("section");
+  gate.id = "indraServiceAreaGate";
+  gate.innerHTML = `
+    <div class="indra-gate-card">
+      <div class="indra-gate-logo">IM</div>
+      <h1>Welcome to Indra MART</h1>
+      <p>Enter your mobile number and delivery address to continue.</p>
+      <form id="indraGateForm">
+        <label for="indraGatePhone">Mobile Number</label>
+        <input id="indraGatePhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" value="${escapeHTML(saved.phone || "")}" required>
+        <label for="indraGateName">Your Name</label>
+        <input id="indraGateName" type="text" placeholder="Full name" value="${escapeHTML(saved.name || "")}" required>
+        <label for="indraGateAddress">Delivery Address</label>
+        <textarea id="indraGateAddress" rows="3" placeholder="House, street, area and city (Gandhidham or Adipur)" required>${escapeHTML(saved.address || "")}</textarea>
+        <p id="indraGateMessage" class="indra-gate-message">Delivery is available only in Gandhidham and Adipur.</p>
+        <button type="submit">CONTINUE</button>
+      </form>
+      <small>Mobile number is not OTP-verified.</small>
+    </div>`;
+  const style = document.createElement("style");
+  style.textContent = `
+    #indraServiceAreaGate{position:fixed;inset:0;z-index:99999;background:#f5f7f5;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+    .indra-gate-card{width:min(100%,430px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 35px #0002;font-family:Arial,sans-serif}
+    .indra-gate-logo{width:54px;height:54px;border-radius:15px;background:#0c831f;color:white;display:grid;place-items:center;font-weight:800;font-size:20px}
+    .indra-gate-card h1{font-size:24px;margin:18px 0 6px;color:#18251a}.indra-gate-card p{color:#59665b;line-height:1.45}
+    .indra-gate-card label{display:block;font-weight:700;margin:14px 0 6px;color:#263328}
+    .indra-gate-card input,.indra-gate-card textarea{width:100%;box-sizing:border-box;border:1px solid #d4ddd5;border-radius:10px;padding:13px;font-size:16px;background:#fff;color:#172318}
+    .indra-gate-card button{width:100%;border:0;border-radius:11px;background:#0c831f;color:#fff;padding:15px;font-weight:800;margin-top:16px}
+    .indra-gate-message{font-size:13px!important;margin:12px 0 0}.indra-gate-card small{display:block;text-align:center;color:#718074;margin-top:12px}
+  `;
+  document.head.appendChild(style);
+  document.body.appendChild(gate);
+  document.getElementById("indraGateForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const phone = document.getElementById("indraGatePhone").value.replace(/\D/g,"");
+    const name = document.getElementById("indraGateName").value.trim();
+    const address = document.getElementById("indraGateAddress").value.trim();
+    const message = document.getElementById("indraGateMessage");
+    if (!/^[6-9]\d{9}$/.test(phone)) { message.textContent = "Please enter a valid 10-digit mobile number."; return; }
+    if (name.length < 2 || address.length < 10) { message.textContent = "Please enter your name and complete delivery address."; return; }
+    if (!isServiceableAddress(address)) {
+      message.textContent = "Service is not available in your area. Indra MART currently delivers only in Gandhidham and Adipur.";
+      return;
+    }
+    localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify({name,phone,address}));
+    if ($("#customerName")) $("#customerName").value = name;
+    if ($("#customerPhone")) $("#customerPhone").value = phone;
+    if ($("#customerAddress")) $("#customerAddress").value = address;
+    gate.remove();
+    loadProducts();
+  });
+  return true;
+}
+
 /* START STORE */
 restoreCustomerProfile();
 applyLanguage();
 loadStoreStatus();
 loadCategoryPhotos();
-loadProducts();
+if (!startNativeServiceAreaGate()) loadProducts();
+
  
 
 function copySelectedUpi() {
-  const id = "indramartstore@okhdfcbank";
+  const id = "indramartstore@okicici";
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(id).then(() => alert("UPI ID copied: " + id)).catch(() => alert("UPI ID: " + id));
   else alert("UPI ID: " + id);
 }
@@ -1521,7 +1622,7 @@ function copySelectedUpi() {
 if ($("#upiSelect")) {
   $("#upiSelect").addEventListener("change", () => {
     const label = $("#upiIdText");
-    if (label) label.textContent = "indramartstore@okhdfcbank";
+    if (label) label.textContent = "indramartstore@okicici";
   });
 }
 

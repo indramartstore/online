@@ -250,7 +250,7 @@
     <div class="upi-box" id="upiBox" hidden>
       <div class="upi-details">
         <label for="upiSelect">Select UPI ID</label>
-        <p id="upiIdText">indramartstore@okhdfcbank</p>
+        <p id="upiIdText">indramartstore@okicici</p>
         <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
         <button type="button" class="copy-btn" id="payWithUpi">Generate QR for Exact Amount</button>
         <div id="dynamicUpiQrWrap" hidden style="margin-top:12px;text-align:center;background:#fff;padding:12px;border-radius:12px">
@@ -263,8 +263,9 @@
     </div>
 
     <div class="form-field">
-      <label for="paymentUtr">UPI UTR / Transaction ID *</label>
-      <input id="paymentUtr" type="text" minlength="6" autocomplete="off" placeholder="Payment ke baad UTR number bharein *">
+      <label for="paymentProof">Payment Screenshot * (JPG / PNG / WEBP, max 5 MB)</label>
+      <input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <small>UPI app में payment पूरा करके वापस आएँ और screenshot upload करें। UTR या sender name भरने की जरूरत नहीं है।</small>
     </div>
     <div class="form-field">
       <label data-hi="आपका नाम" data-en="Your Name">आपका नाम</label>
@@ -272,7 +273,7 @@
     </div>
 
     <div class="form-field">
-      <label data-hi="मोबाइल नंबर" data-en="Mobile Number">मोबाइल नंबर</label>
+      <label data-hi="मोबाइल नंबर (OTP verify नहीं होगा)" data-en="Mobile Number (not OTP-verified)">मोबाइल नंबर (OTP verify नहीं होगा)</label>
       <input id="customerPhone" name="customerPhone" type="tel" required inputmode="numeric" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल नंबर *" data-placeholder-hi="10 अंकों का मोबाइल नंबर *" data-placeholder-en="10-digit mobile number *">
     </div>
 
@@ -281,7 +282,7 @@
       <textarea id="customerAddress" name="customerAddress" required minlength="10" autocomplete="street-address" placeholder="घर/फ्लैट नंबर, सोसायटी, रोड, एरिया और लैंडमार्क लिखें *" data-placeholder-hi="घर/फ्लैट नंबर, सोसायटी, रोड, एरिया और लैंडमार्क लिखें *" data-placeholder-en="House/flat, society, road, area and landmark *"></textarea>
     </div>
 
-    <button class="whatsapp-btn" id="placeOrder" data-hi="ऑर्डर करें" data-en="Place Order">ऑर्डर करें</button>
+    <button class="whatsapp-btn" id="placeOrder" data-hi="PLACE ORDER" data-en="PLACE ORDER">PLACE ORDER</button>
     <small class="send-note" data-hi="आपका ऑर्डर Indra MART में दर्ज होगा। My Orders में Order Placed, Accepted, Out for Delivery और Delivered की स्थिति देख सकते हैं। UPI भुगतान दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।" data-en="Your order is saved with Indra MART. Track Placed, Accepted, Out for Delivery and Delivered in My Orders. UPI payment is manually verified before dispatch.">आपका ऑर्डर Indra MART में दर्ज होगा। My Orders में Order Placed, Accepted, Out for Delivery और Delivered की स्थिति देख सकते हैं। UPI भुगतान दुकान द्वारा verify होने के बाद ही ऑर्डर dispatch होगा।</small>
   </div>
 </aside>

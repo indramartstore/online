@@ -1,0 +1,7 @@
+INDRA MART PAYMENT SCREENSHOT FLOW
+
+Customer: UPI QR / UPI app में exact total pay करें, फिर JPG/PNG/WEBP screenshot (5 MB max) upload करके PLACE ORDER दबाएँ। UTR या sender name नहीं माँगा जाता। Customer profile name/phone/address इसी device पर localStorage में याद रहते हैं; phone OTP-verified नहीं है।
+
+Admin: Admin Panel में Payment Screenshot link खोलकर UPI/bank app में transaction independently check करें। उसके बाद ही Verify Payment दबाएँ। Screenshot अपने आप payment का प्रमाण नहीं है। Verify होने से पहले order confirm/dispatch न करें।
+
+Supabase: connected project में payment_proofs migration file चलाएँ (यदि setup पहले से applied है तो दोबारा चलाने की जरूरत नहीं)। यह private payment-proofs bucket और orders.payment_proof_path configure करती है। Admin account authenticated होना चाहिए। इस source ZIP से APK अपने आप नहीं बनता; GitHub Actions workflow run करके APK artifact डाउनलोड करें।

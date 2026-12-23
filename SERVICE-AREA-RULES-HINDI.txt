@@ -1,0 +1,10 @@
+INDRA MART SERVICE AREA UPDATE
+
+1. Delivery service is currently limited to Gandhidham and Adipur.
+2. Website customers may browse products and add items to cart from anywhere.
+3. Before UPI payment or order submission, delivery address must explicitly contain Gandhidham or Adipur.
+4. Other addresses are blocked before payment and order creation with the service unavailable message.
+5. In the Android Capacitor app, mobile number, name and delivery address are requested before the catalogue is shown. Only Gandhidham and Adipur addresses unlock the catalogue.
+6. Mobile number is not OTP-verified.
+7. Order tracking continues to use the existing per-order tracking token; do not use phone number alone as authorization.
+8. Current check is client-side city-text matching. Production deployment should also enforce a verified service-area PIN-code/landmark list server-side to prevent bypassing browser checks.

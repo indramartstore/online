@@ -549,8 +549,7 @@
     }
 
     const orderRows = data || [];
-    $("ordersList").innerHTML = orderRows.length
-      ? orderRows.map(o => {
+    const orderCards = await Promise.all(orderRows.map(async o => {
         const status = o.status || "pending";
         const paymentStatus = o.payment_status || "pending_verification";
         const next = status === "pending" && paymentStatus === "verified"
@@ -563,6 +562,11 @@
                 ? { value: "delivered", label: "Mark as Delivered" }
                 : null;
         const items = Array.isArray(o.items) ? o.items : [];
+        let proofHtml = "<p><b>Payment Screenshot:</b> Not uploaded</p>";
+        if (o.payment_proof_path) {
+          const { data: proofData } = await db.storage.from("payment-proofs").createSignedUrl(o.payment_proof_path, 300);
+          if (proofData?.signedUrl) proofHtml = `<p><b>Payment Screenshot:</b> <a href="${escapeHtml(proofData.signedUrl)}" target="_blank" rel="noopener">View screenshot (5 min link)</a></p>`;
+        }
         const itemHtml = items.map(i => `<li>${escapeHtml(i.product_name_hi || i.name || i.product_name || "Item")} × ${escapeHtml(String(i.quantity || 1))} ${escapeHtml(i.unit || "")} — ₹${money(i.line_total || 0)}</li>`).join("");
         return `
           <article class="order">
@@ -575,11 +579,14 @@
             <p>${escapeHtml(o.address || o.delivery_address || "")}</p>
             <ul>${itemHtml || "<li>Order items details unavailable</li>"}</ul>
             <p><b>Current Status:</b> ${escapeHtml(status.replaceAll("_", " ").toUpperCase())}</p>
-            <p><b>Payment:</b> ${escapeHtml(paymentStatus.replaceAll("_", " ").toUpperCase())} · UPI · UTR: ${escapeHtml(o.payment_utr || "Not submitted")}</p>
+            <p><b>Payment:</b> ${escapeHtml(paymentStatus.replaceAll("_", " ").toUpperCase())} · UPI</p>
+            ${proofHtml}
             ${status === "pending" && paymentStatus === "pending_verification" ? `<button type="button" class="order-action" data-id="${escapeHtml(o.id)}" data-payment="verified">Verify Payment</button><button type="button" class="order-action secondary" data-id="${escapeHtml(o.id)}" data-payment="rejected">Reject Payment</button>` : ""}
             ${next ? `<button type="button" class="order-action" data-id="${escapeHtml(o.id)}" data-next="${next.value}">${next.label}</button>` : (status === "delivered" ? '<strong class="order-done">✓ Delivered</strong>' : '<span>—</span>')}
           </article>`;
-      }).join("")
+      }));
+    $("ordersList").innerHTML = orderCards.length
+      ? orderCards.join("")
       : '<div class="empty">अभी कोई Order नहीं है।</div>';
 
     document.querySelectorAll(".order-action").forEach(button => {
