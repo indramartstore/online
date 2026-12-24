@@ -1354,12 +1354,7 @@ async function placeOrder() {
     alert("Indra Mart में अभी केवल UPI payment उपलब्ध है।");
     return;
   }
-  if (!paymentProof) {
-    alert("UPI payment करने के बाद payment screenshot upload करें।");
-    $("#paymentProof")?.focus();
-    return;
-  }
-  if (!/^image\/(jpeg|png|webp)$/.test(paymentProof.type) || paymentProof.size > 5 * 1024 * 1024) {
+  if (paymentProof && (!/^image\/(jpeg|png|webp)$/.test(paymentProof.type) || paymentProof.size > 5 * 1024 * 1024)) {
     alert("कृपया JPG, PNG या WEBP screenshot चुनें (अधिकतम 5 MB)।");
     $("#paymentProof")?.focus();
     return;
@@ -1400,11 +1395,14 @@ async function placeOrder() {
     };
   });
 
-  const proofPath = `${orderId}/${Date.now()}-${paymentProof.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-  const { error: proofError } = await supabaseClient.storage.from("payment-proofs").upload(proofPath, paymentProof, { contentType: paymentProof.type, upsert: false });
-  if (proofError) {
-    alert("Payment screenshot upload नहीं हुआ। कृपया दोबारा कोशिश करें। Error: " + proofError.message);
-    return;
+  let proofPath = null;
+  if (paymentProof) {
+    proofPath = `${orderId}/${Date.now()}-${paymentProof.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const { error: proofError } = await supabaseClient.storage.from("payment-proofs").upload(proofPath, paymentProof, { contentType: paymentProof.type, upsert: false });
+    if (proofError) {
+      alert("Payment screenshot upload नहीं हुआ। चाहें तो इसे छोड़कर बिना screenshot के ऑर्डर कर सकते हैं। Error: " + proofError.message);
+      return;
+    }
   }
 
   const { error: saveError } = await supabaseClient.from("orders").insert({
@@ -1426,7 +1424,7 @@ async function placeOrder() {
   });
 
   if (saveError) {
-    await supabaseClient.storage.from("payment-proofs").remove([proofPath]);
+    if (proofPath) await supabaseClient.storage.from("payment-proofs").remove([proofPath]);
     console.error("Order save error:", saveError);
     if (String(saveError.message || "").includes("STORE_CLOSED")) {
       alert(tr("Indra Mart अभी बंद है। नए ऑर्डर सुबह 6:00 बजे से रात 1:00 बजे तक ही लिए जाते हैं।", "Indra Mart is closed. New orders are accepted only from 6:00 AM to 1:00 AM India time."));
@@ -1636,3 +1634,30 @@ setInterval(() => {
     applyStoreStatus(indraManualAcceptingOrders, acceptingCOD, acceptingUPI);
   }
 }, 30000);
+
+
+// Payment-method bottom sheet: all choices use Indra MART's single UPI ID.
+const paymentSheet = $("#paymentSheetBackdrop");
+const openPaymentSheet = () => {
+  const totalText = $("#cartTotal")?.textContent || "₹0";
+  if ($("#paymentSheetTotal")) $("#paymentSheetTotal").textContent = totalText;
+  if (paymentSheet) paymentSheet.hidden = false;
+};
+const closePaymentSheet = () => { if (paymentSheet) paymentSheet.hidden = true; };
+if ($("#openPaymentMethods")) $("#openPaymentMethods").addEventListener("click", openPaymentSheet);
+if ($("#closePaymentSheet")) $("#closePaymentSheet").addEventListener("click", closePaymentSheet);
+if (paymentSheet) paymentSheet.addEventListener("click", event => {
+  if (event.target === paymentSheet) closePaymentSheet();
+});
+document.querySelectorAll("[data-upi-app]").forEach(option => {
+  option.addEventListener("click", () => {
+    const appName = option.getAttribute("data-upi-app") || "UPI App";
+    const radio = document.querySelector('input[name="payment"][value="UPI"]');
+    if (radio) radio.checked = true;
+    if ($("#selectedPaymentLabel")) $("#selectedPaymentLabel").textContent = appName + " UPI";
+    if ($("#selectedPaymentHint")) $("#selectedPaymentHint").textContent = "Pay to indramartstore@okicici";
+    closePaymentSheet();
+    // Existing exact-amount UPI QR / intent handler builds the payment URI.
+    if ($("#payWithUpi")) $("#payWithUpi").click();
+  });
+});

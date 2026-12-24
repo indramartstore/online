@@ -1012,3 +1012,19 @@ body.app-promo-open{overflow:hidden}
  .mobile-bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 @media(max-width:380px){.category-display-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.category-sidebar:not([hidden]){flex-basis:78px;max-width:78px}.category-side-photo{width:37px;height:37px}}
+\n
+/* Blinkit-inspired checkout payment selector (Indra MART branded, UPI-only). */
+.payment-select-trigger{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e4e9e5;border-radius:16px;background:#fff;text-align:left;color:#25332b;cursor:pointer}
+.payment-trigger-icon{width:42px;height:42px;border-radius:12px;background:#e9f7ed;color:#16843d;display:grid;place-items:center;font-size:23px;font-weight:800;flex:none}
+.payment-trigger-copy{display:grid;gap:3px;flex:1}.payment-trigger-copy strong{font-size:16px}.payment-trigger-copy small{font-size:12px;color:#68736d}.payment-trigger-arrow{font-size:28px;color:#68736d}
+.payment-sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:10050;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.payment-sheet-backdrop[hidden]{display:none!important}
+.payment-sheet{background:#f5f6fb;width:min(100%,560px);max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;padding:12px 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -12px 45px rgba(0,0,0,.2);color:#292d31}
+.payment-sheet-top{display:flex;justify-content:flex-end}.payment-sheet-top button{border:0;border-radius:50%;width:42px;height:42px;background:#252525;color:white;font-size:28px;line-height:1;cursor:pointer}
+.payment-sheet h2{font-size:23px;margin:10px 0 8px}.payment-sheet-total{font-size:17px;margin:0 0 18px;color:#4b5350}.payment-sheet-total strong{color:#242a26}
+.payment-method-group{background:#fff;border-radius:18px;padding:16px 18px;margin-bottom:14px}.payment-method-group h3{font-size:18px;margin:0 0 8px}
+.payment-method-option{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-bottom:1px solid #edf0ed;background:#fff;padding:14px 0;color:#292d31;cursor:pointer}.payment-method-option:last-child{border-bottom:0}
+.payment-method-option>span:nth-child(2){display:grid;gap:3px;flex:1}.payment-method-option strong{font-size:16px}.payment-method-option small{font-size:12px;color:#7a817d}.payment-method-option>b{font-size:27px;color:#6d7771;font-weight:400}
+.payment-app-icon{width:42px;height:42px;border:1px solid #e5e8e5;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}.gpay{color:#4285f4}.phonepe{background:#5f259f;color:#fff}.paytm{color:#00a5e8}.bhim{color:#138348}.otherupi{color:#16843d;font-size:22px}
+.payment-sheet-note{background:#fff;border-radius:14px;padding:14px;font-size:13px;line-height:1.55;color:#626d66}.payment-sheet-note strong{color:#202923}.payment-sheet-note span{font-weight:800;color:#16843d}
+@media(min-width:700px){.payment-sheet-backdrop{align-items:center;padding:20px}.payment-sheet{border-radius:24px;max-height:85vh}}

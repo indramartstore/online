@@ -242,15 +242,20 @@
     <div class="bill-summary" id="billSummary"><p class="fee-note">Product prices and charges will appear here.</p></div>
     <small class="fee-note" id="nightChargeNote">Night charge is calculated automatically by order time.</small>
     <div class="form-field payment-field">
-      <label data-hi="Payment का तरीका चुनें" data-en="Choose Payment Method">Payment का तरीका चुनें</label>
-      <div class="payment-options">
+      <label data-hi="भुगतान का तरीका" data-en="Payment Method">भुगतान का तरीका</label>
+      <button type="button" class="payment-select-trigger" id="openPaymentMethods">
+        <span class="payment-trigger-icon">₹</span>
+        <span class="payment-trigger-copy"><strong id="selectedPaymentLabel">UPI Payment</strong><small id="selectedPaymentHint">Google Pay, PhonePe या Paytm</small></span>
+        <span class="payment-trigger-arrow">›</span>
+      </button>
+      <div class="payment-options" hidden>
         <label><input type="radio" name="payment" value="UPI" checked> UPI Payment (Only)</label>
       </div>
     </div>
     <div class="upi-box" id="upiBox">
       <div class="upi-details">
         <p><strong>Pay Indra MART using any UPI app</strong></p>
-        <p>Google Pay · PhonePe · Paytm · BHIM</p>
+        <p>Google Pay · PhonePe · Paytm</p>
         <label for="upiSelect">Pay to this UPI ID</label>
         <p id="upiIdText"><strong>indramartstore@okicici</strong></p>
         <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
@@ -265,9 +270,9 @@
     </div>
 
     <div class="form-field">
-      <label for="paymentProof">Payment Screenshot * (JPG / PNG / WEBP, max 5 MB)</label>
-      <input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp" required>
-      <small>UPI app में payment पूरा करके वापस आएँ और screenshot upload करें। UTR या sender name भरने की जरूरत नहीं है।</small>
+      <label for="paymentProof">Payment Screenshot (Optional — JPG / PNG / WEBP, max 5 MB)</label>
+      <input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp">
+      <small>Payment screenshot भेजना जरूरी नहीं है। चाहें तो सुविधा के लिए upload कर सकते हैं।</small>
     </div>
     <div class="form-field">
       <label data-hi="आपका नाम" data-en="Your Name">आपका नाम</label>
@@ -371,6 +376,21 @@
   window.addEventListener('scroll', () => { if (window.scrollY < 80 && !document.getElementById('cartDrawer')?.classList.contains('open')) setActive('home'); }, {passive:true});
 })();
 </script>
-</body>
+
+  <div class="payment-sheet-backdrop" id="paymentSheetBackdrop" hidden>
+    <section class="payment-sheet" role="dialog" aria-modal="true" aria-labelledby="paymentSheetTitle">
+      <div class="payment-sheet-top"><button type="button" id="closePaymentSheet" aria-label="Close">×</button></div>
+      <h2 id="paymentSheetTitle">Select Payment Method</h2>
+      <p class="payment-sheet-total">Bill total: <strong id="paymentSheetTotal">₹0</strong></p>
+      <div class="payment-method-group">
+        <h3>UPI Apps</h3>
+        <button type="button" class="payment-method-option" data-upi-app="Google Pay"><span class="payment-app-icon gpay">G</span><span><strong>Google Pay UPI</strong><small>Pay securely using Google Pay</small></span><b>›</b></button>
+        <button type="button" class="payment-method-option" data-upi-app="PhonePe"><span class="payment-app-icon phonepe">पे</span><span><strong>PhonePe UPI</strong><small>Pay securely using PhonePe</small></span><b>›</b></button>
+        <button type="button" class="payment-method-option" data-upi-app="Paytm"><span class="payment-app-icon paytm">Paytm</span><span><strong>Paytm UPI</strong><small>Pay securely using Paytm</small></span><b>›</b></button>
+                      </div>
+      <div class="payment-sheet-note"><strong>Pay to Indra MART</strong><br><span>indramartstore@okicici</span><br>UPI payment only. Pay the exact bill amount, then tap PLACE ORDER. Screenshot is optional. Admin will verify payment manually.</div>
+    </section>
+  </div>
+\n</body>
   </html>
   
