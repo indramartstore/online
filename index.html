@@ -247,10 +247,12 @@
         <label><input type="radio" name="payment" value="UPI" checked> UPI Payment (Only)</label>
       </div>
     </div>
-    <div class="upi-box" id="upiBox" hidden>
+    <div class="upi-box" id="upiBox">
       <div class="upi-details">
-        <label for="upiSelect">Select UPI ID</label>
-        <p id="upiIdText">indramartstore@okicici</p>
+        <p><strong>Pay Indra MART using any UPI app</strong></p>
+        <p>Google Pay · PhonePe · Paytm · BHIM</p>
+        <label for="upiSelect">Pay to this UPI ID</label>
+        <p id="upiIdText"><strong>indramartstore@okicici</strong></p>
         <button type="button" class="copy-btn" onclick="copySelectedUpi()">Copy UPI ID</button>
         <button type="button" class="copy-btn" id="payWithUpi">Generate QR for Exact Amount</button>
         <div id="dynamicUpiQrWrap" hidden style="margin-top:12px;text-align:center;background:#fff;padding:12px;border-radius:12px">
@@ -258,7 +260,7 @@
           <div id="dynamicUpiQr" style="display:flex;justify-content:center;margin:10px auto"></div>
           <button type="button" class="copy-btn" id="openUpiApp">Open UPI App on this phone</button>
         </div>
-        <small>Payment verify manually by Indra Mart Admin before order confirmation.</small>
+        <small>अपने किसी भी UPI ऐप से ऊपर दिए गए UPI ID पर भुगतान करें। QR scan करें या इसी फोन पर UPI App खोलें। सही रकम भरकर भुगतान पूरा करें, फिर screenshot upload करके PLACE ORDER दबाएँ। Admin बैंक/UPI में payment जाँचकर order confirm करेगा।</small>
       </div>
     </div>
 

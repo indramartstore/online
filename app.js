@@ -1484,6 +1484,10 @@ if ($("#trackingClose")) $("#trackingClose").onclick = closeMyOrders;
 if ($("#trackingBackdrop")) $("#trackingBackdrop").addEventListener("click", e => { if (e.target.id === "trackingBackdrop") closeMyOrders(); });
 
 
+// UPI is the only checkout method; show its payment instructions immediately.
+const initiallySelectedPayment = document.querySelector('input[name="payment"]:checked')?.value;
+if ($("#upiBox")) $("#upiBox").hidden = initiallySelectedPayment !== "UPI";
+
 document.querySelectorAll('input[name="payment"]').forEach(radio => {
   radio.addEventListener("change", () => {
     const upiBox = $("#upiBox");
@@ -1554,7 +1558,7 @@ function startNativeServiceAreaGate() {
   gate.id = "indraServiceAreaGate";
   gate.innerHTML = `
     <div class="indra-gate-card">
-      <div class="indra-gate-logo">IM</div>
+      <img class="indra-gate-logo" src="./pwa-512x512.png" alt="Indra MART logo">
       <h1>Welcome to Indra MART</h1>
       <p>Enter your mobile number and delivery address to continue.</p>
       <form id="indraGateForm">
@@ -1573,7 +1577,7 @@ function startNativeServiceAreaGate() {
   style.textContent = `
     #indraServiceAreaGate{position:fixed;inset:0;z-index:99999;background:#f5f7f5;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
     .indra-gate-card{width:min(100%,430px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 8px 35px #0002;font-family:Arial,sans-serif}
-    .indra-gate-logo{width:54px;height:54px;border-radius:15px;background:#0c831f;color:white;display:grid;place-items:center;font-weight:800;font-size:20px}
+    .indra-gate-logo{width:104px;height:104px;object-fit:contain;border-radius:18px;background:#fff;display:block;margin:0 auto 12px}
     .indra-gate-card h1{font-size:24px;margin:18px 0 6px;color:#18251a}.indra-gate-card p{color:#59665b;line-height:1.45}
     .indra-gate-card label{display:block;font-weight:700;margin:14px 0 6px;color:#263328}
     .indra-gate-card input,.indra-gate-card textarea{width:100%;box-sizing:border-box;border:1px solid #d4ddd5;border-radius:10px;padding:13px;font-size:16px;background:#fff;color:#172318}
