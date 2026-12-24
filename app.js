@@ -11,6 +11,12 @@ let acceptingUPI = true;
 
 const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
 const upiIds = ["indramartstore@okicici"];
+let selectedUpiApp = "Google Pay";
+const UPI_APP_PACKAGES = {
+  "Google Pay": "com.google.android.apps.nbu.paisa.user",
+  "PhonePe": "com.phonepe.app",
+  "Paytm": "net.one97.paytm"
+};
 
 const CUSTOMER_PROFILE_KEY = "indraCustomerProfileV1";
 
@@ -1515,7 +1521,18 @@ if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
     $("#paymentProof")?.focus();
   } else { alert("QR सुविधा लोड नहीं हुई। कृपया UPI App बटन से भुगतान करें।"); }
   const open = $("#openUpiApp");
-  if (open) open.onclick = () => { window.location.href = uri; };
+  if (open) open.onclick = () => {
+    // Launch the app selected in the payment sheet with the same exact amount.
+    // Android Chrome supports package-targeted UPI intents; other platforms use the generic UPI URI.
+    const packageName = UPI_APP_PACKAGES[selectedUpiApp];
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    if (isAndroid && packageName) {
+      const fallback = encodeURIComponent(uri);
+      window.location.href = `intent://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra MART")}&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}&cu=INR&tn=${encodeURIComponent("Indra MART Order")}#Intent;scheme=upi;package=${packageName};S.browser_fallback_url=${fallback};end`;
+    } else {
+      window.location.href = uri;
+    }
+  };
 };
 
 $("#langToggle").onclick = () => {
@@ -1651,7 +1668,8 @@ if (paymentSheet) paymentSheet.addEventListener("click", event => {
 });
 document.querySelectorAll("[data-upi-app]").forEach(option => {
   option.addEventListener("click", () => {
-    const appName = option.getAttribute("data-upi-app") || "UPI App";
+    const appName = option.getAttribute("data-upi-app") || "Google Pay";
+    selectedUpiApp = UPI_APP_PACKAGES[appName] ? appName : "Google Pay";
     const radio = document.querySelector('input[name="payment"][value="UPI"]');
     if (radio) radio.checked = true;
     if ($("#selectedPaymentLabel")) $("#selectedPaymentLabel").textContent = appName + " UPI";
