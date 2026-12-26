@@ -11,12 +11,6 @@ let acceptingUPI = true;
 
 const MIN_ORDER_VALUE = 0; // No minimum order, as requested.
 const upiIds = ["indramartstore@okicici"];
-let selectedUpiApp = "Google Pay";
-const UPI_APP_PACKAGES = {
-  "Google Pay": "com.google.android.apps.nbu.paisa.user",
-  "PhonePe": "com.phonepe.app",
-  "Paytm": "net.one97.paytm"
-};
 
 const CUSTOMER_PROFILE_KEY = "indraCustomerProfileV1";
 
@@ -543,29 +537,29 @@ const orderedCategorySections = [
     title:"Grocery & Kitchen", hi:"किराना और किचन",
     tiles:[
       ["Fruits & Vegetables","फल और सब्ज़ियाँ",[],"🥗",["Fruits (फल)","Vegetables (सब्ज़ियाँ)","Fruits","Vegetables"]],
-      ["Atta, Rice & Dal","आटा, चावल और दाल",[],"🌾",["Atta, Rice & Dal"]],
-      ["Oil, Ghee & Masala","तेल, घी और मसाले",[],"🫙",["Oil, Ghee & Masala","Oil & Masala"]],
-      ["Dairy","डेयरी",[],"🥛",["Dairy","Dairy & Bread","Dairy & Bakery"]],
-      ["Bakery & Biscuits","बेकरी और बिस्किट",[],"🍪",["Bakery & Biscuits"]],
-      ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",[],"🥜",["Dry Fruits & Cereals"]]
+      ["Atta, Rice & Dal","आटा, चावल और दाल",[],"🌾",["Atta, Rice & Dal","Staples & Flour","Rice & Rice Products","Pulses & Beans"]],
+      ["Oil, Ghee & Masala","तेल, घी और मसाले",[],"🫙",["Oil, Ghee & Masala","Oil & Masala","Oil, Ghee & Vanaspati","Sugar, Salt & Sweeteners","Spices & Masala"]],
+      ["Dairy","डेयरी",[],"🥛",["Dairy","Dairy & Bread","Dairy & Bakery","Dairy & Chilled"]],
+      ["Bakery & Biscuits","बेकरी और बिस्किट",[],"🍪",["Bakery & Biscuits","Biscuits, Cookies & Bakery"]],
+      ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",[],"🥜",["Dry Fruits & Cereals","Dry Fruits & Nuts","Breakfast & Cereals"]]
     ]
   },
   {
     title:"Snacks & Drinks", hi:"स्नैक्स और ड्रिंक्स",
     tiles:[
-      ["Chips & Namkeen","चिप्स और नमकीन",[],"🥨",["Chips & Namkeen"]],
+      ["Chips & Namkeen","चिप्स और नमकीन",[],"🥨",["Chips & Namkeen","Snacks & Namkeen","Papad, Fryums & Baking"]],
       ["Sweets & Chocolates","मिठाई और चॉकलेट",[],"🍫",["Sweets & Chocolates"]],
       ["Drinks & Juices","ड्रिंक्स और जूस",[],"🧃",["Drinks & Juices"]],
-      ["Tea, Coffee & Milk Drinks","चाय, कॉफी और मिल्क ड्रिंक्स",[],"☕",["Tea, Coffee & Milk Drinks"]],
-      ["Instant Food","इंस्टेंट फूड",[],"🍜",["Instant Food"]],
-      ["Sauces & Spreads","सॉस और स्प्रेड्स",[],"🥫",["Sauces & Spreads"]],
+      ["Tea, Coffee & Milk Drinks","चाय, कॉफी और मिल्क ड्रिंक्स",[],"☕",["Tea, Coffee & Milk Drinks","Tea, Coffee & Drinks"]],
+      ["Instant Food","इंस्टेंट फूड",[],"🍜",["Instant Food","Instant & Ready-to-Cook"]],
+      ["Sauces & Spreads","सॉस और स्प्रेड्स",[],"🥫",["Sauces & Spreads","Sauces, Spreads & Pickles"]],
       ["Ice Cream","आइस क्रीम",[],"🍦",["Ice Cream"]]
     ]
   },
   {
     title:"Beauty & Personal Care", hi:"ब्यूटी और पर्सनल केयर",
     tiles:[
-      ["Bath & Body","बाथ और बॉडी",[],"🧼",["Bath & Body"]],
+      ["Bath & Body","बाथ और बॉडी",[],"🧼",["Bath & Body","Personal Care"]],
       ["Hair","हेयर केयर",[],"🧴",["Hair"]],
       ["Skin & Face","स्किन और फेस",[],"🧴",["Skin & Face"]],
       ["Feminine Hygiene","फेमिनिन हाइजीन",[],"🩷",["Feminine Hygiene"]],
@@ -576,8 +570,8 @@ const orderedCategorySections = [
   {
     title:"Household Essentials", hi:"घर की ज़रूरी चीज़ें",
     tiles:[
-      ["Home & Lifestyle","होम और लाइफस्टाइल",[],"🏠",["Home & Lifestyle"]],
-      ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",[],"🧹",["Cleaners & Repellents"]],
+      ["Home & Lifestyle","होम और लाइफस्टाइल",[],"🏠",["Home & Lifestyle","Home & Kitchen Essentials","Pooja & Daily Needs"]],
+      ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",[],"🧹",["Cleaners & Repellents","Home Cleaning"]],
       ["Electronics","इलेक्ट्रॉनिक्स",[],"🔌",["Electronics"]],
       ["Stationery & Games","स्टेशनरी और गेम्स",[],"📚",["Stationery & Games"]]
     ]
@@ -1018,11 +1012,11 @@ function renderProducts() {
 
           <div class="product-bottom">
             <span class="price-tag ${productOrderReady(p, defaultPack) ? "" : "price-pending"}" id="price-${p.id}">
-              ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : tr("अभी उपलब्ध नहीं", "Currently unavailable")}
+              ${productOrderReady(p, defaultPack) ? productPriceText(p, defaultPack) : ""}
             </span>
             ${productOrderReady(p, defaultPack)
               ? `<button class="add-btn" onclick="addToCart('${p.id}')">${tr("＋ Cart में जोड़ें", "＋ Add to Cart")}</button>`
-              : `<button class="add-btn unavailable-btn" type="button" disabled aria-disabled="true">${tr("अभी उपलब्ध नहीं", "Currently unavailable")}</button>`}
+              : `<button class="add-btn unavailable-btn" type="button" disabled aria-disabled="true" title="${tr("कीमत जोड़ने के बाद उपलब्ध होगा", "Available after price is entered")}">${tr("ADD", "ADD")}</button>`}
           </div>
         </div>
       </article>
@@ -1045,7 +1039,7 @@ function renderProducts() {
         }
         if (button && product) {
           const canBuy = productOrderReady(product, amount);
-          button.textContent = canBuy ? tr("＋ Cart में जोड़ें", "＋ Add to Cart") : tr("अभी उपलब्ध नहीं", "Currently unavailable");
+          button.textContent = canBuy ? tr("＋ Cart में जोड़ें", "＋ Add to Cart") : tr("ADD", "ADD");
           button.disabled = !canBuy;
           button.setAttribute("aria-disabled", String(!canBuy));
           button.classList.toggle("unavailable-btn", !canBuy);
@@ -1521,18 +1515,7 @@ if ($("#payWithUpi")) $("#payWithUpi").onclick = () => {
     $("#paymentProof")?.focus();
   } else { alert("QR सुविधा लोड नहीं हुई। कृपया UPI App बटन से भुगतान करें।"); }
   const open = $("#openUpiApp");
-  if (open) open.onclick = () => {
-    // Launch the app selected in the payment sheet with the same exact amount.
-    // Android Chrome supports package-targeted UPI intents; other platforms use the generic UPI URI.
-    const packageName = UPI_APP_PACKAGES[selectedUpiApp];
-    const isAndroid = /Android/i.test(navigator.userAgent);
-    if (isAndroid && packageName) {
-      const fallback = encodeURIComponent(uri);
-      window.location.href = `intent://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent("Indra MART")}&am=${encodeURIComponent(totals.grandTotal.toFixed(2))}&cu=INR&tn=${encodeURIComponent("Indra MART Order")}#Intent;scheme=upi;package=${packageName};S.browser_fallback_url=${fallback};end`;
-    } else {
-      window.location.href = uri;
-    }
-  };
+  if (open) open.onclick = () => { window.location.href = uri; };
 };
 
 $("#langToggle").onclick = () => {
@@ -1668,8 +1651,7 @@ if (paymentSheet) paymentSheet.addEventListener("click", event => {
 });
 document.querySelectorAll("[data-upi-app]").forEach(option => {
   option.addEventListener("click", () => {
-    const appName = option.getAttribute("data-upi-app") || "Google Pay";
-    selectedUpiApp = UPI_APP_PACKAGES[appName] ? appName : "Google Pay";
+    const appName = option.getAttribute("data-upi-app") || "UPI App";
     const radio = document.querySelector('input[name="payment"][value="UPI"]');
     if (radio) radio.checked = true;
     if ($("#selectedPaymentLabel")) $("#selectedPaymentLabel").textContent = appName + " UPI";
