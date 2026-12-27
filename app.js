@@ -67,20 +67,8 @@ function cleanDescription(value) {
 // Reject catalogue stock photos that were reused across unrelated branded SKUs.
 // Keep uploaded/admin images and verified matching product images.
 function resolveProductImage(name, dbImage, localImage, packSize = "") {
-  const url = String(dbImage || localImage || "").trim();
-  if (!url) return "";
-  const productName = String(name || "");
-  const pack = String(packSize || "").toLowerCase().replace(/\s+/g, "");
-  // This catalog image is visibly the 10 kg Aashirvaad pack; never reuse it for 1/2/5 kg SKUs.
-  if (/bbassets\.com/i.test(url) && /aashirvaad.*shudh.*chakki/i.test(productName)) {
-    if (!/(^|[^0-9])10kg([^0-9]|$)/i.test(pack)) return "";
-    return url;
-  }
-  // Do not use marketplace CDN photos as if they were verified product images.
-  if (/bbassets\.com/i.test(url)) return "";
-  // Generic stock photos are not reliable for branded/packaged SKUs.
-  if (pack && /(unsplash\.com|loremflickr\.com)/i.test(url)) return "";
-  return url;
+  // Owner requested a photo-free catalogue until verified product photos are added.
+  return "";
 }
 
 function validPrice(value) {
@@ -307,7 +295,7 @@ async function loadProducts() {
       descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
       brand: p.brand || local.brand || "",
       packSize: p.pack_size || local.packSize || "",
-      productDetails: cleanDescription(p.description || local.productDetails || "")
+      productDetails: ""
     };
   });
 
@@ -351,7 +339,7 @@ async function loadProducts() {
       if (!firstPageRendered && rows.length) {
         products = mapDbRows(rows).map(p => {
           const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
-          return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
+          return defaults ? { ...p, ...defaults, image: "" } : p;
         });
         buildCategoryTiles();
         renderCategorySidebar();
@@ -413,7 +401,7 @@ async function loadProducts() {
   // Apply the owner's special weight and image defaults to fruit/vegetable items.
   products = products.map(p => {
     const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
-    return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
+    return defaults ? { ...p, ...defaults, image: "" } : p;
   });
   buildCategoryTiles();
   renderCategorySidebar();
