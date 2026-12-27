@@ -1044,3 +1044,11 @@ main{width:100%;max-width:none;margin:0;padding:0}.store-notice{margin:12px 16px
 @media(min-width:700px){body{padding-bottom:0}.header{grid-template-columns:minmax(250px,auto) minmax(280px,1fr) auto;grid-template-areas:"location search actions";align-items:center;padding:12px 4vw}.delivery-location b{font-size:20px}.mobile-category-nav{position:static;height:58px;justify-content:flex-start;gap:32px;padding:0 4vw;box-shadow:none;border-bottom:1px solid #eee}.quick-category{flex-direction:row;gap:8px;font-size:13px;min-width:auto;padding:10px 14px}.jm-nav-icon{font-size:19px}.category-wrap{padding:24px 4vw}.category-display-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}.category-display-image{max-width:150px}.category-photo-tile b{font-size:13px}.products-section{padding:24px 4vw}.category-product-layout{grid-template-columns:180px minmax(0,1fr);gap:20px}.product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.product-image{aspect-ratio:1/1}.product-info h3{font-size:14px}.product-info{padding:10px 12px 12px}.category-sidebar{top:120px}.category-side-item{font-size:12px}.category-side-photo{width:58px;height:52px}}
 @media(max-width:380px){.category-display-grid{gap:13px 7px}.category-photo-tile b{font-size:11px}.category-product-layout{grid-template-columns:88px minmax(0,1fr)}.category-side-item{font-size:10px}.product-grid{gap:7px}.product-info{padding:7px}.product-info h3{font-size:12px}}
 
+
+
+/* Indra MART mobile navigation: keep the single top navigation only. */
+@media(max-width:699px){
+  body{padding-bottom:0!important}
+  .mobile-category-nav{position:sticky!important;top:0!important;bottom:auto!important;left:auto!important;right:auto!important;height:58px!important;z-index:25!important;display:flex!important;box-shadow:0 1px 5px rgba(0,0,0,.06)!important;border-top:0!important;border-bottom:1px solid #e7e7e7!important;padding:5px 3px!important;background:#fff!important}
+  .mobile-bottom-nav{display:none!important}
+}

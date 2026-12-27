@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261220-full-catalog-home-2">
+<link rel="stylesheet" href="style.css?v=20261227-single-nav-category-sequence-1">
 </head>
 
 <body>
@@ -302,7 +302,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261223-category-photo-sync-1"></script>
+<script src="app.js?v=20261227-single-nav-category-sequence-1"></script>
 <script>
 /* INDRA MART app install prompt + service worker */
 (() => {
@@ -348,34 +348,7 @@
 })();
 </script>
 
-<nav class="mobile-bottom-nav" aria-label="Main navigation">
-  <button type="button" class="bottom-nav-item active" data-action="home"><span>⌂</span><small>Home</small></button>
-  <button type="button" class="bottom-nav-item" data-action="orders"><span>▢</span><small>My Orders</small></button>
-  <button type="button" class="bottom-nav-item" data-action="categories"><span>⊞</span><small>Categories</small></button>
-  <button type="button" class="bottom-nav-item" data-action="account"><span>♙</span><small>Account</small></button>
-  <button type="button" class="bottom-nav-item" data-action="cart"><span>🛒</span><small>Cart</small></button>
-</nav>
-<script>
-(() => {
-  const setActive = action => document.querySelectorAll('.bottom-nav-item').forEach(x => x.classList.toggle('active', x.dataset.action === action));
-  const closeOverlays = () => {
-    document.getElementById('cartDrawer')?.classList.remove('open');
-    document.getElementById('drawerBackdrop')?.classList.remove('open');
-    const tracking = document.getElementById('trackingBackdrop'); if (tracking) tracking.hidden = true;
-  };
-  document.querySelectorAll('.mobile-category-nav [data-target]').forEach(btn => btn.addEventListener('click', () => { closeOverlays(); document.getElementById(btn.dataset.target)?.scrollIntoView({behavior:'smooth'}); setActive('categories'); }));
-  document.querySelectorAll('.mobile-bottom-nav [data-action]').forEach(btn => btn.addEventListener('click', () => {
-    const action = btn.dataset.action;
-    if (action === 'home') { closeOverlays(); window.scrollTo({top:0,behavior:'smooth'}); }
-    if (action === 'orders') { closeOverlays(); document.getElementById('myOrdersOpen')?.click(); }
-    if (action === 'categories') { closeOverlays(); document.getElementById('categories')?.scrollIntoView({behavior:'smooth'}); }
-    if (action === 'account') { closeOverlays(); document.getElementById('accountOpen')?.click(); }
-    if (action === 'cart') { closeOverlays(); document.getElementById('cartOpen')?.click(); }
-    setActive(action);
-  }));
-  window.addEventListener('scroll', () => { if (window.scrollY < 80 && !document.getElementById('cartDrawer')?.classList.contains('open')) setActive('home'); }, {passive:true});
-})();
-</script>
+
 
   <div class="payment-sheet-backdrop" id="paymentSheetBackdrop" hidden>
     <section class="payment-sheet" role="dialog" aria-modal="true" aria-labelledby="paymentSheetTitle">

@@ -67,8 +67,20 @@ function cleanDescription(value) {
 // Reject catalogue stock photos that were reused across unrelated branded SKUs.
 // Keep uploaded/admin images and verified matching product images.
 function resolveProductImage(name, dbImage, localImage, packSize = "") {
-  // Owner requested a photo-free catalogue until verified product photos are added.
-  return "";
+  const url = String(dbImage || localImage || "").trim();
+  if (!url) return "";
+  const productName = String(name || "");
+  const pack = String(packSize || "").toLowerCase().replace(/\s+/g, "");
+  // This catalog image is visibly the 10 kg Aashirvaad pack; never reuse it for 1/2/5 kg SKUs.
+  if (/bbassets\.com/i.test(url) && /aashirvaad.*shudh.*chakki/i.test(productName)) {
+    if (!/(^|[^0-9])10kg([^0-9]|$)/i.test(pack)) return "";
+    return url;
+  }
+  // Do not use marketplace CDN photos as if they were verified product images.
+  if (/bbassets\.com/i.test(url)) return "";
+  // Generic stock photos are not reliable for branded/packaged SKUs.
+  if (pack && /(unsplash\.com|loremflickr\.com)/i.test(url)) return "";
+  return url;
 }
 
 function validPrice(value) {
@@ -295,7 +307,7 @@ async function loadProducts() {
       descriptionEn: cleanDescription(p.description_en || local.descriptionEn || ""),
       brand: p.brand || local.brand || "",
       packSize: p.pack_size || local.packSize || "",
-      productDetails: ""
+      productDetails: cleanDescription(p.description || local.productDetails || "")
     };
   });
 
@@ -339,7 +351,7 @@ async function loadProducts() {
       if (!firstPageRendered && rows.length) {
         products = mapDbRows(rows).map(p => {
           const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
-          return defaults ? { ...p, ...defaults, image: "" } : p;
+          return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
         });
         buildCategoryTiles();
         renderCategorySidebar();
@@ -401,7 +413,7 @@ async function loadProducts() {
   // Apply the owner's special weight and image defaults to fruit/vegetable items.
   products = products.map(p => {
     const defaults = produceUnitDefaults(p.name, p.nameHi, p.originalCategory || p.category);
-    return defaults ? { ...p, ...defaults, image: "" } : p;
+    return defaults ? { ...p, ...defaults, image: p.image || defaults.fallbackImage } : p;
   });
   buildCategoryTiles();
   renderCategorySidebar();
@@ -522,46 +534,29 @@ function categoryLabel(cat) {
 let displayCategorySections = [];
 const orderedCategorySections = [
   {
-    title:"Grocery & Kitchen", hi:"किराना और किचन",
+    title:"Fresh", hi:"ताज़ा सामान",
     tiles:[
-      ["Fruits & Vegetables","फल और सब्ज़ियाँ",[],"🥗",["Fruits (फल)","Vegetables (सब्ज़ियाँ)","Fruits","Vegetables"]],
-      ["Atta, Rice & Dal","आटा, चावल और दाल",[],"🌾",["Atta, Rice & Dal","Staples & Flour","Rice & Rice Products","Pulses & Beans"]],
-      ["Oil, Ghee & Masala","तेल, घी और मसाले",[],"🫙",["Oil, Ghee & Masala","Oil & Masala","Oil, Ghee & Vanaspati","Sugar, Salt & Sweeteners","Spices & Masala"]],
-      ["Dairy","डेयरी",[],"🥛",["Dairy","Dairy & Bread","Dairy & Bakery","Dairy & Chilled"]],
-      ["Bakery & Biscuits","बेकरी और बिस्किट",[],"🍪",["Bakery & Biscuits","Biscuits, Cookies & Bakery"]],
-      ["Dry Fruits & Cereals","ड्राई फ्रूट्स और सीरियल्स",[],"🥜",["Dry Fruits & Cereals","Dry Fruits & Nuts","Breakfast & Cereals"]]
+      ["Fresh Vegetables","ताज़ी सब्ज़ियाँ",[],"🥦",["Fresh Vegetables","Vegetables (सब्ज़ियाँ)","Vegetables"]],
+      ["Fresh Fruits","ताज़े फल",[],"🍎",["Fresh Fruits","Fruits (फल)","Fruits"]],
+      ["Cakes, Rusk & More","केक, रस्क और अन्य",[],"🍰",["Cakes, Rusk & More"]],
+      ["Batter & Chutney","बैटर और चटनी",[],"🥣",["Batter & Chutney"]],
+      ["Breads & Chapatis","ब्रेड और चपाती",[],"🍞",["Breads & Chapatis"]],
+      ["Milk & Milk Products","दूध और दूध से बने उत्पाद",[],"🥛",["Milk & Milk Products"]],
+      ["Cheese, Paneer & Tofu","चीज़, पनीर और टोफू",[],"🧀",["Cheese, Paneer & Tofu"]],
+      ["Ice Cream & Frozen","आइसक्रीम और फ्रोजन",[],"🍦",["Ice Cream & Frozen"]]
     ]
   },
   {
-    title:"Snacks & Drinks", hi:"स्नैक्स और ड्रिंक्स",
+    title:"Biscuits, Drinks & Packaged Foods", hi:"बिस्किट, ड्रिंक्स और पैकेज्ड फूड",
     tiles:[
-      ["Chips & Namkeen","चिप्स और नमकीन",[],"🥨",["Chips & Namkeen","Snacks & Namkeen","Papad, Fryums & Baking"]],
-      ["Sweets & Chocolates","मिठाई और चॉकलेट",[],"🍫",["Sweets & Chocolates"]],
+      ["Chips & Namkeens","चिप्स और नमकीन",[],"🥨",["Chips & Namkeens"]],
+      ["Biscuits & Cookies","बिस्किट और कुकीज़",[],"🍪",["Biscuits & Cookies"]],
+      ["Chocolates & Candies","चॉकलेट और कैंडी",[],"🍫",["Chocolates & Candies"]],
+      ["Indian Sweets","भारतीय मिठाइयाँ",[],"🍬",["Indian Sweets"]],
       ["Drinks & Juices","ड्रिंक्स और जूस",[],"🧃",["Drinks & Juices"]],
-      ["Tea, Coffee & Milk Drinks","चाय, कॉफी और मिल्क ड्रिंक्स",[],"☕",["Tea, Coffee & Milk Drinks","Tea, Coffee & Drinks"]],
-      ["Instant Food","इंस्टेंट फूड",[],"🍜",["Instant Food","Instant & Ready-to-Cook"]],
-      ["Sauces & Spreads","सॉस और स्प्रेड्स",[],"🥫",["Sauces & Spreads","Sauces, Spreads & Pickles"]],
-      ["Ice Cream","आइस क्रीम",[],"🍦",["Ice Cream"]]
-    ]
-  },
-  {
-    title:"Beauty & Personal Care", hi:"ब्यूटी और पर्सनल केयर",
-    tiles:[
-      ["Bath & Body","बाथ और बॉडी",[],"🧼",["Bath & Body","Personal Care"]],
-      ["Hair","हेयर केयर",[],"🧴",["Hair"]],
-      ["Skin & Face","स्किन और फेस",[],"🧴",["Skin & Face"]],
-      ["Feminine Hygiene","फेमिनिन हाइजीन",[],"🩷",["Feminine Hygiene"]],
-      ["Baby Care","बेबी केयर",[],"🍼",["Baby Care"]],
-      ["Sexual Wellness","सेक्सुअल वेलनेस",[],"💜",["Sexual Wellness"]]
-    ]
-  },
-  {
-    title:"Household Essentials", hi:"घर की ज़रूरी चीज़ें",
-    tiles:[
-      ["Home & Lifestyle","होम और लाइफस्टाइल",[],"🏠",["Home & Lifestyle","Home & Kitchen Essentials","Pooja & Daily Needs"]],
-      ["Cleaners & Repellents","क्लीनर्स और रिपेलेंट्स",[],"🧹",["Cleaners & Repellents","Home Cleaning"]],
-      ["Electronics","इलेक्ट्रॉनिक्स",[],"🔌",["Electronics"]],
-      ["Stationery & Games","स्टेशनरी और गेम्स",[],"📚",["Stationery & Games"]]
+      ["Breakfast Cereals","ब्रेकफास्ट सीरियल्स",[],"🥣",["Breakfast Cereals"]],
+      ["Noodles, Pasta & Vermicelli","नूडल्स, पास्ता और सेवई",[],"🍜",["Noodles, Pasta & Vermicelli"]],
+      ["Ready To Cook & Eat","रेडी टू कुक और ईट",[],"🍲",["Ready To Cook & Eat"]]
     ]
   }
 ];
@@ -595,7 +590,7 @@ function tileMatchesProduct(tile, product) {
     .filter(Boolean);
   return candidates.some(category => allowed.includes(category));
 }
-const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
+const DISPLAY_CATEGORY_PHOTOS = {"Fresh Vegetables":"./vegetables-shared.jpg", "Fresh Fruits":"./fruits-shared.jpg", "Cakes, Rusk & More":"./bakery-biscuits.webp", "Batter & Chutney":"./dairy.webp", "Breads & Chapatis":"./bakery-biscuits.webp", "Milk & Milk Products":"./dairy.webp", "Cheese, Paneer & Tofu":"./dairy.webp", "Ice Cream & Frozen":"./ice-cream.webp", "Chips & Namkeens":"./chips-namkeen.webp", "Biscuits & Cookies":"./bakery-biscuits.webp", "Chocolates & Candies":"./sweets-chocolates.webp", "Indian Sweets":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Breakfast Cereals":"./dry-fruits-cereals.webp", "Noodles, Pasta & Vermicelli":"./instant-food.webp", "Ready To Cook & Eat":"./instant-food.webp", "Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
 function displayTileImage(tile) {
   const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const remotePhoto = remoteCategoryPhotos.get(normalize(tile[0]));
