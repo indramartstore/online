@@ -5,6 +5,3 @@ Is update me customer website ka visual layout JioMart Gandhidham ke diye gaye m
 Indra MART branding aur existing app.js, Supabase integration, cart, checkout, UPI/manual payment verification, order tracking aur Admin Panel files ko preserve kiya gaya hai.
 
 Install: dono ZIP parts extract karke ek hi folder me merge karein; phir extracted project files ko GitHub repository root me upload/replace karein. ZIP files ko directly repository me upload na karein.
-
-
-CATALOGUE UPDATE: 367 listed pack-size products are included in products.js and matching database import SQL. Names, brand fields, pack sizes and bilingual descriptions are populated. Product image_url/image and price/MRP are intentionally NULL/blank. Product cards show a neutral photo placeholder until owner uploads a verified photo.

@@ -1,0 +1,31 @@
+INDRA MART WEBSITE UPDATE
+
+1. Mobile ke neeche ka duplicate floating Home / My Orders / Categories / Account / Cart navigation hata diya gaya hai.
+2. Existing single mobile navigation ko header ke neeche normal top navigation mein rakha gaya hai.
+3. Category page ko screenshot ke exact order mein 2 sections mein arrange kiya gaya hai:
+   Fresh:
+   1 Fresh Vegetables
+   2 Fresh Fruits
+   3 Cakes, Rusk & More
+   4 Batter & Chutney
+   5 Breads & Chapatis
+   6 Milk & Milk Products
+   7 Cheese, Paneer & Tofu
+   8 Ice Cream & Frozen
+
+   Biscuits, Drinks & Packaged Foods:
+   9 Chips & Namkeens
+   10 Biscuits & Cookies
+   11 Chocolates & Candies
+   12 Indian Sweets
+   13 Drinks & Juices
+   14 Breakfast Cereals
+   15 Noodles, Pasta & Vermicelli
+   16 Ready To Cook & Eat
+4. Existing Indra MART logo, product loading, cart, checkout, orders, account and admin integrations are retained.
+5. Price, MRP and product photos are not added to product records by this update.
+
+UPLOAD:
+Extract this ZIP and upload/replace the files in the existing GitHub Pages repository root.
+Do not upload the ZIP file itself as the website source.
+After GitHub Pages deploys, hard-refresh the website / clear browser cache.
