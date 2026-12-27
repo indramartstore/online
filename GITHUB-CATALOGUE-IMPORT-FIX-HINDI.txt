@@ -1,0 +1,20 @@
+INDRA MART — CATALOGUE IMPORT FIX
+
+Is update mein Admin Panel ke Products section mein "Import Website Catalogue" button add kiya gaya hai.
+
+Kya karein:
+1. ZIP ko extract karein.
+2. Is ZIP ke andar ki saari files aur folders (index.html, app.js, products.js, admin.html, admin.js, images, config.js, etc.) GitHub repository ke MAIN ROOT mein upload/replace karein.
+   IMPORTANT: Files ko kisi extra online-main/ folder ke andar mat rakhein. index.html repository root mein hona chahiye.
+3. GitHub Pages deploy hone ke baad website ke /admin.html par jaakar Admin login karein.
+4. Products section mein "Import Website Catalogue" dabayein aur confirmation dein.
+5. Import complete hone ke baad Admin Panel reload karein. Products list mein catalogue items dikhne chahiye.
+
+Safety:
+- Import button existing same product name + pack size + category ko skip karta hai, isliye retry kar sakte hain.
+- Price aur MRP NULL/blank hi insert honge.
+- Existing orders, customers, profiles, store settings aur charges ko modify/delete nahi kiya jata.
+- Stock 0 hi rahega; stock set karne ke baad customer purchase kar sakega.
+- Product image links source catalogue ke category-level images ko point karte hain; har SKU ki unique pack photo is import se create nahi hoti.
+
+Agar Admin Panel mein permission/RLS error aaye, error text share karein. Database policy ko bina inspect kiye disable na karein.

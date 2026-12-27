@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="admin.js?v=20261220-stock-purchase-control-1"></script>
+  <script defer src="products.js?v=20261227-catalogue-import-1"></script>
+  <script defer src="admin.js?v=20261227-catalogue-import-1"></script>
 </head>
 <body>
   <main class="wrap">
@@ -46,6 +47,13 @@
       </section>
       <nav class="tabs"><button class="tab active" data-tab="products">Products / Rates</button><button class="tab" data-tab="orders">Orders</button></nav>
       <section id="productsTab" class="panel">
+        <div class="panel" style="margin:12px 0;padding:14px;border:1px solid #d8e5d9">
+          <h3 style="margin-top:0">Website Catalogue Import</h3>
+          <p class="hint">GitHub पर मौजूद products.js से सभी catalogue items Admin / Supabase में जोड़ें। खाली Price और MRP खाली ही रहेंगे। पहले से मौजूद समान नाम + pack size वाले items दोबारा add नहीं होंगे।</p>
+          <p id="catalogImportCount" class="hint">Catalogue check हो रहा है...</p>
+          <button type="button" id="importCatalogueBtn">Import Website Catalogue</button>
+          <p id="catalogImportMsg" class="msg" role="status" aria-live="polite"></p>
+        </div>
         <div class="toolbar"><input id="search" placeholder="Product search..."><select id="categoryFilter"><option value="">All categories</option></select></div>
         <p class="hint">हर फल/सब्जी का rate अलग-अलग सेट करें। वजन वाले सामान के लिए ₹/KG rate डालें; ग्राहक minimum pack से order कर सकेगा।</p>
         <form id="newProductForm" class="panel" style="margin:12px 0;display:grid;gap:10px">

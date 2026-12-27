@@ -283,6 +283,111 @@
     }
   });
 
+  // IMPORT THE EXACT WEBSITE CATALOGUE INTO SUPABASE.
+  // Safe to retry: existing name + pack-size + category combinations are skipped.
+  const importCatalogueBtn = $("importCatalogueBtn");
+  const importCatalogueMsg = $("catalogImportMsg");
+  const sourceCatalogue = Array.isArray(window.INDRA_PRODUCTS) ? window.INDRA_PRODUCTS : [];
+  if ($("catalogImportCount")) {
+    $("catalogImportCount").textContent = sourceCatalogue.length
+      ? `${sourceCatalogue.length} catalogue listings ready. Prices/MRP are intentionally blank.`
+      : "products.js catalogue नहीं मिली। GitHub root में products.js जाँचें।";
+  }
+
+  function catalogueBaseGrams(packSize, unit) {
+    const value = String(packSize || "").toLowerCase().replace(/,/g, "");
+    const match = value.match(/([0-9]+(?:\.[0-9]+)?)\s*(kg|g|gm|gram|grams|l|ml)?/i);
+    if (!match) return unit === "PC" ? 1 : null;
+    const amount = Number(match[1]);
+    const suffix = (match[2] || "").toLowerCase();
+    if (["kg", "l"].includes(suffix)) return amount * 1000;
+    if (["ml"].includes(suffix)) return amount;
+    if (["g", "gm", "gram", "grams"].includes(suffix)) return amount;
+    return unit === "PC" ? 1 : amount;
+  }
+
+  if (importCatalogueBtn) importCatalogueBtn.addEventListener("click", async () => {
+    if (!db || !user) {
+      importCatalogueMsg.textContent = "पहले Admin login करें और Supabase connection जाँचें।";
+      return;
+    }
+    if (!sourceCatalogue.length) {
+      importCatalogueMsg.textContent = "products.js में कोई catalogue item नहीं मिला।";
+      return;
+    }
+    const confirmed = window.confirm(`${sourceCatalogue.length} catalogue listings Supabase में import करने हैं? Existing matching products skip होंगे; Price/MRP blank रहेंगे।`);
+    if (!confirmed) return;
+
+    importCatalogueBtn.disabled = true;
+    importCatalogueBtn.textContent = "Importing...";
+    importCatalogueMsg.textContent = "Existing catalogue check हो रही है...";
+    let inserted = 0;
+    let skipped = 0;
+    try {
+      const existing = [];
+      let from = 0;
+      const pageSize = 500;
+      while (true) {
+        const { data, error } = await db.from("products")
+          .select("name_en, pack_size, category")
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const page = data || [];
+        existing.push(...page);
+        if (page.length < pageSize) break;
+        from += pageSize;
+      }
+      const keyOf = (name, pack, category) => [name, pack, category]
+        .map(v => String(v || "").trim().toLowerCase().replace(/\s+/g, " "))
+        .join("|#|");
+      const seen = new Set(existing.map(p => keyOf(p.name_en, p.pack_size, p.category)));
+      const rows = [];
+      for (const item of sourceCatalogue) {
+        const name = String(item.name || item.nameEn || "").trim();
+        const category = String(item.category || "Other").trim();
+        const pack = String(item.packSize || item.pack_size || "").trim() || null;
+        if (!name) { skipped++; continue; }
+        const uniqueKey = keyOf(name, pack, category);
+        if (seen.has(uniqueKey)) { skipped++; continue; }
+        seen.add(uniqueKey);
+        const unit = String(item.unit || "PC").toUpperCase();
+        const imagePath = String(item.image || "").trim();
+        rows.push({
+          name_en: name,
+          name_hi: String(item.nameHi || name).trim(),
+          category,
+          brand: item.brand || null,
+          pack_size: pack,
+          unit,
+          selling_type: item.sellingType === "weight" ? "weight" : "piece",
+          base_unit_grams: catalogueBaseGrams(pack, unit),
+          description: item.description || item.descriptionEn || item.productDetails || "",
+          description_en: item.descriptionEn || item.productDetails || item.description || "",
+          image_url: imagePath ? new URL(imagePath, window.location.href).href : null,
+          price: null,
+          mrp: null,
+          stock: 0,
+          is_active: true
+        });
+      }
+      for (let i = 0; i < rows.length; i += 100) {
+        const batch = rows.slice(i, i + 100);
+        const { error } = await db.from("products").insert(batch);
+        if (error) throw new Error(`Batch ${Math.floor(i / 100) + 1}: ${error.message}`);
+        inserted += batch.length;
+        importCatalogueMsg.textContent = `${inserted}/${rows.length} products imported...`;
+      }
+      importCatalogueMsg.textContent = `पूरा हुआ: ${inserted} नए products add हुए, ${skipped} पहले से मौजूद/skip हुए। Price और MRP blank रखे गए हैं।`;
+      await loadProducts();
+    } catch (err) {
+      importCatalogueMsg.textContent = `Import रुका: ${err.message}. दोबारा चलाने पर पहले से add हुए matching items skip होंगे।`;
+      await loadProducts();
+    } finally {
+      importCatalogueBtn.disabled = false;
+      importCatalogueBtn.textContent = "Import Website Catalogue";
+    }
+  });
+
   // LOAD ALL ACTIVE PRODUCTS IN PAGES.
   // Supabase commonly caps a single response at 1,000 rows; without range()
   // the Admin could show only the first page and hide newer catalogue items.
