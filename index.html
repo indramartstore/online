@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=20261227-single-nav-category-sequence-1">
+<link rel="stylesheet" href="style.css?v=20261228-jiomart-full-storefront-2">
 </head>
 
 <body>
@@ -94,12 +94,19 @@
   </div>
 </header>
 
-<nav class="mobile-category-nav" aria-label="Main navigation">
-  <button type="button" class="quick-category active" data-target="categories"><span class="jm-nav-icon">⌂</span><span>Home</span></button>
-  <button type="button" class="quick-category" data-target="categories"><span class="jm-nav-icon">▦</span><span>Categories</span></button>
-  <button type="button" class="quick-category" data-target="products"><span class="jm-nav-icon">↻</span><span>Buy Again</span></button>
-  <button type="button" class="quick-category" data-target="categories"><span class="jm-nav-icon">％</span><span>Offers</span></button>
-  <button type="button" class="quick-category" data-target="about"><span class="jm-nav-icon">●</span><span>Account</span></button>
+<nav class="jm-desktop-nav" aria-label="Main shopping navigation">
+  <a class="active" href="#homeFeed">Home</a>
+  <a href="#categories">Shop by Category</a>
+  <a href="#buyAgainPanel">Buy Again</a>
+  <a href="#homeFeed">Offers & Deals</a>
+  <button type="button" id="desktopOrdersOpen">My Orders</button>
+</nav>
+
+<nav class="mobile-category-nav" aria-label="Shop shortcuts">
+  <button type="button" class="quick-category active" data-target="homeFeed"><span class="jm-nav-icon">⌂</span><span>Low Price</span></button>
+  <button type="button" class="quick-category" data-target="homeFeed"><span class="jm-nav-icon">▦</span><span>Groceries</span></button>
+  <button type="button" class="quick-category" data-target="homeFeed"><span class="jm-nav-icon">％</span><span>Coupons</span></button>
+  <button type="button" class="quick-category" data-target="homeFeed"><span class="jm-nav-icon">✿</span><span>Beauty</span></button>
 </nav>
 
 <section class="hero" id="welcomeBanner">
@@ -131,18 +138,32 @@
 </section>
 
 <main>
+  <section id="homeFeed" class="home-feed" aria-label="Top picks for you"></section>
   <section id="storeNotice" class="store-notice" role="status" aria-live="polite" hidden>
     <strong data-hi="🔒 Indra Mart अभी बंद है" data-en="🔒 Indra Mart is currently closed">🔒 Indra Mart is currently closed</strong>
     <p data-hi="कृपया सुबह 6:00 बजे फिर से ऑर्डर करें। हम रोज़ सुबह 6:00 बजे से रात 1:00 बजे तक ऑर्डर लेते हैं। ❤️" data-en="Please come back at 6:00 AM. We accept orders daily from 6:00 AM to 1:00 AM. ❤️">Please come back at 6:00 AM. We accept orders daily from 6:00 AM to 1:00 AM. ❤️</p>
   </section>
-  <section id="categories" class="category-wrap">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow" data-hi="आपकी पसंदीदा कैटेगरी" data-en="SHOP BY CATEGORY">SHOP BY CATEGORY</span>
-        <h2 data-hi="Bestsellers" data-en="Bestsellers">Bestsellers</h2>
-      </div>
+  <section id="categories" class="category-wrap jm-shopping-tools">
+    <div class="section-heading jm-tools-heading">
+      <div><span class="eyebrow" data-hi="अपनी खरीदारी शुरू करें" data-en="START SHOPPING">START SHOPPING</span><h2 data-hi="Shop by Category" data-en="Shop by Category">Shop by Category</h2></div>
+      <span class="result-count">Gandhidham & Adipur</span>
     </div>
-    <div class="category-grid" id="categoryGrid"></div>
+    <div class="jm-home-tools">
+      <section class="jm-tool-panel jm-category-panel" aria-label="All shopping categories">
+        <div class="jm-tool-title"><h3>Shop by Category</h3><span>All categories</span></div>
+        <div class="category-grid" id="categoryGrid"></div>
+      </section>
+      <section class="jm-tool-panel jm-buyagain-panel" id="buyAgainPanel" aria-label="Buy again">
+        <div class="jm-tool-title"><h3>Buy Again</h3><span>Quick reorder</span></div>
+        <div id="buyAgainContent"><div class="jm-panel-empty"><span>↻</span><b>Your past purchases will appear here</b><small>After your first order, reorder your favourites in one tap.</small></div></div>
+        <button class="jm-panel-link" type="button" id="buyAgainOrders">View order history →</button>
+      </section>
+      <section class="jm-tool-panel jm-cart-panel" aria-label="Your shopping cart">
+        <div class="jm-tool-title"><h3>My Cart</h3><span id="jmCartItemCount">0 items</span></div>
+        <div id="jmCartPreview"><div class="jm-panel-empty"><span>🛒</span><b>Your cart is empty</b><small>Add products and they will appear here.</small></div></div>
+        <div class="jm-cart-preview-bottom"><div><small>Cart total</small><strong id="jmCartPreviewTotal">₹0</strong></div><button type="button" id="jmOpenCart">View Cart →</button></div>
+      </section>
+    </div>
   </section>
 
   <section class="products-section" id="products">
@@ -302,7 +323,7 @@
 <!-- Product catalog and storefront logic -->
 <script src="products.js"></script>
 <script src="mrp-prices.js?v=20261209-mrp-only"></script>
-<script src="app.js?v=20261227-single-nav-category-sequence-1"></script>
+<script src="app.js?v=20261228-jiomart-full-storefront-2"></script>
 <script>
 /* INDRA MART app install prompt + service worker */
 (() => {
@@ -348,7 +369,42 @@
 })();
 </script>
 
-
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+  <button type="button" class="bottom-nav-item active" data-action="home"><span>⌂</span><small>Home</small></button>
+  <button type="button" class="bottom-nav-item" data-action="categories"><span>▦</span><small>Categories</small></button>
+  <button type="button" class="bottom-nav-item" data-action="buyagain"><span>↻</span><small>Buy Again</small></button>
+  <button type="button" class="bottom-nav-item" data-action="offers"><span>％</span><small>Offers</small></button>
+  <button type="button" class="bottom-nav-item" data-action="account"><span>♙</span><small>Account</small></button>
+</nav>
+<script>
+(() => {
+  const setActive = action => document.querySelectorAll('.bottom-nav-item').forEach(x => x.classList.toggle('active', x.dataset.action === action));
+  const closeOverlays = () => {
+    document.getElementById('cartDrawer')?.classList.remove('open');
+    document.getElementById('drawerBackdrop')?.classList.remove('open');
+    const tracking = document.getElementById('trackingBackdrop'); if (tracking) tracking.hidden = true;
+  };
+  document.getElementById('desktopOrdersOpen')?.addEventListener('click', () => document.getElementById('myOrdersOpen')?.click());
+  document.getElementById('buyAgainOrders')?.addEventListener('click', () => document.getElementById('myOrdersOpen')?.click());
+  document.getElementById('jmOpenCart')?.addEventListener('click', () => document.getElementById('cartOpen')?.click());
+  document.querySelectorAll('.jm-desktop-nav a[href="#buyAgainPanel"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('buyAgainPanel')?.scrollIntoView({behavior:'smooth',block:'center'}); }));
+  document.querySelectorAll('.jm-desktop-nav a[href="#homeFeed"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('homeFeed')?.scrollIntoView({behavior:'smooth'}); }));
+  document.querySelectorAll('.jm-desktop-nav a[href="#categories"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('categories')?.scrollIntoView({behavior:'smooth'}); }));
+  document.querySelectorAll('.mobile-category-nav [data-target]').forEach(btn => btn.addEventListener('click', () => { closeOverlays(); document.getElementById(btn.dataset.target)?.scrollIntoView({behavior:'smooth'}); setActive('categories'); }));
+  document.querySelectorAll('.mobile-bottom-nav [data-action]').forEach(btn => btn.addEventListener('click', () => {
+    const action = btn.dataset.action;
+    if (action === 'home') { closeOverlays(); window.scrollTo({top:0,behavior:'smooth'}); }
+    if (action === 'orders') { closeOverlays(); document.getElementById('myOrdersOpen')?.click(); }
+    if (action === 'categories') { closeOverlays(); document.getElementById('categories')?.scrollIntoView({behavior:'smooth'}); }
+    if (action === 'buyagain') { closeOverlays(); document.getElementById('buyAgainPanel')?.scrollIntoView({behavior:'smooth',block:'center'}); }
+    if (action === 'offers') { closeOverlays(); document.getElementById('homeFeed')?.scrollIntoView({behavior:'smooth'}); }
+    if (action === 'account') { closeOverlays(); document.getElementById('accountOpen')?.click(); }
+    if (action === 'cart') { closeOverlays(); document.getElementById('cartOpen')?.click(); }
+    setActive(action);
+  }));
+  window.addEventListener('scroll', () => { if (window.scrollY < 80 && !document.getElementById('cartDrawer')?.classList.contains('open')) setActive('home'); }, {passive:true});
+})();
+</script>
 
   <div class="payment-sheet-backdrop" id="paymentSheetBackdrop" hidden>
     <section class="payment-sheet" role="dialog" aria-modal="true" aria-labelledby="paymentSheetTitle">

@@ -1,0 +1,24 @@
+INDRA MART — JIOMART-INSPIRED FULL STOREFRONT UPDATE
+
+Files in this package:
+- index.html + style.css (Part 1)
+- app.js (Part 2)
+
+Install:
+1. Extract Part 1 and Part 2. Keep index.html, style.css and app.js together in the website root folder.
+2. Replace only these three existing files in your current website repository.
+3. Keep your existing config.js, products.js, mrp-prices.js, manifest.json, service-worker.js, policies, product/category images and Supabase setup. Do not delete them.
+4. Commit/publish the website, then hard-refresh the browser.
+
+What this update changes:
+- Adds JioMart-inspired shopping navigation and a 3-column desktop shopping area: categories, Buy Again, and My Cart.
+- Adds a cart preview that updates when items are added or quantities change.
+- Adds Buy Again from products in the customer's locally saved order history.
+- Keeps Indra MART branding and the existing product, price, cart, UPI checkout, order tracking and Supabase order-save logic.
+- Keeps the layout responsive for mobile.
+
+Important:
+- The existing products.js and category data are not included in these ZIPs; keep your current live catalogue files.
+- Buy Again uses order items saved in the customer's browser and matching product IDs/names from the active catalogue.
+- Orders still require the existing Supabase configuration and database policies.
+- This is a JioMart-inspired layout, not a copy of JioMart's logo, proprietary assets or code.
