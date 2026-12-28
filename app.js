@@ -418,6 +418,7 @@ async function loadProducts() {
   buildCategoryTiles();
   renderCategorySidebar();
   renderProducts();
+  renderHomeFeed();
   renderCart();
   console.log("Indra MART online grocery products ready:", products.length);
 }
@@ -445,6 +446,7 @@ function applyLanguage() {
   buildCategoryTiles();
   renderCategorySidebar();
   renderProducts();
+  renderHomeFeed();
   renderCart();
 }
 
@@ -536,8 +538,8 @@ const orderedCategorySections = [
   {
     title:"Fresh", hi:"ताज़ा सामान",
     tiles:[
-      ["Fresh Vegetables","ताज़ी सब्ज़ियाँ",[],"🥦",["Fresh Vegetables","Vegetables (सब्ज़ियाँ)","Vegetables"]],
-      ["Fresh Fruits","ताज़े फल",[],"🍎",["Fresh Fruits","Fruits (फल)","Fruits"]],
+      ["Fresh Vegetables","ताज़ी सब्ज़ियाँ",[],"🥦",["Fresh Vegetables"]],
+      ["Fresh Fruits","ताज़े फल",[],"🍎",["Fresh Fruits"]],
       ["Cakes, Rusk & More","केक, रस्क और अन्य",[],"🍰",["Cakes, Rusk & More"]],
       ["Batter & Chutney","बैटर और चटनी",[],"🥣",["Batter & Chutney"]],
       ["Breads & Chapatis","ब्रेड और चपाती",[],"🍞",["Breads & Chapatis"]],
@@ -556,16 +558,41 @@ const orderedCategorySections = [
       ["Drinks & Juices","ड्रिंक्स और जूस",[],"🧃",["Drinks & Juices"]],
       ["Breakfast Cereals","ब्रेकफास्ट सीरियल्स",[],"🥣",["Breakfast Cereals"]],
       ["Noodles, Pasta & Vermicelli","नूडल्स, पास्ता और सेवई",[],"🍜",["Noodles, Pasta & Vermicelli"]],
-      ["Ready To Cook & Eat","रेडी टू कुक और ईट",[],"🍲",["Ready To Cook & Eat"]]
+      ["Ready To Cook & Eat","रेडी टू कुक और ईट",[],"🍱",["Ready To Cook & Eat"]]
     ]
   }
 ];
+// The owner's 367-item catalogue category names are kept intact in the storefront.
+const ownerCatalogueCategories = [
+  "Atta, Flour & Sooji", "Baby Care", "Biscuits & Bakery", "Biscuits, Cookies & Bakery",
+  "Breakfast & Cereals", "Dairy & Chilled", "Dairy & Refrigerated", "Dry Fruits & Nuts",
+  "Home & Kitchen Essentials", "Home Cleaning", "Instant & Ready-to-Cook", "Instant Food",
+  "Oil & Ghee", "Oil, Ghee & Vanaspati", "Papad, Fryums & Baking", "Personal Care",
+  "Pooja & Daily Needs", "Pulses & Beans", "Pulses & Lentils", "Rice", "Rice & Rice Products",
+  "Sauces & Spreads", "Sauces, Spreads & Pickles", "Snacks & Namkeen", "Spices & Masala",
+  "Staples & Flour", "Sugar, Salt & Jaggery", "Sugar, Salt & Sweeteners", "Tea & Coffee",
+  "Tea, Coffee & Drinks", "Vermicelli & Papad"
+];
+const ownerCategoryIcons = {
+  "Atta, Flour & Sooji":"🌾", "Baby Care":"🍼", "Biscuits & Bakery":"🍪", "Biscuits, Cookies & Bakery":"🥐",
+  "Breakfast & Cereals":"🥣", "Dairy & Chilled":"🥛", "Dairy & Refrigerated":"🧀", "Dry Fruits & Nuts":"🥜",
+  "Home & Kitchen Essentials":"🏠", "Home Cleaning":"🧹", "Instant & Ready-to-Cook":"🍜", "Instant Food":"🍱",
+  "Oil & Ghee":"🫙", "Oil, Ghee & Vanaspati":"🫗", "Papad, Fryums & Baking":"🥨", "Personal Care":"🧴",
+  "Pooja & Daily Needs":"🪔", "Pulses & Beans":"🫘", "Pulses & Lentils":"🫘", "Rice":"🍚", "Rice & Rice Products":"🍚",
+  "Sauces & Spreads":"🥫", "Sauces, Spreads & Pickles":"🥒", "Snacks & Namkeen":"🍿", "Spices & Masala":"🌶️",
+  "Staples & Flour":"🌾", "Sugar, Salt & Jaggery":"🧂", "Sugar, Salt & Sweeteners":"🍯", "Tea & Coffee":"☕",
+  "Tea, Coffee & Drinks":"🫖", "Vermicelli & Papad":"🍝"
+};
+orderedCategorySections.push({
+  title:"Your Complete Grocery Catalogue", hi:"आपकी पूरी किराना कैटेगरी सूची",
+  tiles: ownerCatalogueCategories.map(category => [category, category, [], ownerCategoryIcons[category] || "🛒", [category], true])
+});
 function rebuildDisplayCategorySections(){
   const available = new Set(products.map(p=>normalizeCategoryForTile(p.originalCategory||p.category)));
   displayCategorySections = orderedCategorySections.map(section=>({
     title:section.title,
     hi:section.hi,
-    tiles:section.tiles.filter(tile=>tile[0] === "Oil, Ghee & Masala" || (tile[4]||[]).some(name=>available.has(normalizeCategoryForTile(name))))
+    tiles:section.tiles.filter(tile=>tile[5] === true || tile[0] === "Oil, Ghee & Masala" || (tile[4]||[]).some(name=>available.has(normalizeCategoryForTile(name))))
   })).filter(section=>section.tiles.length);
 }
 let selectedDisplayTile = null;
@@ -590,7 +617,7 @@ function tileMatchesProduct(tile, product) {
     .filter(Boolean);
   return candidates.some(category => allowed.includes(category));
 }
-const DISPLAY_CATEGORY_PHOTOS = {"Fresh Vegetables":"./vegetables-shared.jpg", "Fresh Fruits":"./fruits-shared.jpg", "Cakes, Rusk & More":"./bakery-biscuits.webp", "Batter & Chutney":"./dairy.webp", "Breads & Chapatis":"./bakery-biscuits.webp", "Milk & Milk Products":"./dairy.webp", "Cheese, Paneer & Tofu":"./dairy.webp", "Ice Cream & Frozen":"./ice-cream.webp", "Chips & Namkeens":"./chips-namkeen.webp", "Biscuits & Cookies":"./bakery-biscuits.webp", "Chocolates & Candies":"./sweets-chocolates.webp", "Indian Sweets":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Breakfast Cereals":"./dry-fruits-cereals.webp", "Noodles, Pasta & Vermicelli":"./instant-food.webp", "Ready To Cook & Eat":"./instant-food.webp", "Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
+const DISPLAY_CATEGORY_PHOTOS = {"Fruits & Vegetables":"./fruits-vegetables.webp", "Atta, Rice & Dal":"./atta-rice-dal.webp", "Oil, Ghee & Masala":"./oil-ghee-masala.webp", "Dairy":"./dairy.webp", "Bakery & Biscuits":"./bakery-biscuits.webp", "Dry Fruits & Cereals":"./dry-fruits-cereals.webp", "Chips & Namkeen":"./chips-namkeen.webp", "Sweets & Chocolates":"./sweets-chocolates.webp", "Drinks & Juices":"./drinks-juices.webp", "Tea, Coffee & Milk Drinks":"./tea-coffee-milk-drinks.webp", "Instant Food":"./instant-food.webp", "Sauces & Spreads":"./sauces-spreads.webp", "Ice Cream":"./ice-cream.webp", "Bath & Body":"./bath-body.webp", "Hair":"./hair.webp", "Skin & Face":"./skin-face.webp", "Feminine Hygiene":"./feminine-hygiene.webp", "Baby Care":"./baby-care.webp", "Sexual Wellness":"./sexual-wellness.webp", "Home & Lifestyle":"./home-lifestyle.webp", "Cleaners & Repellents":"./cleaners-repellents.webp", "Electronics":"./electronics.webp", "Stationery & Games":"./stationery-games.webp"};
 function displayTileImage(tile) {
   const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const remotePhoto = remoteCategoryPhotos.get(normalize(tile[0]));
@@ -788,6 +815,65 @@ function productOrderReady(p, amount = 0) {
     ? getMeasuredPrice(p, amount || (isVolumeProduct(p) ? Number(p.baseUnitMl) || 1000 : minimumPackGrams(p)))
     : Number(p.price);
   return Number.isFinite(Number(price)) && Number(price) > 0;
+}
+
+
+/* JIOMART-STYLE HOME FEED: category-wise horizontal product rails */
+function renderHomeFeed() {
+  const host = document.getElementById("homeFeed");
+  if (!host) return;
+  const sections = [
+    ["Fresh Vegetables", "ताज़ी सब्ज़ियाँ"],
+    ["Fresh Fruits", "ताज़े फल"],
+    ["Cakes, Rusk & More", "केक, रस्क और अन्य"],
+    ["Batter & Chutney", "बैटर और चटनी"],
+    ["Breads & Chapatis", "ब्रेड और चपाती"],
+    ["Milk & Milk Products", "दूध और दूध से बने उत्पाद"],
+    ["Cheese, Paneer & Tofu", "चीज़, पनीर और टोफू"],
+    ["Ice Cream & Frozen", "आइसक्रीम और फ्रोजन"],
+    ["Chips & Namkeens", "चिप्स और नमकीन"],
+    ["Biscuits & Cookies", "बिस्किट और कुकीज़"],
+    ["Chocolates & Candies", "चॉकलेट और कैंडी"],
+    ["Indian Sweets", "भारतीय मिठाइयाँ"],
+    ["Drinks & Juices", "ड्रिंक्स और जूस"],
+    ["Breakfast Cereals", "ब्रेकफास्ट सीरियल्स"],
+    ["Noodles, Pasta & Vermicelli", "नूडल्स, पास्ता और सेवई"],
+    ["Ready To Cook & Eat", "रेडी टू कुक और ईट"]
+  ];
+  const norm = value => String(value || "").trim().toLocaleLowerCase("en");
+  host.innerHTML = sections.map(([category, hindi], index) => {
+    const items = products.filter(p => norm(p.originalCategory || p.category) === norm(category)).slice(0, 10);
+    if (!items.length) return "";
+    const heading = currentLang === "hi" ? `आपके लिए ${hindi}` : `Top Picks For ${category}`;
+    const cards = items.map(p => {
+      const name = currentLang === "hi" ? (p.nameHi || p.name) : p.name;
+      const pack = p.packSize || p.unit || "";
+      const ready = productOrderReady(p, 0);
+      const img = p.image ? `<img loading="lazy" src="${escapeHTML(p.image)}" alt="${escapeHTML(name)}" onerror="this.remove()">` : `<span class="home-photo-placeholder">${/fruit/i.test(category) ? "🍎" : /vegetable/i.test(category) ? "🥦" : "🛒"}</span>`;
+      return `<article class="home-pick-card">
+        <div class="home-pick-image">${img}</div>
+        <div class="home-pick-info">
+          ${p.brand ? `<small class="home-pick-brand">${escapeHTML(p.brand)}</small>` : ""}
+          <h3>${escapeHTML(name)}</h3>
+          ${pack ? `<span class="home-pick-pack">${escapeHTML(pack)}</span>` : ""}
+          <button class="home-pick-add" type="button" ${ready ? `onclick="addToCart('${String(p.id).replace(/'/g,"\'")}')"` : "disabled"}>${ready ? (currentLang === "hi" ? "जोड़ें" : "ADD") : (currentLang === "hi" ? "जल्द उपलब्ध" : "ADD")}</button>
+        </div>
+      </article>`;
+    }).join("");
+    return `<section class="home-pick-section" id="home-pick-${index}">
+      <div class="home-pick-heading"><h2>${escapeHTML(heading)}</h2><button type="button" data-home-viewall="${escapeHTML(category)}">${currentLang === "hi" ? "सभी देखें" : "View all"} →</button></div>
+      <div class="home-pick-rail">${cards}</div>
+    </section>`;
+  }).join("");
+  host.querySelectorAll("[data-home-viewall]").forEach(button => button.addEventListener("click", () => {
+    const category = button.dataset.homeViewall;
+    activeCategory = category;
+    selectedDisplayTile = null;
+    activeSubcategory = "All";
+    const search = document.getElementById("searchInput"); if (search) search.value = "";
+    renderProducts();
+    document.getElementById("products")?.scrollIntoView({behavior:"smooth"});
+  }));
 }
 
 /* SHOW PRODUCTS */
@@ -1035,7 +1121,7 @@ function renderProducts() {
 
 /* CART */
 function addToCart(id) {
-  const p = products.find(x => x.id === id);
+  const p = products.find(x => String(x.id) === String(id));
   if (!p) return false;
   const amount = isMeasuredProduct(p)
     ? Number($("#pack-" + id)?.value || (isVolumeProduct(p) ? p.baseUnitMl : minimumPackGrams(p)))
@@ -1063,6 +1149,47 @@ function cartEntries() {
       key
     };
   }).filter(x => x.p && productOrderReady(x.p, x.grams));
+}
+
+function renderJioMartHomePanels() {
+  const cartHost = document.getElementById("jmCartPreview");
+  const buyHost = document.getElementById("buyAgainContent");
+  const countHost = document.getElementById("jmCartItemCount");
+  const totalHost = document.getElementById("jmCartPreviewTotal");
+  if (cartHost) {
+    const rows = cartEntries();
+    const totals = cartTotals(rows);
+    const count = rows.reduce((sum, item) => sum + item.qty, 0);
+    if (countHost) countHost.textContent = `${count} ${tr("सामान", "items")}`;
+    if (totalHost) totalHost.textContent = count ? (totals.grandTotal == null ? tr("MRP बाकी", "MRP pending") : money(totals.grandTotal)) : "₹0";
+    cartHost.innerHTML = rows.length ? rows.slice(0, 3).map(({p,qty,grams}) => `
+      <div class="jm-mini-cart-row">
+        <div class="jm-mini-cart-photo">${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.remove()">` : "🛍️"}</div>
+        <div class="jm-mini-cart-name"><b>${escapeHTML(currentLang === "hi" ? (p.nameHi || p.name) : p.name)}</b><small>${grams ? measuredLabel(p,grams) : escapeHTML(p.packSize || "1 PC")} · Qty ${qty}</small></div>
+        <strong>${cartUnitPrice({p,grams}) == null ? tr("MRP", "MRP") : money(cartUnitPrice({p,grams}) * qty)}</strong>
+      </div>`).join("") + (rows.length > 3 ? `<small class="jm-more-items">+ ${rows.length-3} ${tr("और सामान", "more items")}</small>` : "") : `<div class="jm-panel-empty"><span>🛒</span><b>${tr("आपका Cart खाली है", "Your cart is empty")}</b><small>${tr("सामान जोड़ें, वह यहाँ दिखाई देगा।", "Add products and they will appear here.")}</small></div>`;
+  }
+  if (buyHost) {
+    const seen = new Set();
+    const orderItems = getTrackedOrders().flatMap(order => Array.isArray(order.items) ? order.items : []);
+    const bought = [];
+    for (const item of orderItems) {
+      const product = products.find(p => String(p.id) === String(item.product_id)) || products.find(p => normalizeSearch(p.name) === normalizeSearch(item.product_name || item.name));
+      if (!product || seen.has(String(product.id))) continue;
+      seen.add(String(product.id));
+      bought.push(product);
+      if (bought.length >= 4) break;
+    }
+    buyHost.innerHTML = bought.length ? bought.map(p => {
+      const name = currentLang === "hi" ? (p.nameHi || p.name) : p.name;
+      return `<div class="jm-buyagain-row">
+        <div class="jm-buyagain-photo">${p.image ? `<img src="${escapeHTML(p.image)}" alt="" onerror="this.remove()">` : "🛒"}</div>
+        <div class="jm-buyagain-name"><b>${escapeHTML(name)}</b><small>${escapeHTML(p.packSize || p.unit || "")}</small><strong>${productOrderReady(p,0) ? productPriceText(p,0) : tr("MRP बाकी", "MRP pending")}</strong></div>
+        <button type="button" class="jm-buyagain-add" data-buy-again-product="${escapeHTML(p.id)}" ${productOrderReady(p,0) ? "" : "disabled"}>ADD</button>
+      </div>`;
+    }).join("") : `<div class="jm-panel-empty"><span>↻</span><b>${tr("आपकी पिछली खरीदारी यहाँ दिखेगी", "Your past purchases will appear here")}</b><small>${tr("पहला ऑर्डर करने के बाद पसंदीदा सामान एक टैप में दोबारा मँगाएँ।", "After your first order, reorder favourites in one tap.")}</small></div>`;
+    buyHost.querySelectorAll("[data-buy-again-product]").forEach(button => button.addEventListener("click", () => addToCart(button.dataset.buyAgainProduct)));
+  }
 }
 
 function renderCart() {
@@ -1129,6 +1256,7 @@ function renderCart() {
       ? tr("अभी ऑर्डर बंद हैं", "Orders temporarily unavailable")
       : tr("PLACE ORDER", "PLACE ORDER");
   }
+  renderJioMartHomePanels();
 }
 
 function openAccountDetails() {
@@ -1193,6 +1321,7 @@ function renderMyOrders() {
       <div class="tracking-total">Total: ${money(o.total_amount || o.total || 0)}</div>
     </article>`;
   }).join("");
+  renderJioMartHomePanels();
 }
 
 async function fetchTrackedOrder(record) {
