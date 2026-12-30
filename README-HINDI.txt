@@ -34,3 +34,8 @@ Existing 611 entries retained; new broad Indian retail categories and pack varia
 CATALOGUE DISPLAY FIX
 Merged existing 1631 catalogue entries with 988 additional category/pack-size entries. Total: 2619.
 Products are intentionally visible even when price is blank; ADD remains disabled until Admin confirms a positive price and activates the item.
+
+
+CUSTOMER DISPLAY RULE (PRICE / PHOTO)
+All catalogue items remain visible even if price or photo is missing. Missing price is shown as 'Price coming soon' and ADD is disabled. Products with an image URL show the photo; missing/broken photos show 'Photo coming soon'. ADD is enabled only for active products with a confirmed positive price.
+\nSTORE HOURS & PRODUCT DISPLAY UPDATE\n- Orders accepted 6:00 AM to 11:00 PM India time only.\n- Outside these hours Store Closed is shown and add/checkout is disabled.\n- All catalogue products remain visible even when photo or price is missing.\n- Add to Cart requires an active product with a confirmed price above zero; photo is optional.\n- Indra MART charges: delivery ₹40 up to ₹99, ₹35 for ₹100–₹998, free at ₹999+; handling ₹10 up to ₹99, ₹15 for ₹100–₹299; small cart ₹15 up to ₹99; night charge ₹30 from 9 PM to 7 AM IST.\n
