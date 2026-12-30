@@ -30,3 +30,7 @@ Total products: 1583
 Categories: 34
 Existing 611 entries retained; new broad Indian retail categories and pack variants added. New entries have blank prices and remain inactive until Admin verifies details. This is an expanded Indra MART catalogue, not a complete copy of JioMart live catalogue; assortment varies by seller and location.
 \nCatalogue update: 1631 entries across 34 categories. Categories and unpriced products are visible; Add is disabled until Admin sets a confirmed price.\n
+
+CATALOGUE DISPLAY FIX
+Merged existing 1631 catalogue entries with 988 additional category/pack-size entries. Total: 2619.
+Products are intentionally visible even when price is blank; ADD remains disabled until Admin confirms a positive price and activates the item.
