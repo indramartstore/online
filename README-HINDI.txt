@@ -39,3 +39,19 @@ Products are intentionally visible even when price is blank; ADD remains disable
 CUSTOMER DISPLAY RULE (PRICE / PHOTO)
 All catalogue items remain visible even if price or photo is missing. Missing price is shown as 'Price coming soon' and ADD is disabled. Products with an image URL show the photo; missing/broken photos show 'Photo coming soon'. ADD is enabled only for active products with a confirmed positive price.
 \nSTORE HOURS & PRODUCT DISPLAY UPDATE\n- Orders accepted 6:00 AM to 11:00 PM India time only.\n- Outside these hours Store Closed is shown and add/checkout is disabled.\n- All catalogue products remain visible even when photo or price is missing.\n- Add to Cart requires an active product with a confirmed price above zero; photo is optional.\n- Indra MART charges: delivery ₹40 up to ₹99, ₹35 for ₹100–₹998, free at ₹999+; handling ₹10 up to ₹99, ₹15 for ₹100–₹299; small cart ₹15 up to ₹99; night charge ₹30 from 9 PM to 7 AM IST.\n
+BLINKIT ATTА/RICE/DAL PRICE UPDATE (30-12-2026)
+- Matching catalogue products updated: 6.
+- Prices are based on publicly visible Blinkit Atta/Rice/Dal collection listings, not a verified Gandhidham-specific live quote.
+- Only matching product names and pack sizes were updated; unmatched catalogue products retain Price coming soon.
+- Recheck prices before selling because Blinkit prices and availability can change by delivery location and time.
+
+BLINKIT OIL, GHEE & MASALA PRICE REFERENCE UPDATE (30-12-2026)
+- 8 matching Indra MART catalogue SKUs updated using visible Blinkit category listings.
+- Prices are public listing reference rates; not verified Gandhidham live checkout prices.
+- Only matching brand/product type/pack-size SKUs updated; other products remain unpriced.
+- Blinkit prices and availability can vary by delivery location and time. Verify before publishing for sale.
+
+BLINKIT DAIRY & BREAD PRICE REFERENCE UPDATE (30-12-2026)
+- 5 exact category/pack-size matches updated with visible Blinkit prices.
+- Rates are public Blinkit listing references and are not verified Gandhidham live checkout prices.
+- Unmatched products remain without a price; no assumed pack-size or brand substitution was made.
