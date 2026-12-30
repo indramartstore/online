@@ -1,20 +1,31 @@
-INDRA MART — GITHUB UPLOAD PACKAGE
+INDRA MART — FRESH WEBSITE STARTER
+==================================
 
-1) ZIP extract karein. `online-main` folder ke ANDAR ki sabhi website files Indra MART GitHub Pages repository ke ROOT mein upload/replace karein.
-2) Commit/publish karein. Official URL unchanged: https://indramartstore.github.io/online/
-3) Product database reset alag step hai. Current backup ke baad zarurat ho to `SUPABASE_RESET_OLD_PRODUCTS_ONLY.sql` Supabase SQL Editor mein run karein. Isse sirf public.products rows delete hoti hain; orders, customer profiles, store controls, fees, UPI/COD aur policies modify nahi hote. FK error aaye to ruk jaayein.
+यह नया प्रोजेक्ट है। पुराने customer orders या पुराने order history को import नहीं किया गया है।
 
-PRICE RULE
-- Packaged products ke liye customer-facing price verified printed MRP hi hoga. Blinkit ka discounted/sale price nahi dalna hai.
-- Loose fruits/vegetables jaise measured items ke liye verified per-kg/per-unit rate show hoga; unhe printed MRP nahi kahenge.
-- Exact MRP/rate verify na ho to price blank rakhein; customer WhatsApp par MRP/rate pooch sakta hai. Koi price ya photo guess nahi karni.
+चलाने का तरीका:
+1. ZIP extract करें।
+2. index.html खोलें या किसी static hosting (Netlify / Vercel / GitHub Pages) पर upload करें।
+3. Admin के लिए admin.html खोलें।
+4. Admin में product का price डालें और “Show in store” tick करके Save करें। तभी वह product customer website पर दिखेगा।
 
-DELIVERY & SETTINGS
-- Website label: Delivery in 30–40 Minutes (estimate only).
-- Existing delivery/handling/small-cart/night charges, no-minimum-order rule, UPI/COD controls, admin login, Supabase settings aur policy text unchanged.
+Catalogue:
+- 611 grocery catalogue entries शामिल हैं।
+- Source catalogue में अभी किसी item की price नहीं थी और सभी inactive थे। इसलिए कोई product default रूप से खरीदने के लिए live नहीं है।
+- Admin से price set करके activate करें।
 
-CATALOGUE KI SACHCHAI
-Is ZIP mein complete live Blinkit Adipur/Gandhidham SKU feed nahi hai. Blinkit ka PIN-specific complete inventory publicly downloadable nahi hai. Isliye yeh fresh website starter hai; all-store product catalogue aur today's verified MRPs abhi populate nahi hue hain.
+IMPORTANT — LIVE BACKEND अभी connect नहीं है:
+यह package working front-end/local preview है। Admin edits, cart और demo orders इसी browser के localStorage में रहते हैं; अलग mobile/browser या Admin device के बीच sync नहीं होंगे।
+Phone OTP, secure customer accounts, server-side orders, payment verification, delivery status, shared admin panel और real deployment के लिए Supabase project + Auth Phone/SMS provider + database policies/configuration connect करना बाकी है।
 
-SQL WARNING
-GitHub Pages ZIP upload se Supabase database automatically reset nahi hota. SQL file ko Supabase SQL Editor mein alag se run karna hota hai.
+Security:
+कभी भी Supabase service_role/secret key को browser-side files में न डालें। केवल publishable/anon key का उपयोग RLS के साथ करें।
+
+Design note:
+JioMart-style grocery shopping layout से प्रेरित है; यह JioMart का official product या exact copied site नहीं है।
+
+
+CATALOGUE UPDATE (30-12-2026)
+Total products: 1583
+Categories: 34
+Existing 611 entries retained; new broad Indian retail categories and pack variants added. New entries have blank prices and remain inactive until Admin verifies details. This is an expanded Indra MART catalogue, not a complete copy of JioMart live catalogue; assortment varies by seller and location.
