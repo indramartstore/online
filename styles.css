@@ -11,3 +11,9 @@
 
 .catalogueError{padding:18px;background:#fff3ed;border-radius:12px;color:#8a3518;grid-column:1/-1}
 .catalogueCount{font-size:12px;color:#68756d;text-align:center;margin:10px 0}
+
+.categoryPhoto{overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:9px;padding:10px 8px 14px}
+.categoryPhoto .categoryImage{width:100%;height:112px;object-fit:cover;border-radius:9px;display:block}
+.categoryPhoto b{font-size:13px;line-height:1.25}
+.categoryPhoto small{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.categoryPhoto .categoryImage{height:92px}.categoryPhoto{padding:8px 6px 12px}}
