@@ -8,7 +8,7 @@ let products=[],cart=read("im_new_cart",[]),orders=read("im_real_orders_v2",[]),
 function read(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch{return d}}
 function money(n){return "₹"+Number(n||0).toFixed(0)}
 function subtotal(){return cart.reduce((s,x)=>s+(products.find(p=>p.id===x.id)?.price||0)*x.qty,0)}
-function fees(s){return {delivery:35,handling:15,small:0,night:0}})).getHours();return {delivery:s<=99?40:s<=998?35:0,handling:s<=99?10:s<=299?15:0,small:s<=99?15:0,night:h>=21?30:0}}
+function fees(s){return {delivery:35,handling:15,small:0,night:0}}
 function total(){const s=subtotal(),f=fees(s);return s+f.delivery+f.handling}
 function persist(){localStorage.setItem("im_new_cart",JSON.stringify(cart));renderCart()}
 function showModal(html){let m=$("imExtraModal");if(!m){m=document.createElement("div");m.id="imExtraModal";m.className="modal";m.innerHTML='<div class="modalCard"><button class="close" id="imExtraClose">×</button><div id="imExtraContent"></div></div>';document.body.append(m);m.addEventListener("click",e=>{if(e.target===m)m.classList.add("hidden")});m.querySelector("#imExtraClose").onclick=()=>m.classList.add("hidden")}m.classList.remove("hidden");$("imExtraContent").innerHTML=html}
