@@ -2,3 +2,5 @@
 .accountBtn{border:1px solid #d8e6dc;background:#fff;color:#174b2b;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer}.checkoutFees{background:#f3f8f4;border-radius:12px;padding:12px;margin:0 0 14px;color:#214a30}.checkoutFees p{font-size:13px;line-height:1.6;margin:6px 0}.modalCard .field{width:100%;padding:12px;border:1px solid #d7e1d9;border-radius:10px;margin:6px 0 14px;font:inherit}.modalCard label{display:block;font-weight:600;margin:10px 0 4px}.modalCard .muted{font-size:13px;line-height:1.5}.modalCard .primary{width:100%;margin-top:12px}.hidden{display:none!important}@media(max-width:620px){.accountBtn{padding:9px 10px;font-size:12px}.header{gap:8px}.delivery{display:none}}
 
 .productPic img{width:100%;height:100%;object-fit:contain;border-radius:10px}.productPic span{font-size:36px}
+
+.loadMore{display:block;margin:24px auto;padding:12px 22px;border:1px solid #cbdccf;border-radius:12px;background:#fff;color:#174b2b;font-weight:700;cursor:pointer}.loadMore.hidden{display:none}
