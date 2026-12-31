@@ -13,24 +13,18 @@ function total(){const s=subtotal(),f=fees(s);return s+f.delivery+f.handling}
 function persist(){localStorage.setItem("im_new_cart",JSON.stringify(cart));renderCart()}
 function showModal(html){let m=$("imExtraModal");if(!m){m=document.createElement("div");m.id="imExtraModal";m.className="modal";m.innerHTML='<div class="modalCard"><button class="close" id="imExtraClose">×</button><div id="imExtraContent"></div></div>';document.body.append(m);m.addEventListener("click",e=>{if(e.target===m)m.classList.add("hidden")});m.querySelector("#imExtraClose").onclick=()=>m.classList.add("hidden")}m.classList.remove("hidden");$("imExtraContent").innerHTML=html}
 const departments=[
-{name:"Grocery & Kitchen",image:"atta-rice-dal.webp",emoji:"🌾"},
-{name:"Snacks & Drinks",image:"chips-namkeen.webp",emoji:"🍿"},
-{name:"Beauty & Personal Care",image:"skin-face.webp",emoji:"🧴"},
-{name:"Household Essentials",image:"cleaners-repellents.webp",emoji:"🧹"},
+{name:"Grocery & Food",image:"atta-rice-dal.webp",emoji:"🌾"},
+{name:"Home & Kitchen",image:"cleaners-repellents.webp",emoji:"🧹"},
+{name:"Beauty & Health",image:"skin-face.webp",emoji:"🧴"},
 {name:"Baby & Kids",image:"baby-care.webp",emoji:"🍼"},
-{name:"Health & Wellness",image:"feminine-hygiene.webp",emoji:"💚"},
-{name:"Electronics & Appliances",image:"electronics.webp",emoji:"🔌"},
-{name:"Stationery, Toys & Lifestyle",image:"stationery-games.webp",emoji:"🎒"}
+{name:"Electronics & Lifestyle",image:"electronics.webp",emoji:"🔌"}
 ];
 function mainGroup(raw){const s=String(raw||"").toLowerCase();
 if(/baby|kidswear|children|kids/.test(s))return "Baby & Kids";
-if(/health|pharma|feminine|sexual wellness/.test(s))return "Health & Wellness";
-if(/electronic|mobile|computer|tablet|tv & audio|appliance|accessor/.test(s))return "Electronics & Appliances";
-if(/stationery|book|game|toy|clothing|footwear|fashion|lifestyle|furnishing|bedroom|living room|tableware|study & dining/.test(s))return "Stationery, Toys & Lifestyle";
-if(/clean|repellent|home |household|kitchenware|kitchen &|pooja|pet supplies/.test(s))return "Household Essentials";
-if(/snack|biscuit|cookie|chip|namkeen|chocolate|sweet|drink|beverage|juice|tea|coffee|ice cream|frozen|instant food|noodle|bakery|cake/.test(s))return "Snacks & Drinks";
-if(/bath|body|hair|skin|beauty|cosmetic|makeup|personal care|fragrance|grooming|hygiene/.test(s))return "Beauty & Personal Care";
-return "Grocery & Kitchen";
+if(/health|pharma|feminine|sexual wellness|bath|body|hair|skin|beauty|cosmetic|makeup|personal care|fragrance|grooming|hygiene/.test(s))return "Beauty & Health";
+if(/electronic|mobile|computer|tablet|tv & audio|appliance|accessor|stationery|book|game|toy|clothing|footwear|fashion|lifestyle|furnishing|bedroom|living room|tableware|study & dining/.test(s))return "Electronics & Lifestyle";
+if(/clean|repellent|home |household|kitchenware|kitchen &|pooja|pet supplies/.test(s))return "Home & Kitchen";
+return "Grocery & Food";
 }
 function renderCategories(){const all=products.length;const counts=departments.map(d=>({...d,count:products.filter(p=>mainGroup(p.category)===d.name).length}));$("categories").innerHTML='<button class="cat department '+(category==="All items"?"active":"")+'" data-cat="All items"><img src="category-all-items.webp" alt=""><b>All Products</b><small>'+all+' items</small></button>'+counts.map(d=>'<button class="cat department '+(category===d.name?"active":"")+'" data-cat="'+esc(d.name)+'"><img src="'+d.image+'" alt="'+esc(d.name)+'"><b>'+esc(d.name)+'</b><small>'+d.count+' items</small></button>').join("");document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{category=b.dataset.cat;visibleCount=60;renderCategories();renderProducts();$("productsHeading").textContent=category==="All items"?"All supermarket products":category})}
 function renderProducts(){let list=products.filter(p=>(category==="All items"||mainGroup(p.category)===category)&&[p.name_en,p.name_hi,p.brand,p.category,p.description].join(" ").toLowerCase().includes(search));const sort=$("sortSelect").value;const priced=p=>Number(p.price)>0;if(sort==="low")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||(a.price-b.price));else if(sort==="high")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||(b.price-a.price));else if(sort==="az")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||a.name_en.localeCompare(b.name_en));else list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||((b.search_count||0)-(a.search_count||0))||a.name_en.localeCompare(b.name_en));$("resultCount").textContent=list.length+" products";$("emptyState").classList.toggle("hidden",list.length>0);$("productGrid").innerHTML=list.slice(0,visibleCount).map(p=>{const qty=cart.find(x=>x.id===p.id)?.qty||0;const available=p.is_active&&Number(p.price)>0&&p.stock>0;return '<article class="product"><span class="tag">'+(available?'ESTIMATED PRICE':'PRICE PENDING')+'</span><div class="productPic">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name_en||p.name_hi)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><span style="display:none">'+(icons[p.category]||"🛍️")+'</span>':(icons[p.category]||"🛍️"))+'</div><h3>'+esc(p.name_en||p.name_hi)+'</h3><div class="desc">'+esc(p.description||"Everyday essential from Indra MART.")+'</div><div class="size">'+esc(p.pack_size||"Pack size on product")+'</div><div class="priceRow"><div><span class="price">'+(available?money(p.price):"Price unavailable")+'</span><small class="estimate">Indicative estimate</small></div>'+(available?'<button class="add" data-id="'+p.id+'">'+(qty?"ADD MORE +":"ADD +")+'</button>':'<button class="add" disabled>Unavailable</button>')+'</div></article>'}).join("");const more=$("loadMoreProducts");if(more){more.classList.toggle("hidden",list.length<=visibleCount);more.textContent="Load more products ("+Math.min(visibleCount,list.length)+" of "+list.length+")"}document.querySelectorAll(".add[data-id]").forEach(b=>b.onclick=()=>add(b.dataset.id))}
