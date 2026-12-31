@@ -6,3 +6,11 @@
 .loadMore{display:block;margin:24px auto;padding:12px 22px;border:1px solid #cbdccf;border-radius:12px;background:#fff;color:#174b2b;font-weight:700;cursor:pointer}.loadMore.hidden{display:none}
 
 .storeStatus{font-weight:800;letter-spacing:.4px}.storeStatus.closed{color:#ffd27a}
+
+/* Main department tiles inspired by the supplied category reference */
+.categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cat.department{padding:0 0 10px;overflow:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.cat.department img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#eaf6f4;padding:7px;display:block;border-radius:14px}
+.cat.department b{font-size:clamp(11px,2.8vw,15px);line-height:1.25;padding:8px 5px 2px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.cat.department small{font-size:10px;color:var(--muted);font-weight:600}
+@media(max-width:600px){.categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.cat.department{border:0;background:transparent;padding-bottom:5px}.cat.department img{border-radius:13px}.cat.department b{font-size:clamp(10px,3.2vw,14px);min-height:42px}.cat.department small{font-size:9px}}
