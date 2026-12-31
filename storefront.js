@@ -4,7 +4,7 @@ let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icons={"Atta, Rice & Dal":"🌾","Oil & Ghee":"🫙","Masala & Dry Fruits":"🌶️","Dairy & Bakery":"🥛","Snacks & Biscuits":"🍪","Beverages":"🧃","Breakfast & Cereals":"🥣","Instant Food":"🍜","Personal Care":"🧴","Bath & Body":"🧼","Hair Care":"🪮","Home Cleaning":"🧹","Kitchen & Household":"🧽","Baby Care":"🍼","Health & Wellness":"🩹","Pooja Needs":"🪔","Stationery":"✏️","Pet Supplies":"🐾","Packaged Foods":"🥫","Frozen & Ready to Cook":"❄️","Sweets & Chocolates":"🍫","Electronics & Accessories":"🔋","Tobacco-free Pan & Mouth Fresheners":"🌿"};
-let searchTimer=null,lastRecordedSearch='',products=[],cart=read("im_new_cart",[]),orders=read("im_real_orders_v2",[]),category="All items",search="",storeAccepting=true,visibleCount=60;
+let searchTimer=null,lastRecordedSearch='',allProducts=[],products=[],cart=read("im_new_cart",[]),orders=read("im_real_orders_v2",[]),category="All items",search="",storeAccepting=true,visibleCount=60;
 function read(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch{return d}}
 function money(n){return "₹"+Number(n||0).toFixed(0)}
 function subtotal(){return cart.reduce((s,x)=>s+(products.find(p=>p.id===x.id)?.price||0)*x.qty,0)}
@@ -81,7 +81,7 @@ async function init(){
     if(data.length<500)break;
     start+=500;
   }
-  products=all;
+  allProducts=all;products=all;
   if(!products.length){
     $("productsHeading").textContent="No active products";
     $("emptyState").textContent="Products are being updated. Please check again shortly.";
@@ -92,7 +92,24 @@ async function init(){
   renderCategories();renderProducts();renderCart();setInterval(renderCart,30000);
   $("accountOpen").onclick=login;$("ordersOpen").onclick=showOrders;
   $("loadMoreProducts").onclick=()=>{visibleCount+=60;renderProducts()};
-  $("searchInput").oninput=e=>{search=e.target.value.trim().toLowerCase();category="All items";selectedCategoryRule=null;visibleCount=60;renderCategories();renderProducts();$("productsHeading").textContent=search?"Search results":"Popular & recommended products";if(searchTimer)clearTimeout(searchTimer);if(search.length>=2&&search!==lastRecordedSearch){searchTimer=setTimeout(async()=>{lastRecordedSearch=search;await sb.rpc("record_indra_product_search",{p_query:search});},650)}};
+  $("searchInput").oninput=e=>{
+    search=e.target.value.trim().toLowerCase();category="All items";selectedCategoryRule=null;visibleCount=60;renderCategories();
+    if(searchTimer)clearTimeout(searchTimer);
+    if(!search){products=allProducts;$("productsHeading").textContent="Popular & recommended products";renderProducts();return}
+    $("productsHeading").textContent="Searching products…";$("productGrid").innerHTML="";$("emptyState").classList.add("hidden");
+    searchTimer=setTimeout(async()=>{
+      const q=search.trim();if(!q)return;
+      const fields=["name_en","name_hi","brand","category","description"];
+      const results=await Promise.all(fields.map(field=>sb.from("products").select("id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active").eq("is_active",true).ilike(field,"%"+q+"%").limit(100)));
+      const failed=results.find(x=>x.error);
+      if(failed){console.error("Search query failed",failed.error);$("productsHeading").textContent="Search temporarily unavailable";$("emptyState").textContent=failed.error.message||"Please try again";$("emptyState").classList.remove("hidden");return}
+      const found=new Map();results.forEach(x=>(x.data||[]).forEach(p=>found.set(p.id,p)));
+      products=Array.from(found.values());
+      $("productsHeading").textContent="Search results for “"+q+"”";
+      renderProducts();
+      if(q.length>=2&&q!==lastRecordedSearch){lastRecordedSearch=q;await sb.rpc("record_indra_product_search",{p_query:q})}
+    },350);
+  };
   $("sortSelect").onchange=renderProducts;$("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartBackdrop").onclick=closeCart;$("checkoutBtn").onclick=checkout;$("modalClose").onclick=()=>$("checkoutModal").classList.add("hidden");$("orderForm").onsubmit=placeOrder;
   const {data:session}=await sb.auth.getSession();if(session?.session)$("accountOpen").textContent="Account ✓";
 }
