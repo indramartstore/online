@@ -1,0 +1,16 @@
+INDRA MART CUSTOMER WEBSITE - TWO PART PACKAGE
+
+IMPORTANT: Part 1 and Part 2 together make the complete website source.
+
+1. Download BOTH ZIP files.
+2. Extract both ZIP files. Each contains an online-main folder.
+3. Combine/merge the contents of both online-main folders into ONE folder. If asked to replace a file, replace it.
+4. Upload the CONTENTS inside online-main (not the outer online-main folder) to the ROOT of the Customer Website GitHub repository on the main branch.
+5. Keep the folder structure as provided. In particular, keep category-fruits-vegetables.webp and category-all-items.webp beside index.html, app.js and catalogue.js.
+6. GitHub Pages must publish from main / (root).
+
+Category cards:
+- Fruits & Vegetables shows the mixed fresh fruits/vegetables photo and filters Fresh Fruits, Fruits, Premium & Exotic Fruits, Fresh Vegetables and Vegetables (Dry Fruits excluded).
+- All Items shows the mixed grocery basket photo and opens the full catalogue.
+
+Checkout in this source uses the Supabase RPC configured in config.js. Test with a real low-value order after upload; do not assume payment verification/OTP is enabled until configured.

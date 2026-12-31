@@ -1,0 +1,24 @@
+INDRA MART REAL CHECKOUT UPDATE (31-12-2026)
+
+Customer checkout now calls Supabase RPC public.place_customer_order.
+The function validates basic customer details, store hours, quantities and calculates charges server-side.
+Order tracking uses public.get_order_status_by_tracking_token.
+My Orders refreshes live status using the tracking token saved on this browser.
+
+Admin dashboard files (admin.html/admin.js) are copied from the supplied admin Android repository.
+Admin login uses Supabase Auth and requires the user's profile role to be "admin".
+Orders dashboard reads public.orders and subscribes to Supabase Realtime.
+
+UPLOAD:
+1. Extract this ZIP.
+2. Upload the CONTENTS of the online-main folder to the ROOT of the customer website repository (same folder as index.html).
+3. Ensure index.html, app.js, config.js, catalogue.js, admin.html and admin.js are all in that root.
+4. GitHub Pages source should point to main / root.
+5. Open the customer site, hard refresh, and test a real order only after verifying store details and delivery operations.
+
+LIMITATIONS:
+- Phone OTP is not implemented in this static checkout; customer phone is collected but not OTP-verified.
+- Payment is UPI manual verification; this checkout does not collect UPI payment proof.
+- Client-supplied item prices are not yet reconciled against a canonical server-side catalogue price table. Admin should verify order totals before fulfilment.
+- Admin product price editor remains browser-local; only order management is connected to Supabase.
+- Push notifications require Firebase service-account secrets and an admin device subscription.
