@@ -4,3 +4,5 @@
 .productPic img{width:100%;height:100%;object-fit:contain;border-radius:10px}.productPic span{font-size:36px}
 
 .loadMore{display:block;margin:24px auto;padding:12px 22px;border:1px solid #cbdccf;border-radius:12px;background:#fff;color:#174b2b;font-weight:700;cursor:pointer}.loadMore.hidden{display:none}
+
+.storeStatus{font-weight:800;letter-spacing:.4px}.storeStatus.closed{color:#ffd27a}
