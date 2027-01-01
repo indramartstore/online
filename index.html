@@ -45,4 +45,34 @@
 <footer><div class="brand"><span class="brandmark">IM</span><span><b>Indra MART</b><small>Grocery & daily needs</small></span></div><p>One neighbourhood. One convenient store.</p><small>© 2026 Indra MART. Product prices are indicative estimates and may change at checkout. <a href="policies.html">Terms & Conditions</a> · <a href="policies.html#privacy">Privacy Policy</a> · <a href="policies.html#delivery">Delivery Policy</a> · <a href="policies.html#cancellation">Cancellation</a> · <a href="policies.html#returns">Returns & Refunds</a> · <a href="https://indramartstore.github.io/admin/admin.html">Admin Login</a></small></footer>
 <div id="cartBackdrop" class="backdrop hidden"></div><aside id="cartDrawer" class="drawer"><div class="drawerHead"><div><span class="eyebrow">YOUR BASKET</span><h2>Shopping cart</h2></div><button id="cartClose" class="close">×</button></div><div id="cartItems" class="cartItems"><div class="empty">Your cart is empty.</div></div><div class="cartBottom"><div class="total"><span>Estimated total</span><b id="cartTotal">₹0</b></div><small>Fixed delivery ₹35 + handling ₹15 per order.</small><button id="checkoutBtn" class="primary" disabled>Continue to order</button></div></aside>
 <div id="checkoutModal" class="modal hidden"><div class="modalCard"><button id="modalClose" class="close">×</button><span class="eyebrow">ORDER REQUEST</span><h2>Delivery details</h2><p class="muted">Submit your details to save the order. The store will confirm availability, final bill and UPI payment details.</p><form id="orderForm"><label>Your name<input required name="name" placeholder="Full name"></label><label>Mobile number<input required name="phone" inputmode="numeric" pattern="[0-9]{10}" placeholder="10-digit mobile number"></label><label>Delivery address<textarea required name="address" placeholder="House / street / area, Gandhidham"></textarea></label><label>Notes (optional)<textarea name="notes" placeholder="Landmark or delivery instructions"></textarea></label><button class="primary" type="submit">Place order</button></form><div id="orderResult" class="orderResult hidden"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="storefront.js?v=show-all-products-7b4f115"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="storefront.js?v=show-all-products-7b4f115"></script><script>
+/* Independent catalogue display fallback: runs if the main storefront script fails. */
+setTimeout(async function(){
+  var grid=document.getElementById("productGrid");
+  if(!grid || grid.children.length) return;
+  var heading=document.getElementById("productsHeading");
+  var count=document.getElementById("resultCount");
+  var empty=document.getElementById("emptyState");
+  if(heading) heading.textContent="All supermarket products";
+  if(count) count.textContent="Connecting to catalogue…";
+  try{
+    var response=await fetch("https://ioedaeyumixrarymhwjc.supabase.co/rest/v1/products?select=id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active&is_active=eq.true&order=name_en.asc&limit=3000",{
+      headers:{apikey:"sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX",Authorization:"Bearer sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX"}
+    });
+    if(!response.ok) throw new Error("Catalogue API "+response.status);
+    var rows=await response.json();
+    if(!rows.length) throw new Error("No active products returned");
+    grid.innerHTML=rows.map(function(p){
+      var name=p.name_en||p.name_hi||"Grocery item";
+      var price=Number(p.price)>0?"₹"+Number(p.price).toFixed(0):"Price unavailable";
+      var img=p.image_url?'<img src="'+String(p.image_url).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"";
+      return '<article class="product"><div class="productPic">'+img+'</div><h3>'+String(name).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</h3><div class="desc">'+String(p.description||"Daily essential").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</div><div class="size">'+String(p.pack_size||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div><div class="priceRow"><div><span class="price">'+price+'</span><small class="estimate">Indicative estimate</small></div><span class="tag">IN STOCK</span></div></article>';
+    }).join("");
+    if(count) count.textContent=rows.length+" products";
+    if(empty) empty.classList.add("hidden");
+  }catch(error){
+    if(count) count.textContent="Catalogue unavailable";
+    if(empty){empty.textContent="Items load nahi hue: "+error.message+". Internet connection check karke page refresh karein.";empty.classList.remove("hidden");}
+  }
+},2500);
+</script></body></html>
