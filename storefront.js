@@ -166,11 +166,18 @@ async function init(){
     searchTimer=setTimeout(async()=>{
       const q=search.trim();if(!q)return;
       const fields=["name_en","name_hi","brand","category","description","pack_size"];
-      const safe=q.replace(/[,*()]/g," ").trim();
-      const clauses=fields.map(field=>field+".ilike.*"+safe+"*").join(",");
-      let rows=[];
-      try{rows=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",or:"("+clauses+")",limit:"300"})}
-      catch(error){console.error("Search query failed",error);rows=allProducts.filter(p=>[p.name_en,p.name_hi,p.brand,p.category,p.description,p.pack_size].join(" ").toLowerCase().includes(q));}
+      const tokens=q.normalize("NFKC").split(/\\s+/).filter(Boolean);
+      const localRows=allProducts.filter(p=>{
+        const haystack=fields.map(field=>p[field]||"").join(" ").normalize("NFKC").toLocaleLowerCase("en-IN");
+        return tokens.every(token=>haystack.includes(token));
+      });
+      let rows=localRows;
+      if(!rows.length){
+        const safe=q.replace(/[,*()]/g," ").trim();
+        const clauses=fields.map(field=>field+".ilike.*"+safe+"*").join(",");
+        try{rows=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",or:"("+clauses+")",limit:"500"})}
+        catch(error){console.error("Search query failed",error);rows=[];}
+      }
       products=rows||[];
       $("productsHeading").textContent="Search results for “"+q+"”";
       renderProducts();
