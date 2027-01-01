@@ -3,6 +3,13 @@ const SUPABASE_KEY="sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX";
 let sb=null;try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error("Supabase initialization failed",e)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function restProducts(params){
+  const url=new URL(SUPABASE_URL+"/rest/v1/products");
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+  const response=await fetch(url.toString(),{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  if(!response.ok)throw new Error("Catalogue API "+response.status+": "+(await response.text()).slice(0,240));
+  return await response.json();
+}
 const icons={"Atta, Rice & Dal":"🌾","Oil & Ghee":"🫙","Masala & Dry Fruits":"🌶️","Dairy & Bakery":"🥛","Snacks & Biscuits":"🍪","Beverages":"🧃","Breakfast & Cereals":"🥣","Instant Food":"🍜","Personal Care":"🧴","Bath & Body":"🧼","Hair Care":"🪮","Home Cleaning":"🧹","Kitchen & Household":"🧽","Baby Care":"🍼","Health & Wellness":"🩹","Pooja Needs":"🪔","Stationery":"✏️","Pet Supplies":"🐾","Packaged Foods":"🥫","Frozen & Ready to Cook":"❄️","Sweets & Chocolates":"🍫","Electronics & Accessories":"🔋","Tobacco-free Pan & Mouth Fresheners":"🌿"};
 let searchTimer=null,lastRecordedSearch='',allProducts=[],products=[],cart=read("im_new_cart",[]),orders=read("im_real_orders_v2",[]),category="All items",search="",storeAccepting=true,visibleCount=60;
 function read(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch{return d}}
@@ -68,15 +75,13 @@ async function init(){
   if(!sb){$("productsHeading").textContent="Products temporarily unavailable";$("emptyState").textContent="Store connection failed. Please refresh.";return}
   let all=[],start=0;
   while(true){
-    let response=await sb.from("products").select("id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active").eq("is_active",true).order("name_en").range(start,start+499);
-    if(response.error){
-      console.error("Product catalogue load failed",response.error);
+    let data=[];try{data=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",order:"name_en.asc",limit:"500",offset:String(start)})}catch(error){
+      console.error("Product catalogue load failed",error);
       $("productsHeading").textContent="Products could not load";
-      $("emptyState").textContent="Store connection error: "+(response.error.message||"Please refresh the page.");
+      $("emptyState").textContent="Store connection error: "+error.message;
       $("emptyState").classList.remove("hidden");
       return;
     }
-    const data=response.data||[];
     all=all.concat(data);
     if(data.length<500)break;
     start+=500;
@@ -100,10 +105,8 @@ async function init(){
     searchTimer=setTimeout(async()=>{
       const q=search.trim();if(!q)return;
       const fields=["name_en","name_hi","brand","category","description"];
-      const results=await Promise.all(fields.map(field=>sb.from("products").select("id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active").eq("is_active",true).ilike(field,"%"+q+"%").limit(100)));
-      const failed=results.find(x=>x.error);
-      if(failed){console.error("Search query failed",failed.error);$("productsHeading").textContent="Search temporarily unavailable";$("emptyState").textContent=failed.error.message||"Please try again";$("emptyState").classList.remove("hidden");return}
-      const found=new Map();results.forEach(x=>(x.data||[]).forEach(p=>found.set(p.id,p)));
+      let results=[];try{results=await Promise.all(fields.map(field=>restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",[field]:"ilike.*"+q+"*",limit:"100"})))}catch(error){console.error("Search query failed",error);$("productsHeading").textContent="Search temporarily unavailable";$("emptyState").textContent=error.message||"Please try again";$("emptyState").classList.remove("hidden");return}
+      const found=new Map();results.forEach(rows=>(rows||[]).forEach(p=>found.set(p.id,p)));
       products=Array.from(found.values());
       $("productsHeading").textContent="Search results for “"+q+"”";
       renderProducts();
