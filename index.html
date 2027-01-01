@@ -46,37 +46,103 @@
 <div id="cartBackdrop" class="backdrop hidden"></div><aside id="cartDrawer" class="drawer"><div class="drawerHead"><div><span class="eyebrow">YOUR BASKET</span><h2>Shopping cart</h2></div><button id="cartClose" class="close">×</button></div><div id="cartItems" class="cartItems"><div class="empty">Your cart is empty.</div></div><div class="cartBottom"><div class="total"><span>Estimated total</span><b id="cartTotal">₹0</b></div><small>Fixed delivery ₹35 + handling ₹15 per order.</small><button id="checkoutBtn" class="primary" disabled>Continue to order</button></div></aside>
 <div id="checkoutModal" class="modal hidden"><div class="modalCard"><button id="modalClose" class="close">×</button><span class="eyebrow">ORDER REQUEST</span><h2>Delivery details</h2><p class="muted">Submit your details to save the order. The store will confirm availability, final bill and UPI payment details.</p><form id="orderForm"><label>Your name<input required name="name" placeholder="Full name"></label><label>Mobile number<input required name="phone" inputmode="numeric" pattern="[0-9]{10}" placeholder="10-digit mobile number"></label><label>Delivery address<textarea required name="address" placeholder="House / street / area, Gandhidham"></textarea></label><label>Notes (optional)<textarea name="notes" placeholder="Landmark or delivery instructions"></textarea></label><button class="primary" type="submit">Place order</button></form><div id="orderResult" class="orderResult hidden"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="storefront.js?v=20270101-catalogue-search-fix"></script><script>
-/* Independent catalogue display fallback with working cart buttons. */
-setTimeout(async function(){
+/* Independent catalogue fallback: products, search, categories and cart. */
+(function(){
+  var rows=[],filtered=[],fallbackCart={};
   var grid=document.getElementById("productGrid");
-  if(!grid || grid.children.length) return;
-  var heading=document.getElementById("productsHeading"),count=document.getElementById("resultCount"),empty=document.getElementById("emptyState");
-  if(heading) heading.textContent="All supermarket products";
-  if(count) count.textContent="Connecting to catalogue…";
-  try{
-    var response=await fetch("https://ioedaeyumixrarymhwjc.supabase.co/rest/v1/products?select=id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active&is_active=eq.true&order=name_en.asc&limit=3000",{headers:{apikey:"sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX",Authorization:"Bearer sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX"}});
-    if(!response.ok) throw new Error("Catalogue API "+response.status);
-    var rows=await response.json();
-    if(!rows.length) throw new Error("No active products returned");
-    try{allProducts=rows;products=rows;}catch(e){console.warn("Main cart state unavailable",e);}
-    function safe(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-    grid.innerHTML=rows.map(function(p){
-      var price=Number(p.price)>0?"₹"+Number(p.price).toFixed(0):"Price unavailable";
-      var image=p.image_url?'<img src="'+safe(p.image_url)+'" alt="" loading="lazy">':"";
-      var action=Number(p.price)>0&&Number(p.stock)>0?'<button class="add" type="button" data-fallback-id="'+safe(p.id)+'">ADD +</button>':'<button class="add" type="button" disabled>Unavailable</button>';
-      return '<article class="product"><div class="productPic">'+image+'</div><h3>'+safe(p.name_en||p.name_hi||"Grocery item")+'</h3><div class="desc">'+safe(p.description||"Daily essential")+'</div><div class="size">'+safe(p.pack_size||"")+'</div><div class="priceRow"><div><span class="price">'+price+'</span><small class="estimate">Indicative estimate</small></div>'+action+'</div></article>';
-    }).join("");
-    grid.querySelectorAll("[data-fallback-id]").forEach(function(button){
-      button.addEventListener("click",function(){
-        try{var id=button.getAttribute("data-fallback-id");if(typeof add==="function"){add(id);button.textContent="ADD MORE +";return;}throw new Error("Cart function unavailable");}
-        catch(error){alert("Cart service load nahi hua. Page refresh karke dobara try karein.");}
-      });
-    });
-    if(count) count.textContent=rows.length+" products";
-    if(empty) empty.classList.add("hidden");
-  }catch(error){
-    if(count) count.textContent="Catalogue unavailable";
-    if(empty){empty.textContent="Items load nahi hue: "+error.message;empty.classList.remove("hidden");}
+  var count=document.getElementById("resultCount");
+  var heading=document.getElementById("productsHeading");
+  var empty=document.getElementById("emptyState");
+  var searchBox=document.getElementById("searchInput");
+  var selected="All items",query="",timer=null;
+  function safe(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+  function categoryMatch(p,name){
+    if(!name||name==="All items"||name==="All Products")return true;
+    var c=String(p.category||"").toLowerCase(), n=name.toLowerCase();
+    var groups={
+      "home & lifestyle":["home","lifestyle","pooja","pet","decor","furnishing"],
+      "cleaners & repellents":["cleaner","repellent","detergent","dishwash","laundry","garbage bag","toilet","floor cleaner","disinfectant"],
+      "electronics":["electronics","mobile","computer","charger","cable","speaker","watch","appliance","trimmer"],
+      "stationery & games":["stationery","games","toy","pen","pencil","notebook","craft","school"],
+      "atta, rice & dal":["atta","rice","dal","flour","grain","pulse","poha","besan","maida","sooji"],
+      "oil, ghee & masala":["oil","ghee","masala","spice"],
+      "dairy & bread":["dairy","milk","bread","paneer","butter","cheese","curd"],
+      "bakery & biscuits":["bakery","cake","biscuit","cookie","rusk","toast"],
+      "dry fruits & cereals":["dry fruit","cereal","breakfast","oat","muesli","nuts"],
+      "chips & namkeen":["chip","namkeen","snack","wafer","popcorn"],
+      "sweets & chocolates":["sweet","chocolate","candy","mithai"],
+      "drinks & juices":["drink","juice","beverage","water"],
+      "tea, coffee & milk drinks":["tea","coffee","milk drink","health drink"],
+      "instant food":["instant","noodle","ready to cook","frozen","pasta","soup"],
+      "sauces & spreads":["sauce","spread","jam","ketchup","mayonnaise","pickle"],
+      "bath & body":["bath","body","soap","handwash","shower","lotion","talc","fragrance"],
+      "hair":["hair","shampoo","conditioner"],
+      "skin & face":["skin","face","sunscreen","moistur"],
+      "beauty & cosmetics":["beauty","cosmetic","makeup","lipstick","kajal","foundation"],
+      "feminine hygiene":["feminine","sanitary","menstrual","period"],
+      "baby care":["baby","diaper","wipes"],
+      "health & pharma":["health","pharma","vitamin","wound","cough","pain","digestive","sanitizer"],
+      "sexual wellness":["sexual wellness","condom","lubricant","pregnancy test"],
+      "ice creams & more":["ice cream","frozen dessert","cassata","cone","kulfi"]
+    };
+    var keys=groups[n]||[n];
+    return keys.some(function(k){return c.indexOf(k)>=0;});
   }
-},2500);
-</script></body></html>
+  function matches(p){
+    if(!categoryMatch(p,selected))return false;
+    if(!query)return true;
+    var hay=[p.name_en,p.name_hi,p.brand,p.category,p.description,p.pack_size].join(" ").normalize("NFKC").toLowerCase();
+    return query.normalize("NFKC").toLowerCase().trim().split(/\\s+/).every(function(t){return hay.indexOf(t)>=0;});
+  }
+  function paint(){
+    filtered=rows.filter(matches);
+    if(heading)heading.textContent=query?'Search results for “'+query+'”':(selected==="All items"?"All supermarket products":selected);
+    if(count)count.textContent=filtered.length+" products";
+    if(empty){empty.classList.toggle("hidden",filtered.length>0);empty.textContent=filtered.length?"":"No products found. Try another search.";}
+    grid.innerHTML=filtered.slice(0,120).map(function(p){
+      var available=Number(p.price)>0&&Number(p.stock)>0;
+      var qty=fallbackCart[String(p.id)]||0;
+      var pic=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name_en||p.name_hi||"")+'" loading="lazy">':"🛍️";
+      return '<article class="product"><span class="tag">'+(available?'ESTIMATED PRICE':'PRICE PENDING')+'</span><div class="productPic">'+pic+'</div><h3>'+safe(p.name_en||p.name_hi||"Grocery item")+'</h3><div class="desc">'+safe(p.description||"Everyday essential from Indra MART.")+'</div><div class="size">'+safe(p.pack_size||"")+'</div><div class="priceRow"><div><span class="price">'+(available?"₹"+Number(p.price).toFixed(0):"Price unavailable")+'</span><small class="estimate">Indicative estimate</small></div>'+(available?'<button class="add" type="button" data-fb-add="'+safe(p.id)+'">'+(qty?"ADD MORE +":"ADD +")+'</button>':'<button class="add" type="button" disabled>Unavailable</button>')+'</div></article>';
+    }).join("");
+  }
+  function updateFallbackCart(){
+    var total=Object.keys(fallbackCart).reduce(function(n,id){return n+fallbackCart[id];},0);
+    var el=document.getElementById("cartCount");if(el)el.textContent=total;
+    var drawer=document.getElementById("cartItems");
+    if(drawer){
+      var keys=Object.keys(fallbackCart).filter(function(id){return fallbackCart[id]>0;});
+      drawer.innerHTML=keys.length?keys.map(function(id){
+        var p=rows.find(function(x){return String(x.id)===id;});if(!p)return "";
+        return '<div class="cartLine"><div class="cartEmoji">🛍️</div><div><b>'+safe(p.name_en||p.name_hi)+'</b><small>'+safe(p.pack_size||"")+' · ₹'+Number(p.price||0).toFixed(0)+'</small></div><div class="qty"><button type="button" data-fb-qty="'+id+'" data-d="-1">−</button><b>'+fallbackCart[id]+'</b><button type="button" data-fb-qty="'+id+'" data-d="1">+</button></div></div>';
+      }).join(""):'<div class="empty">Your cart is empty.</div>';
+    }
+  }
+  document.addEventListener("click",function(e){
+    var addBtn=e.target.closest("[data-fb-add]");
+    if(addBtn){
+      var id=addBtn.getAttribute("data-fb-add");
+      if(typeof window.add==="function"){window.add(id);addBtn.textContent="ADD MORE +";}
+      else{fallbackCart[id]=(fallbackCart[id]||0)+1;updateFallbackCart();addBtn.textContent="ADD MORE +";}
+      return;
+    }
+    var qtyBtn=e.target.closest("[data-fb-qty]");
+    if(qtyBtn){var id2=qtyBtn.getAttribute("data-fb-qty");fallbackCart[id2]=Math.max(0,(fallbackCart[id2]||0)+Number(qtyBtn.getAttribute("data-d")));if(!fallbackCart[id2])delete fallbackCart[id2];updateFallbackCart();return;}
+    var cat=e.target.closest(".catTile");
+    if(cat){selected=cat.getAttribute("data-category")||"All items";query="";if(searchBox)searchBox.value="";paint();}
+  });
+  if(searchBox)searchBox.addEventListener("input",function(){query=searchBox.value.trim();selected="All items";if(timer)clearTimeout(timer);timer=setTimeout(paint,120);});
+  setTimeout(async function(){
+    if(!grid)return;
+    try{
+      var response=await fetch("https://ioedaeyumixrarymhwjc.supabase.co/rest/v1/products?select=id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active&is_active=eq.true&order=name_en.asc&limit=3000",{headers:{apikey:"sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX",Authorization:"Bearer sb_publishable_bYjLhw2JD7D3r9Kxb9HWtg_CXK-YStX"}});
+      if(!response.ok)throw new Error("Catalogue API "+response.status);
+      rows=await response.json();
+      if(!rows.length)throw new Error("No active products returned");
+      paint();updateFallbackCart();
+    }catch(error){
+      if(count)count.textContent="Catalogue unavailable";
+      if(empty){empty.textContent="Items load nahi hue: "+error.message;empty.classList.remove("hidden");}
+    }
+  },1200);
+})();</script></body></html>
