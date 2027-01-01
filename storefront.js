@@ -166,7 +166,7 @@ async function init(){
     searchTimer=setTimeout(async()=>{
       const q=search.trim();if(!q)return;
       const fields=["name_en","name_hi","brand","category","description","pack_size"];
-      const tokens=q.normalize("NFKC").split(/\\s+/).filter(Boolean);
+      const tokens=q.normalize("NFKC").split(/\s+/).filter(Boolean);
       const localRows=allProducts.filter(p=>{
         const haystack=fields.map(field=>p[field]||"").join(" ").normalize("NFKC").toLocaleLowerCase("en-IN");
         return tokens.every(token=>haystack.includes(token));
