@@ -107,22 +107,31 @@ async function showOrders(){showModal('<h2>My Orders</h2><p>Refreshing order sta
 function login(){showModal('<h2>Customer sign in</h2><p>Sign in using your Indian mobile number and OTP.</p><form id="otpForm"><label>Mobile number</label><input class="field" id="otpPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required><button class="primary" type="submit">Send OTP</button></form><form id="verifyForm" class="hidden"><label>Enter OTP</label><input class="field" id="otpCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit OTP" required><button class="primary" type="submit">Verify OTP</button></form><p id="otpMessage" class="muted">SMS OTP requires phone authentication and an SMS provider enabled in Supabase.</p>');$("otpForm").onsubmit=async e=>{e.preventDefault();const phone="+91"+$("otpPhone").value.trim();const {error}=await sb.auth.signInWithOtp({phone});$("otpMessage").textContent=error?("OTP could not be sent: "+error.message):"OTP sent. Check your phone.";if(!error)$("verifyForm").classList.remove("hidden")};$("verifyForm").onsubmit=async e=>{e.preventDefault();const phone="+91"+$("otpPhone").value.trim();const {data,error}=await sb.auth.verifyOtp({phone,token:$("otpCode").value.trim(),type:"sms"});$("otpMessage").textContent=error?("Verification failed: "+error.message):"Signed in successfully.";if(data?.session){$("accountOpen").textContent="Account ✓";setTimeout(()=>$("imExtraModal").classList.add("hidden"),900)}}}
 async function loadActiveProducts(){
   const columns="id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active";
-  const rows=[];let from=0;
-  while(true){
-    let batch,error;
-    if(sb){
-      const result=await sb.from("products").select(columns).eq("is_active",true).order("name_en",{ascending:true}).range(from,from+499);
-      batch=result.data;error=result.error;
-    }else{
-      try{batch=await restProducts({select:columns,is_active:"eq.true",order:"name_en.asc",limit:"500",offset:String(from)})}
-      catch(e){error=e}
+  const readRest=async()=>{
+    const rows=[];let from=0;
+    while(true){
+      const batch=await restProducts({select:columns,is_active:"eq.true",order:"name_en.asc",limit:"500",offset:String(from)});
+      rows.push(...(batch||[]));
+      if(!batch||batch.length<500)break;
+      from+=500;
     }
-    if(error)throw error;
-    batch=batch||[];rows.push(...batch);
-    if(batch.length<500)break;
-    from+=500;
+    return rows;
+  };
+  if(sb){
+    try{
+      const rows=[];let from=0;
+      while(true){
+        const result=await sb.from("products").select(columns).eq("is_active",true).order("name_en",{ascending:true}).range(from,from+499);
+        if(result.error)throw result.error;
+        const batch=result.data||[];rows.push(...batch);
+        if(batch.length<500)break;
+        from+=500;
+      }
+      if(rows.length)return rows;
+      console.warn("Supabase client returned no products; trying REST fallback");
+    }catch(error){console.error("Supabase client catalogue failed; trying REST fallback",error)}
   }
-  return rows;
+  return await readRest();
 }
 async function init(){
   renderCategories();
@@ -144,8 +153,9 @@ async function init(){
     $("emptyState").textContent="Database se active products nahi mile. Admin se catalogue status check karein.";
     $("emptyState").classList.remove("hidden");
   }
-  if(sb){const controls=await sb.from("store_controls").select("accepting_orders").eq("id",1).maybeSingle();storeAccepting=controls.data?.accepting_orders!==false;}
-  renderCategories();renderProducts();renderCart();setInterval(renderCart,30000);
+  renderCategories();renderProducts();renderCart();
+  if(sb){try{const controls=await sb.from("store_controls").select("accepting_orders").eq("id",1).maybeSingle();storeAccepting=controls.data?.accepting_orders!==false;}catch(error){console.warn("Store controls unavailable; keeping default order status",error)}}
+  renderCart();setInterval(renderCart,30000);
   $("accountOpen").onclick=login;$("ordersOpen").onclick=showOrders;
   $("loadMoreProducts").onclick=()=>{visibleCount+=60;renderProducts()};
   $("searchInput").oninput=e=>{
