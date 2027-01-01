@@ -14,3 +14,5 @@
 .cat.department b{font-size:clamp(11px,2.8vw,15px);line-height:1.25;padding:8px 5px 2px;min-height:40px;display:flex;align-items:center;justify-content:center}
 .cat.department small{font-size:10px;color:var(--muted);font-weight:600}
 @media(max-width:600px){.categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.cat.department{border:0;background:transparent;padding-bottom:5px}.cat.department img{border-radius:13px}.cat.department b{font-size:clamp(10px,3.2vw,14px);min-height:42px}.cat.department small{font-size:9px}}
+
+.termsAccept{display:flex!important;align-items:flex-start;gap:8px;font-size:11px!important;line-height:1.5;color:#46564a}.termsAccept input{width:auto!important;margin:2px 0 0;flex:0 0 auto}.termsAccept a{color:var(--green);font-weight:800}
