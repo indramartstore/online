@@ -62,7 +62,7 @@ setTimeout(async function(){
     function safe(v){return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
     grid.innerHTML=rows.map(function(p){
       var price=Number(p.price)>0?"₹"+Number(p.price).toFixed(0):"Price unavailable";
-      var image=p.image_url?'<img src="'+safe(p.image_url)+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">':"";
+      var image=p.image_url?'<img src="'+safe(p.image_url)+'" alt="" loading="lazy">':"";
       var action=Number(p.price)>0&&Number(p.stock)>0?'<button class="add" type="button" data-fallback-id="'+safe(p.id)+'">ADD +</button>':'<button class="add" type="button" disabled>Unavailable</button>';
       return '<article class="product"><div class="productPic">'+image+'</div><h3>'+safe(p.name_en||p.name_hi||"Grocery item")+'</h3><div class="desc">'+safe(p.description||"Daily essential")+'</div><div class="size">'+safe(p.pack_size||"")+'</div><div class="priceRow"><div><span class="price">'+price+'</span><small class="estimate">Indicative estimate</small></div>'+action+'</div></article>';
     }).join("");
