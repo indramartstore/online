@@ -105,26 +105,43 @@ function isStoreHours(){const h=Number(new Intl.DateTimeFormat("en-IN",{timeZone
 async function placeOrder(e){e.preventDefault();const btn=$("orderForm").querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="Submitting…";const fd=new FormData(e.target);const items=cart.map(x=>({product_id:x.id,qty:x.qty}));const {data,error}=await sb.rpc("place_indra_storefront_order",{p_customer_name:String(fd.get("name")).trim(),p_phone:String(fd.get("phone")).trim(),p_address:String(fd.get("address")).trim(),p_items:items});if(error){btn.disabled=false;btn.textContent="Place order";const msg=error.message||"";$("orderResult").classList.remove("hidden");$("orderResult").textContent=msg.includes("STORE_CLOSED")?"Store is closed. Orders are accepted 6 AM–12 midnight.":msg.includes("INSUFFICIENT_STOCK")?"Some items are no longer available in the requested quantity. Please update your cart.":"Order could not be submitted. Please check details and try again.";return}const row=Array.isArray(data)?data[0]:data;if(!row?.tracking_token){btn.disabled=false;btn.textContent="Try again";return}orders.unshift({token:row.tracking_token,order_number:row.order_number,created_at:row.created_at});localStorage.setItem("im_real_orders_v2",JSON.stringify(orders));cart=[];persist();$("checkoutModal").classList.add("hidden");$("orderResult").classList.add("hidden");showModal('<h2>Order received!</h2><p>Your order has been securely saved to Indra MART.</p><div class="cartLine"><div><b>Order #'+row.order_number+'</b><small>'+money(row.total_amount)+' · Pending Admin confirmation</small></div></div><p>Payment method: UPI only. Pay only after Admin confirms the final amount. Official Indra MART UPI IDs:<br><b>indramartstore@okhdfcbank</b><br><b>indramartstore@oksbi</b><br>Please verify the beneficiary name as Indra MART before paying, then upload your payment screenshot below.</p><label>UPI payment screenshot</label><input class="field" type="file" id="proofFile" accept="image/jpeg,image/png,image/webp"><button class="primary" id="uploadProof" type="button">Upload payment proof</button><p id="proofMessage" class="muted">JPG, PNG or WEBP · maximum 5 MB</p><button class="primary" id="imViewOrders" type="button">View my orders</button>');$("imViewOrders").onclick=showOrders;$("uploadProof").onclick=async()=>{const file=$("proofFile").files[0];if(!file){$("proofMessage").textContent="Please select your UPI payment screenshot.";return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("proofMessage").textContent="Use JPG, PNG or WEBP image up to 5 MB.";return}const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path="order-proofs/"+row.tracking_token+"/"+crypto.randomUUID()+"."+ext;const button=$("uploadProof");button.disabled=true;button.textContent="Uploading…";const {data,error}=await sb.storage.from("payment-proofs").upload(path,file,{contentType:file.type,upsert:false});if(error){button.disabled=false;button.textContent="Try upload again";$("proofMessage").textContent="Upload failed: "+error.message;return}const {error:attachError}=await sb.rpc("attach_indra_payment_proof",{p_token:row.tracking_token,p_path:data.path});button.disabled=false;button.textContent="Upload payment proof";$("proofMessage").textContent=attachError?"File uploaded but could not attach to order. Contact Indra MART.":"Payment proof uploaded. Admin will verify it manually.";};renderProducts()}
 async function showOrders(){showModal('<h2>My Orders</h2><p>Refreshing order status…</p>');if(!orders.length){$("imExtraContent").innerHTML="<h2>My Orders</h2><p>No orders saved on this device yet.</p>";return}const results=await Promise.all(orders.map(async o=>{const {data,error}=await sb.rpc("get_order_status_by_tracking_token",{p_token:o.token});return {o,row:error?null:(Array.isArray(data)?data[0]:data)}}));$("imExtraContent").innerHTML="<h2>My Orders</h2>"+results.map(({o,row})=>row?'<div class="cartLine"><div><b>Order #'+esc(row.order_number||o.order_number)+'</b><small>'+esc(String(row.status||"pending").replaceAll("_"," "))+' · '+money(row.total_amount)+'</small></div></div>':'<div class="cartLine"><div><b>Order #'+esc(o.order_number)+'</b><small>Unable to refresh status</small></div></div>').join("")}
 function login(){showModal('<h2>Customer sign in</h2><p>Sign in using your Indian mobile number and OTP.</p><form id="otpForm"><label>Mobile number</label><input class="field" id="otpPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required><button class="primary" type="submit">Send OTP</button></form><form id="verifyForm" class="hidden"><label>Enter OTP</label><input class="field" id="otpCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit OTP" required><button class="primary" type="submit">Verify OTP</button></form><p id="otpMessage" class="muted">SMS OTP requires phone authentication and an SMS provider enabled in Supabase.</p>');$("otpForm").onsubmit=async e=>{e.preventDefault();const phone="+91"+$("otpPhone").value.trim();const {error}=await sb.auth.signInWithOtp({phone});$("otpMessage").textContent=error?("OTP could not be sent: "+error.message):"OTP sent. Check your phone.";if(!error)$("verifyForm").classList.remove("hidden")};$("verifyForm").onsubmit=async e=>{e.preventDefault();const phone="+91"+$("otpPhone").value.trim();const {data,error}=await sb.auth.verifyOtp({phone,token:$("otpCode").value.trim(),type:"sms"});$("otpMessage").textContent=error?("Verification failed: "+error.message):"Signed in successfully.";if(data?.session){$("accountOpen").textContent="Account ✓";setTimeout(()=>$("imExtraModal").classList.add("hidden"),900)}}}
+async function loadActiveProducts(){
+  const columns="id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active";
+  const rows=[];let from=0;
+  while(true){
+    let batch,error;
+    if(sb){
+      const result=await sb.from("products").select(columns).eq("is_active",true).order("name_en",{ascending:true}).range(from,from+499);
+      batch=result.data;error=result.error;
+    }else{
+      try{batch=await restProducts({select:columns,is_active:"eq.true",order:"name_en.asc",limit:"500",offset:String(from)})}
+      catch(e){error=e}
+    }
+    if(error)throw error;
+    batch=batch||[];rows.push(...batch);
+    if(batch.length<500)break;
+    from+=500;
+  }
+  return rows;
+}
 async function init(){
   renderCategories();
   $("productsHeading").textContent="Loading products…";
-  let all=[],start=0;
-  while(true){
-    let data=[];try{data=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",order:"name_en.asc",limit:"500",offset:String(start)})}catch(error){
-      console.error("Product catalogue load failed",error);
-      $("productsHeading").textContent="Products could not load";
-      $("emptyState").textContent="Store connection error: "+error.message;
-      $("emptyState").classList.remove("hidden");
-      return;
-    }
-    all=all.concat(data);
-    if(data.length<500)break;
-    start+=500;
+  $("emptyState").classList.add("hidden");
+  try{
+    allProducts=await loadActiveProducts();
+    products=allProducts;
+  }catch(error){
+    console.error("Product catalogue load failed",error);
+    $("productsHeading").textContent="Catalogue connection problem";
+    $("emptyState").textContent="Products load nahi ho paaye: "+(error.message||String(error))+". Please refresh the page.";
+    $("emptyState").classList.remove("hidden");
+    $("resultCount").textContent="Catalogue unavailable";
+    return;
   }
-  allProducts=all;products=all;
   if(!products.length){
     $("productsHeading").textContent="No active products";
-    $("emptyState").textContent="Products are being updated. Please check again shortly.";
+    $("emptyState").textContent="Database se active products nahi mile. Admin se catalogue status check karein.";
     $("emptyState").classList.remove("hidden");
   }
   if(sb){const controls=await sb.from("store_controls").select("accepting_orders").eq("id",1).maybeSingle();storeAccepting=controls.data?.accepting_orders!==false;}
@@ -143,12 +160,11 @@ async function init(){
       const clauses=fields.map(field=>field+".ilike.*"+safe+"*").join(",");
       let rows=[];
       try{rows=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",or:"("+clauses+")",limit:"300"})}
-      catch(error){console.error("Search query failed",error);$("productsHeading").textContent="Search temporarily unavailable";$("emptyState").textContent=error.message||"Please try again";$("emptyState").classList.remove("hidden");return}
+      catch(error){console.error("Search query failed",error);rows=allProducts.filter(p=>[p.name_en,p.name_hi,p.brand,p.category,p.description,p.pack_size].join(" ").toLowerCase().includes(q));}
       products=rows||[];
       $("productsHeading").textContent="Search results for “"+q+"”";
       renderProducts();
       if(q.length>=2&&q!==lastRecordedSearch){lastRecordedSearch=q;if(sb)await sb.rpc("record_indra_product_search",{p_query:q})}
-
     },350);
   };
   $("sortSelect").onchange=renderProducts;$("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartBackdrop").onclick=closeCart;$("checkoutBtn").onclick=checkout;$("modalClose").onclick=()=>$("checkoutModal").classList.add("hidden");$("orderForm").onsubmit=placeOrder;
