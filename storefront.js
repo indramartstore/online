@@ -58,9 +58,45 @@ const categorySections=[
 ]}
 ];
 let selectedCategoryRule=null;
-function matchesCategory(raw,rule){return !rule||rule.test(String(raw||""))}
+function matchesCategory(raw,rule,selectedName){
+ const s=String(raw||"").toLowerCase();
+ if(!rule)return true;
+ if(rule.test(s))return true;
+ const name=String(selectedName||"").toLowerCase();
+ const aliases={
+ "vegetables & fruits":["fruit","vegetable","produce"],
+ "atta, rice & dal":["atta","flour","rava","rice","dal","pulse","poha","grain"],
+ "oil, ghee & masala":["oil","ghee","masala","spice"],
+ "dairy & bread":["dairy","milk","bread","bakery"],
+ "bakery & biscuits":["bakery","cake","biscuit","cookie"],
+ "dry fruits & cereals":["dry fruit","cereal","breakfast"],
+ "plant based meat":["plant based","vegan","soya","soy"],
+ "kitchenware & appliances":["kitchen","household","appliance","cookware"],
+ "chips & namkeen":["chip","namkeen","snack","biscuit","cookie"],
+ "sweets & chocolates":["sweet","chocolate","candy"],
+ "drinks & juices":["drink","juice","beverage"],
+ "tea, coffee & milk drinks":["tea","coffee","milk drink"],
+ "instant food":["instant","noodle","ready to cook","frozen"],
+ "sauces & spreads":["sauce","spread","jam","pickle"],
+ "paan corner":["paan","mouth freshener","mukhwas"],
+ "ice creams & more":["ice cream","frozen dessert"],
+ "bath & body":["bath","body","soap","handwash","shower","lotion","fragrance","talc"],
+ "hair":["hair","shampoo","conditioner"],
+ "skin & face":["skin","face","sunscreen","moisturiser"],
+ "beauty & cosmetics":["beauty","cosmetic","makeup","lipstick","kajal","foundation"],
+ "feminine hygiene":["feminine","sanitary","menstrual","period"],
+ "baby care":["baby","diaper","wipes"],
+ "health & pharma":["health","pharma","vitamin","wound","cough","pain","digestive","sanitizer"],
+ "sexual wellness":["sexual wellness","condom","lubricant","pregnancy test"],
+ "home & lifestyle":["home","lifestyle","pooja","pet"],
+ "cleaners & repellents":["cleaner","repellent","detergent","dishwash","laundry","garbage","toilet"],
+ "electronics":["electronic","charger","cable","headset","speaker","watch","trimmer","mobile","computer"],
+ "stationery & games":["stationery","game","toy","book","office","notebook","pen","pencil","school"]
+ };
+ return (aliases[name]||[]).some(x=>s.includes(x));
+}
 function renderCategories(){const html=categorySections.map(section=>'<section class="categorySection"><h2>'+esc(section.title)+'</h2><div class="categoryTiles">'+section.items.map(([name,img,rule])=>'<button class="catTile" data-category="'+esc(name)+'"><span class="catTileImage"><img src="'+img+'" alt="'+esc(name)+'" loading="lazy" onerror="this.style.display=\'none\'"></span><b>'+esc(name)+'</b></button>').join("")+'</div></section>').join("");$("categories").innerHTML='<button class="catTile allProducts" data-category="All items"><span class="catTileImage"><img src="category-all-items.webp" alt="All products"></span><b>All Products</b></button>'+html;document.querySelectorAll(".catTile").forEach(b=>b.onclick=()=>{category=b.dataset.category;selectedCategoryRule=category==="All items"?null:categorySections.flatMap(s=>s.items).find(x=>x[0]===category)?.[2]||null;visibleCount=60;renderCategories();renderProducts();$("productsHeading").textContent=category==="All items"?"All supermarket products":category;$("shop").scrollIntoView({behavior:"smooth",block:"start"})})}
-function renderProducts(){let list=products.filter(p=>(category==="All items"||matchesCategory(p.category,selectedCategoryRule))&&[p.name_en,p.name_hi,p.brand,p.category,p.description].join(" ").toLowerCase().includes(search));const sort=$("sortSelect").value;const priced=p=>Number(p.price)>0;if(sort==="low")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||(a.price-b.price));else if(sort==="high")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||(b.price-a.price));else if(sort==="az")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||a.name_en.localeCompare(b.name_en));else list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||((b.search_count||0)-(a.search_count||0))||a.name_en.localeCompare(b.name_en));$("resultCount").textContent=list.length+" products";$("emptyState").classList.toggle("hidden",list.length>0);$("productGrid").innerHTML=list.slice(0,visibleCount).map(p=>{const qty=cart.find(x=>x.id===p.id)?.qty||0;const available=p.is_active&&Number(p.price)>0&&p.stock>0;return '<article class="product"><span class="tag">'+(available?'ESTIMATED PRICE':'PRICE PENDING')+'</span><div class="productPic">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name_en||p.name_hi)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><span style="display:none">'+(icons[p.category]||"🛍️")+'</span>':(icons[p.category]||"🛍️"))+'</div><h3>'+esc(p.name_en||p.name_hi)+'</h3><div class="desc">'+esc(p.description||"Everyday essential from Indra MART.")+'</div><div class="size">'+esc(p.pack_size||"Pack size on product")+'</div><div class="priceRow"><div><span class="price">'+(available?money(p.price):"Price unavailable")+'</span><small class="estimate">Indicative estimate</small></div>'+(available?'<button class="add" data-id="'+p.id+'">'+(qty?"ADD MORE +":"ADD +")+'</button>':'<button class="add" disabled>Unavailable</button>')+'</div></article>'}).join("");const more=$("loadMoreProducts");if(more){more.classList.toggle("hidden",list.length<=visibleCount);more.textContent="Load more products ("+Math.min(visibleCount,list.length)+" of "+list.length+")"}document.querySelectorAll(".add[data-id]").forEach(b=>b.onclick=()=>add(b.dataset.id))}
+function renderProducts(){let list=products.filter(p=>(category==="All items"||matchesCategory(p.category,selectedCategoryRule,category))&&[p.name_en,p.name_hi,p.brand,p.category,p.description].join(" ").toLowerCase().includes(search));const sort=$("sortSelect").value;const priced=p=>Number(p.price)>0;if(sort==="low")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||(a.price-b.price));else if(sort==="high")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||(b.price-a.price));else if(sort==="az")list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||a.name_en.localeCompare(b.name_en));else list.sort((a,b)=>(Number(priced(b))-Number(priced(a)))||((b.search_count||0)-(a.search_count||0))||a.name_en.localeCompare(b.name_en));$("resultCount").textContent=list.length+" products";$("emptyState").classList.toggle("hidden",list.length>0);$("productGrid").innerHTML=list.slice(0,visibleCount).map(p=>{const qty=cart.find(x=>x.id===p.id)?.qty||0;const available=p.is_active&&Number(p.price)>0&&p.stock>0;return '<article class="product"><span class="tag">'+(available?'ESTIMATED PRICE':'PRICE PENDING')+'</span><div class="productPic">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name_en||p.name_hi)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><span style="display:none">'+(icons[p.category]||"🛍️")+'</span>':(icons[p.category]||"🛍️"))+'</div><h3>'+esc(p.name_en||p.name_hi)+'</h3><div class="desc">'+esc(p.description||"Everyday essential from Indra MART.")+'</div><div class="size">'+esc(p.pack_size||"Pack size on product")+'</div><div class="priceRow"><div><span class="price">'+(available?money(p.price):"Price unavailable")+'</span><small class="estimate">Indicative estimate</small></div>'+(available?'<button class="add" data-id="'+p.id+'">'+(qty?"ADD MORE +":"ADD +")+'</button>':'<button class="add" disabled>Unavailable</button>')+'</div></article>'}).join("");const more=$("loadMoreProducts");if(more){more.classList.toggle("hidden",list.length<=visibleCount);more.textContent="Load more products ("+Math.min(visibleCount,list.length)+" of "+list.length+")"}document.querySelectorAll(".add[data-id]").forEach(b=>b.onclick=()=>add(b.dataset.id))}
 function add(id){const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;const x=cart.find(x=>x.id===id);if(x){if(x.qty>=p.stock)return;x.qty++}else cart.push({id,qty:1});persist();renderProducts()}
 function renderCart(){const count=cart.reduce((n,x)=>n+x.qty,0);$("cartCount").textContent=count;$("cartTotal").textContent=money(total());const openNow=isStoreHours()&&storeAccepting;$("checkoutBtn").disabled=!count||!openNow;$("checkoutBtn").textContent=openNow?"Continue to order":"Store closed — ordering unavailable";$("storeStatus").textContent=openNow?"STORE OPEN · Orders accepted 6 AM–12 AM":"STORE CLOSED · Opens at 6:00 AM";$("storeStatus").classList.toggle("closed",!openNow);$("cartItems").innerHTML=cart.length?cart.map(x=>{const p=products.find(p=>p.id===x.id);if(!p)return "";return '<div class="cartLine"><div class="cartEmoji">'+(icons[p.category]||"🛍️")+'</div><div><b>'+esc(p.name_en)+'</b><small>'+esc(p.pack_size)+' · '+money(p.price)+'</small></div><div class="qty"><button data-id="'+x.id+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-id="'+x.id+'" data-d="1">+</button></div></div>'}).join(""):'<div class="empty">Your cart is empty.</div>';document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>{const x=cart.find(z=>z.id===b.dataset.id);if(!x)return;x.qty+=Number(b.dataset.d);if(x.qty<=0)cart=cart.filter(z=>z.id!==x.id);persist();renderProducts()});}
 function openCart(){$("cartDrawer").classList.add("open");$("cartBackdrop").classList.remove("hidden")}
@@ -102,13 +138,17 @@ async function init(){
     $("productsHeading").textContent="Searching products…";$("productGrid").innerHTML="";$("emptyState").classList.add("hidden");
     searchTimer=setTimeout(async()=>{
       const q=search.trim();if(!q)return;
-      const fields=["name_en","name_hi","brand","category","description"];
-      let results=[];try{results=await Promise.all(fields.map(field=>restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",[field]:"ilike.*"+q+"*",limit:"100"})))}catch(error){console.error("Search query failed",error);$("productsHeading").textContent="Search temporarily unavailable";$("emptyState").textContent=error.message||"Please try again";$("emptyState").classList.remove("hidden");return}
-      const found=new Map();results.forEach(rows=>(rows||[]).forEach(p=>found.set(p.id,p)));
-      products=Array.from(found.values());
+      const fields=["name_en","name_hi","brand","category","description","pack_size"];
+      const safe=q.replace(/[,*()]/g," ").trim();
+      const clauses=fields.map(field=>field+".ilike.*"+safe+"*").join(",");
+      let rows=[];
+      try{rows=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",or:"("+clauses+")",limit:"300"})}
+      catch(error){console.error("Search query failed",error);$("productsHeading").textContent="Search temporarily unavailable";$("emptyState").textContent=error.message||"Please try again";$("emptyState").classList.remove("hidden");return}
+      products=rows||[];
       $("productsHeading").textContent="Search results for “"+q+"”";
       renderProducts();
-      if(q.length>=2&&q!==lastRecordedSearch){lastRecordedSearch=q;await sb.rpc("record_indra_product_search",{p_query:q})}
+      if(q.length>=2&&q!==lastRecordedSearch){lastRecordedSearch=q;if(sb)await sb.rpc("record_indra_product_search",{p_query:q})}
+
     },350);
   };
   $("sortSelect").onchange=renderProducts;$("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartBackdrop").onclick=closeCart;$("checkoutBtn").onclick=checkout;$("modalClose").onclick=()=>$("checkoutModal").classList.add("hidden");$("orderForm").onsubmit=placeOrder;
