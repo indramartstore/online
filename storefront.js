@@ -72,7 +72,6 @@ function login(){showModal('<h2>Customer sign in</h2><p>Sign in using your India
 async function init(){
   renderCategories();
   $("productsHeading").textContent="Loading products…";
-  if(!sb){$("productsHeading").textContent="Products temporarily unavailable";$("emptyState").textContent="Store connection failed. Please refresh.";return}
   let all=[],start=0;
   while(true){
     let data=[];try{data=await restProducts({select:"id,name_en,name_hi,category,brand,pack_size,description,image_url,price,stock,is_active",is_active:"eq.true",order:"name_en.asc",limit:"500",offset:String(start)})}catch(error){
@@ -92,8 +91,7 @@ async function init(){
     $("emptyState").textContent="Products are being updated. Please check again shortly.";
     $("emptyState").classList.remove("hidden");
   }
-  const controls=await sb.from("store_controls").select("accepting_orders").eq("id",1).maybeSingle();
-  storeAccepting=controls.data?.accepting_orders!==false;
+  if(sb){const controls=await sb.from("store_controls").select("accepting_orders").eq("id",1).maybeSingle();storeAccepting=controls.data?.accepting_orders!==false;}
   renderCategories();renderProducts();renderCart();setInterval(renderCart,30000);
   $("accountOpen").onclick=login;$("ordersOpen").onclick=showOrders;
   $("loadMoreProducts").onclick=()=>{visibleCount+=60;renderProducts()};
@@ -114,6 +112,6 @@ async function init(){
     },350);
   };
   $("sortSelect").onchange=renderProducts;$("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartBackdrop").onclick=closeCart;$("checkoutBtn").onclick=checkout;$("modalClose").onclick=()=>$("checkoutModal").classList.add("hidden");$("orderForm").onsubmit=placeOrder;
-  const {data:session}=await sb.auth.getSession();if(session?.session)$("accountOpen").textContent="Account ✓";
+  if(sb){const {data:session}=await sb.auth.getSession();if(session?.session)$("accountOpen").textContent="Account ✓";}
 }
 init();
