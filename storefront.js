@@ -20,41 +20,31 @@ function total(){const s=subtotal(),f=fees(s);return s+f.delivery+f.handling}
 function persist(){localStorage.setItem("im_new_cart",JSON.stringify(cart));renderCart()}
 function showModal(html){let m=$("imExtraModal");if(!m){m=document.createElement("div");m.id="imExtraModal";m.className="modal";m.innerHTML='<div class="modalCard"><button class="close" id="imExtraClose">×</button><div id="imExtraContent"></div></div>';document.body.append(m);m.addEventListener("click",e=>{if(e.target===m)m.classList.add("hidden")});m.querySelector("#imExtraClose").onclick=()=>m.classList.add("hidden")}m.classList.remove("hidden");$("imExtraContent").innerHTML=html}
 const categorySections=[
+{title:"Fresh Produce",items:[
+["Fruits","fruits-vegetables.webp",/fruit|apple|banana|mango|orange|grape|papaya|melon|guava|pomegranate|coconut|lemon|chikoo|pear|kiwi|strawberry|dragon fruit|amla/i],
+["Vegetables","fruits-vegetables.webp",/vegetable|potato|onion|tomato|chilli|ginger|garlic|cauliflower|cabbage|carrot|beetroot|brinjal|okra|gourd|cucumber|capsicum|peas|beans|pumpkin|radish|turnip|drumstick/i],
+["Leafy Vegetables & Herbs","fruits-vegetables.webp",/leaf|spinach|palak|fenugreek|methi|coriander|mint|curry leaves|herb/i]
+]},
 {title:"Grocery & Kitchen",items:[
-["Vegetables & Fruits","fruits-vegetables.webp",/vegetable|fruit|produce|fresh produce/i],
-["Atta, Rice & Dal","atta-rice-dal.webp",/atta|flour|rava|rice|dal|pulse|poha|grain|besan|maida|sooji/i],
-["Oil, Ghee & Masala","oil-ghee-masala.webp",/oil|ghee|masala|spice|seasoning/i],
-["Dairy & Bread","dairy.webp",/dairy|milk|bread|paneer|butter|cheese|curd/i],
-["Bakery & Biscuits","bakery-biscuits.webp",/bakery|cake|biscuit|cookie|rusk|toast/i],
-["Dry Fruits & Cereals","dry-fruits-cereals.webp",/dry.?fruit|cereal|breakfast|oat|muesli|corn flakes|nuts/i],
-["Plant Based Meat","instant-food.webp",/plant.?based|vegan meat|soya chaap|soy protein/i],
-["Kitchenware & Appliances","electronics.webp",/kitchenware|kitchen|household|appliance|cookware|utensil/i]
+["Atta, Rice & Flour","atta-rice-dal.webp",/atta|flour|rava|rice|dal|pulse|poha|grain|besan|maida|sooji/i],
+["Dals & Pulses","atta-rice-dal.webp",/dal|pulse|chana|rajma|moong|masoor|urad|lentil|bean/i],
+["Edible Oils & Ghee","oil-ghee-masala.webp",/oil|ghee/i],
+["Spices & Masala","oil-ghee-masala.webp",/masala|spice|turmeric|chilli powder|cumin|mustard/i],
+["Sugar, Salt & Dry Fruits","dry-fruits-cereals.webp",/sugar|salt|jaggery|dry fruit|almond|cashew|raisin|nut/i],
+["Dairy & Bakery","dairy.webp",/dairy|milk|bread|paneer|butter|cheese|curd|egg|bakery|cake/i],
+["Breakfast & Cereals","dry-fruits-cereals.webp",/breakfast|cereal|oat|muesli|corn flakes/i]
 ]},
 {title:"Snacks & Drinks",items:[
-["Chips & Namkeen","chips-namkeen.webp",/chip|namkeen|snack|wafer|popcorn/i],
-["Sweets & Chocolates","sweets-chocolates.webp",/sweet|chocolate|candy|mithai|confectionery/i],
-["Drinks & Juices","drinks-juices.webp",/drink|juice|beverage|soft drink|water/i],
-["Tea, Coffee & Milk Drinks","tea-coffee-milk-drinks.webp",/tea|coffee|milk drink|health drink|energy drink/i],
-["Instant Food","instant-food.webp",/instant food|noodle|ready to cook|frozen|pasta|soup|vermicelli/i],
-["Sauces & Spreads","sauces-spreads.webp",/sauce|spread|jam|nutella|ketchup|mayonnaise|pickle/i],
-["Paan Corner","sweets-chocolates.webp",/paan|mouth freshener|tobacco-free|mukhwas/i],
-["Ice Creams & More","ice-cream.webp",/ice cream|frozen dessert|cassata|cone|kulfi/i]
+["Snacks & Biscuits","chips-namkeen.webp",/chip|namkeen|snack|wafer|popcorn|biscuit|cookie/i],
+["Beverages","drinks-juices.webp",/drink|juice|beverage|tea|coffee|water|soda/i],
+["Instant & Packaged Food","instant-food.webp",/instant|noodle|ready to cook|frozen|pasta|soup|ketchup|sauce|spread|pickle/i]
 ]},
-{title:"Beauty & Personal Care",items:[
-["Bath & Body","bath-body.webp",/bath|body|soap|handwash|shower|lotion|talc/i],
-["Hair","hair.webp",/hair|shampoo|conditioner|hair oil|serum/i],
-["Skin & Face","skin-face.webp",/skin|face|moistur|sunscreen|cleanser/i],
-["Beauty & Cosmetics","skin-face.webp",/beauty|cosmetic|makeup|lipstick|kajal|foundation|nail paint/i],
-["Feminine Hygiene","feminine-hygiene.webp",/feminine|sanitary|menstrual|period|tampon|panty liner/i],
-["Baby Care","baby-care.webp",/baby|diaper|wipes|feeding essentials/i],
-["Health & Pharma","feminine-hygiene.webp",/health|pharma|vitamin|wound care|cough|pain relief|digestive|sanitizer|adult diaper/i],
-["Sexual Wellness","sexual-wellness.webp",/sexual wellness|condom|lubricant|delay spray|pregnancy test/i]
-]},
-{title:"Household Essentials",items:[
-["Home & Lifestyle","home-lifestyle.webp",/home|lifestyle|pooja|pet supplies|decor|furnishing/i],
-["Cleaners & Repellents","cleaners-repellents.webp",/cleaner|repellent|detergent|dishwash|laundry|garbage bag|toilet cleaner|floor cleaner|disinfectant/i],
-["Electronics","electronics.webp",/electronic|charger|cable|headset|speaker|smart watch|trimmer|mobile|computer|earphone/i],
-["Stationery & Games","stationery-games.webp",/stationery|game|toy|book|office needs|notebook|pen|pencil|arts & crafts|school|bag|magazine|diary/i]
+{title:"Daily Essentials",items:[
+["Personal Care","bath-body.webp",/personal care|soap|handwash|shampoo|conditioner|toothpaste|skin|hair|beauty|sanitary/i],
+["Home Cleaning","cleaners-repellents.webp",/cleaner|repellent|detergent|dishwash|laundry|garbage bag|toilet|floor cleaner/i],
+["Baby & Pet Care","baby-care.webp",/baby|diaper|wipes|pet|dog food|cat food/i],
+["Kitchen & Household","electronics.webp",/kitchen|household|foil|napkin|utensil|appliance/i],
+["Pooja & Stationery","stationery-games.webp",/pooja|agarbatti|incense|stationery|notebook|pen|pencil/i]
 ]}
 ];
 let selectedCategoryRule=null;
