@@ -8,8 +8,11 @@
 /* Homepage catalogue refinements */
 .logo{overflow:hidden;display:flex;align-items:center;justify-content:center}
 .logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
-.hero,.section:not(#shop){display:none!important}
+#shop{padding-top:18px}.hero{display:none!important}.section:not(#shop){display:block!important}
 #shop{padding-top:18px}
 .product.unpriced .pImage,.product.unpriced .brandline,.product.unpriced h3,.product.unpriced p,.product.unpriced>small{filter:blur(4px);opacity:.62}
 .product.unpriced .pBottom b{color:#888}
 .product.unpriced .pBottom button{opacity:.55}
+
+/* Category navigation above the all-products catalogue */
+#categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.cat{min-width:0;border:0;background:transparent;padding:0 2px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;color:inherit}.cat span{width:100%;aspect-ratio:1/1;border-radius:16px;background:#e7f5f3;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:30px}.cat span img{width:100%;height:100%;object-fit:cover}.cat b{font-size:13px;line-height:1.25;text-align:center;font-weight:650}.cat.active span{outline:2px solid #11852b;outline-offset:2px}.sectionTitle{scroll-margin-top:12px}
